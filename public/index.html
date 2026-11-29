@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1E3A8A">
+  <title>Lekhak – Speak. We write your letter.</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <!-- Placeholder home screen from setup. Real screens replace this. -->
+  <div id="key-banner" class="banner" hidden></div>
+
+  <main class="screen" id="app">
+    <header>
+      <h1>Lekhak</h1>
+      <p class="tagline">Speak. We write your letter.</p>
+    </header>
+
+    <section aria-label="Choose language">
+      <h2>Language</h2>
+      <div class="lang-row">
+        <button class="pill" lang="te" data-lang="te">తెలుగు</button>
+        <button class="pill" lang="hi" data-lang="hi">हिन्दी</button>
+        <button class="pill" data-lang="en" aria-pressed="true">English</button>
+      </div>
+    </section>
+
+    <section aria-label="Choose letter">
+      <h2>What is your letter about?</h2>
+      <div class="cards">
+        <button class="card" data-type="pension">Pension not received</button>
+        <button class="card" data-type="ration">Ration card correction</button>
+        <button class="card" data-type="electricity">Electricity bill complaint</button>
+        <button class="card" data-type="school">School certificate request</button>
+      </div>
+    </section>
+
+    <button class="btn-accent" id="try-demo">Try demo</button>
+    <p class="note">Works best in Google Chrome.</p>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

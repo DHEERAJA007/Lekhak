@@ -1,0 +1,17 @@
+# Start everything with:  docker compose up --build
+# Then open http://localhost:3000
+# No .env file is needed. To use an AI provider, copy .env.example to .env and fill it in.
+services:
+  lekhak:
+    build: .
+    image: lekhak:latest
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_MODEL: ${LLM_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    restart: unless-stopped
