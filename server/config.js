@@ -39,4 +39,4 @@ function publicStatus(config) {
   return { llm: { provider, enabled, model: enabled ? model : null, message } };
 }
 
-module.exports = { loadConfig, publicStatus, PROVIDERS };
+export { loadConfig, publicStatus, PROVIDERS };

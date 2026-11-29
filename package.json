@@ -3,11 +3,12 @@
   "version": "0.1.0",
   "description": "Voice scribe that helps people who can speak but cannot write prepare letters to government offices.",
   "private": true,
+  "type": "module",
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "test": "node --test test/"
+    "test": "node --test"
   },
   "engines": {
     "node": ">=20"

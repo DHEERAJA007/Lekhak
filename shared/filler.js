@@ -1,0 +1,73 @@
+import { templateLines } from './templates/index.js';
+import { BLANK, hasValue } from './facts.js';
+
+const PLACEHOLDER = /\{(\w+)\}/g;
+
+const unique = (items) => [...new Set(items)];
+
+export function placeholders(text) {
+  return [...text.matchAll(PLACEHOLDER)].map((m) => m[1]);
+}
+
+export function segmentText(segment) {
+  if (segment.type === 'fact') return segment.value;
+  if (segment.type === 'blank') return BLANK;
+  return segment.text;
+}
+
+export function finishLine(base, segments, facts) {
+  const keys = unique(segments.filter((s) => s.key).map((s) => s.key));
+  return {
+    ...base,
+    segments,
+    keys,
+    text: segments.map(segmentText).join(''),
+    missing: unique(segments.filter((s) => s.type === 'blank').map((s) => s.key)),
+    sources: keys
+      .filter((k) => facts[k] && facts[k].quote)
+      .map((k) => ({ key: k, quote: facts[k].quote, source: facts[k].source })),
+  };
+}
+
+export function fillLine(line, facts) {
+  const segments = [];
+  let last = 0;
+  for (const m of line.text.matchAll(PLACEHOLDER)) {
+    if (m.index > last) segments.push({ type: 'text', text: line.text.slice(last, m.index) });
+    const key = m[1];
+    const f = facts[key];
+    segments.push(hasValue(f) ? { type: 'fact', key, value: f.value } : { type: 'blank', key });
+    last = m.index + m[0].length;
+  }
+  if (last < line.text.length) segments.push({ type: 'text', text: line.text.slice(last) });
+
+  const base = { id: line.id, kind: line.kind, optional: line.optional, template: line.text };
+  return finishLine(base, segments, facts);
+}
+
+export function buildLetter(type, lang, facts) {
+  const lines = templateLines(type, lang)
+    .filter((tl) => !tl.optional || placeholders(tl.text).every((k) => hasValue(facts[k])))
+    .map((tl) => fillLine(tl, facts));
+
+  return { type, lang, lines, missing: unique(lines.flatMap((l) => l.missing)) };
+}
+
+export function rebuildForFact(letter, facts, key) {
+  const fresh = buildLetter(letter.type, letter.lang, facts);
+  const oldById = new Map(letter.lines.map((l) => [l.id, l]));
+  const changed = [];
+
+  const lines = fresh.lines.map((line) => {
+    const old = oldById.get(line.id);
+    if (old && old.text === line.text && !line.keys.includes(key)) return old;
+    changed.push(line.id);
+    return line;
+  });
+
+  return { letter: { ...fresh, lines }, changed };
+}
+
+export function letterText(letter) {
+  return letter.lines.map((l) => l.text).join('\n');
+}

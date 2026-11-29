@@ -1,10 +1,11 @@
-const path = require('path');
-const express = require('express');
-const { loadConfig, publicStatus } = require('./config');
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import { loadConfig, publicStatus } from './config.js';
 
 const config = loadConfig();
 const app = express();
-const root = path.join(__dirname, '..');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '64kb' }));
