@@ -1,0 +1,5 @@
+# Keep LF endings in the repo so Docker builds behave the same on every OS.
+* text=auto eol=lf
+*.ttf binary
+*.pdf binary
+*.png binary

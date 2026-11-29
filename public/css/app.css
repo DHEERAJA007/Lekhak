@@ -1,4 +1,29 @@
 /* Setup placeholder styles. Final design comes from the chosen Stitch mockups. */
+
+/* Fonts are bundled in /fonts (SIL Open Font License, see fonts/OFL.txt) so there is
+   no CDN dependency and Telugu/Hindi render the same on screen and in the printed PDF.
+   unicode-range means each phone only downloads the script it actually needs. */
+@font-face {
+  font-family: "Noto Sans";
+  src: url("/fonts/NotoSans.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans Telugu";
+  src: url("/fonts/NotoSansTelugu.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0C00-0C7F, U+200C-200D, U+25CC, U+0964-0965;
+}
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  src: url("/fonts/NotoSansDevanagari.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+A8E0-A8FF, U+1CD0-1CFF, U+200C-200D, U+25CC;
+}
+
 :root {
   --bg: #FFF8EC;
   --surface: #FFFFFF;
@@ -20,7 +45,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", system-ui, sans-serif;
+  /* Script fonts first: their unicode-range limits them to Telugu / Devanagari text. */
+  font-family: "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans", system-ui, sans-serif;
   font-size: 20px;
   line-height: 1.5;
 }
