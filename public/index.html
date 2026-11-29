@@ -7,38 +7,303 @@
   <title>Lekhak – Speak. We write your letter.</title>
   <link rel="stylesheet" href="/css/app.css">
 </head>
-<body>
-  <div id="key-banner" class="banner" hidden></div>
+<body class="bg-background text-on-background font-body antialiased">
+<!-- icons:start -->
+<svg xmlns="http://www.w3.org/2000/svg" hidden><symbol id="i-account_balance_wallet" viewBox="0 -960 960 960"><path d="M180-233v53-600 547Zm0 113q-24.75 0-42.37-17.63Q120-155.25 120-180v-600q0-24.75 17.63-42.38Q155.25-840 180-840h600q24.75 0 42.38 17.62Q840-804.75 840-780v134h-60v-134H180v600h600v-133h60v133q0 24.75-17.62 42.37Q804.75-120 780-120H180Zm358-173q-30.52 0-52.26-21.44Q464-335.89 464-366v-227q0-30.11 21.74-51.56Q507.48-666 538-666h270q30.53 0 52.26 21.44Q882-623.11 882-593v227q0 30.11-21.74 51.56Q838.53-293 808-293H538Zm284-60v-253H524v253h298Zm-124.5-81.96Q716-453.92 716-481q0-26.25-19-44.63Q678-544 652-544t-45 18.37q-19 18.38-19 44.63 0 27.08 18.74 46.04Q625.47-416 652.24-416q26.76 0 45.26-18.96Z"/></symbol><symbol id="i-add_circle" viewBox="0 -960 960 960"><path d="M453-280h60v-166h167v-60H513v-174h-60v174H280v60h173v166Zm27.27 200q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.23-60Q622-140 721-239.5t99-241Q820-622 721.19-721T480-820q-141 0-240.5 98.81T140-480q0 141 99.5 240.5t241 99.5Zm-.5-340Z"/></symbol><symbol id="i-arrow_back" viewBox="0 -960 960 960"><path d="m274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z"/></symbol><symbol id="i-arrow_forward" viewBox="0 -960 960 960"><path d="M686-450H160v-60h526L438-758l42-42 320 320-320 320-42-42 248-248Z"/></symbol><symbol id="i-badge" viewBox="0 -960 960 960"><path d="M140-80q-24 0-42-18t-18-42v-480q0-24 18-42t42-18h250v-140q0-24 18-42t42-18h60q24 0 42 18t18 42v140h250q24 0 42 18t18 42v480q0 24-18 42t-42 18H140Zm0-60h680v-480H570v30q0 28-18 44t-42 16h-60q-24 0-42-16t-18-44v-30H140v480Zm92-107h239v-14q0-18-9-32t-23-19q-32-11-50-14.5t-35-3.5q-19 0-40.5 4.5T265-312q-15 5-24 19t-9 32v14Zm336-67h170v-50H568v50Zm-175.5-65.5Q408-395 408-418t-15.5-38.5Q377-472 354-472t-38.5 15.5Q300-441 300-418t15.5 38.5Q331-364 354-364t38.5-15.5ZM568-427h170v-50H568v50ZM450-590h60v-230h-60v230Zm30 210Z"/></symbol><symbol id="i-bolt" viewBox="0 -960 960 960"><path d="m393-165 279-335H492l36-286-253 366h154l-36 255Zm-73 85 40-280H160l360-520h80l-40 320h240L400-80h-80Zm154-396Z"/></symbol><symbol id="i-check_circle" viewBox="0 -960 960 960"><path d="m421-298 283-283-46-45-237 237-120-120-45 45 165 166Zm59 218q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Zm0-340Z"/></symbol><symbol id="i-edit_document" viewBox="0 -960 960 960"><path d="M560-80v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T902.09-300L683-80H560Zm300-263-37-37 37 37ZM620-140h38l121-122-18-19-19-18-122 121v38ZM220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h340l240 240v116h-60v-76H520v-220H220v680h280v60H220Zm290-400Zm251 199-19-18 37 37-18-19Z"/></symbol><symbol id="i-error" viewBox="0 -960 960 960"><path d="M503.5-289.48q9.5-9.48 9.5-23.5t-9.48-23.52q-9.48-9.5-23.5-9.5t-23.52 9.48q-9.5 9.48-9.5 23.5t9.48 23.52q9.48 9.5 23.5 9.5t23.52-9.48ZM453-433h60v-253h-60v253Zm27.27 353q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.23-60Q622-140 721-239.5t99-241Q820-622 721.19-721T480-820q-141 0-240.5 98.81T140-480q0 141 99.5 240.5t241 99.5Zm-.5-340Z"/></symbol><symbol id="i-folder_open" viewBox="0 -960 960 960"><path d="M140-160q-23 0-41.5-18.5T80-220v-520q0-23 18.5-41.5T140-800h281l60 60h339q23 0 41.5 18.5T880-680H455l-60-60H140v520l102-400h698L833-206q-6 24-22 35t-41 11H140Zm63-60h572l84-340H287l-84 340Zm0 0 84-340-84 340Zm-63-460v-60 60Z"/></symbol><symbol id="i-graphic_eq" viewBox="0 -960 960 960"><path d="M285-240v-480h60v480h-60ZM450-80v-800h60v800h-60ZM120-400v-160h60v160h-60Zm495 160v-480h60v480h-60Zm165-160v-160h60v160h-60Z"/></symbol><symbol id="i-help" viewBox="0 -960 960 960"><path d="M511-258q11-11 11-27t-11-27q-11-11-27-11t-27 11q-11 11-11 27t11 27q11 11 27 11t27-11Zm-62-135h59q0-26 6.5-47.5T555-490q31-26 44-51t13-55q0-53-34.5-85T486-713q-49 0-86.5 24.5T345-621l53 20q11-28 33-43.5t52-15.5q34 0 55 18.5t21 47.5q0 22-13 41.5T508-512q-30 26-44.5 51.5T449-393Zm31 313q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Zm0-340Z"/></symbol><symbol id="i-hourglass_top" viewBox="0 -960 960 960"><path d="M308-140h344v-127q0-72-50-121.5T480-438q-72 0-122 49.5T308-267v127ZM160-80v-60h88v-127q0-71 40-129t106-84q-66-27-106-85t-40-129v-126h-88v-60h640v60h-88v126q0 71-40 129t-106 85q66 26 106 84t40 129v127h88v60H160Z"/></symbol><symbol id="i-keyboard" viewBox="0 -960 960 960"><path d="M140-200q-24 0-42-18.5T80-260v-440q0-24 18-42t42-18h680q24 0 42 18t18 42v440q0 23-18 41.5T820-200H140Zm0-60h680v-440H140v440Zm160-65h360v-60H300v60Zm-97-125h60v-60h-60v60Zm124 0h60v-60h-60v60Zm123 0h60v-60h-60v60Zm124 0h60v-60h-60v60Zm123 0h60v-60h-60v60ZM203-575h60v-60h-60v60Zm124 0h60v-60h-60v60Zm123 0h60v-60h-60v60Zm124 0h60v-60h-60v60Zm123 0h60v-60h-60v60ZM140-260v-440 440Z"/></symbol><symbol id="i-language" viewBox="0 -960 960 960"><path d="M323-111.5Q250-143 196-197t-85-127.5Q80-398 80-482t31-156.5Q142-711 196-765t127-84.5Q396-880 480-880t157 30.5Q710-819 764-765t85 126.5Q880-566 880-482t-31 157.5Q818-251 764-197t-127 85.5Q564-80 480-80t-157-31.5ZM480-138q35-36 58.5-82.5T577-331H384q14 60 37.5 108t58.5 85Zm-85-12q-25-38-43-82t-30-99H172q38 71 88 111.5T395-150Zm171-1q72-23 129.5-69T788-331H639q-13 54-30.5 98T566-151ZM152-391h159q-3-27-3.5-48.5T307-482q0-25 1-44.5t4-43.5H152q-7 24-9.5 43t-2.5 45q0 26 2.5 46.5T152-391Zm221 0h215q4-31 5-50.5t1-40.5q0-20-1-38.5t-5-49.5H373q-4 31-5 49.5t-1 38.5q0 21 1 40.5t5 50.5Zm275 0h160q7-24 9.5-44.5T820-482q0-26-2.5-45t-9.5-43H649q3 35 4 53.5t1 34.5q0 22-1.5 41.5T648-391Zm-10-239h150q-33-69-90.5-115T565-810q25 37 42.5 80T638-630Zm-254 0h194q-11-53-37-102.5T480-820q-32 27-54 71t-42 119Zm-212 0h151q11-54 28-96.5t43-82.5q-75 19-131 64t-91 115Z"/></symbol><symbol id="i-mic" viewBox="0 -960 960 960"><path d="M408-453.92q-29-30.91-29-75.08v-251q0-41.67 29.44-70.83Q437.88-880 479.94-880t71.56 29.17Q581-821.67 581-780v251q0 44.17-29 75.08Q523-423 480-423t-72-30.92ZM480-651Zm-30 531v-136q-106-11-178-89t-72-184h60q0 91 64.29 153t155.5 62q91.21 0 155.71-62Q700-438 700-529h60q0 106-72 184t-178 89v136h-60Zm59.5-376.5Q521-510 521-529v-251q0-17-11.79-28.5T480-820q-17.42 0-29.21 11.5T439-780v251q0 19 11.5 32.5T480-483q18 0 29.5-13.5Z"/></symbol><symbol id="i-play_circle" viewBox="0 -960 960 960"><path d="m383-310 267-170-267-170v340Zm97 230q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Zm0-340Z"/></symbol><symbol id="i-print" viewBox="0 -960 960 960"><path d="M658-648v-132H302v132h-60v-192h476v192h-60Zm-518 60h680-680Zm599 95q12 0 21-9t9-21q0-12-9-21t-21-9q-12 0-21 9t-9 21q0 12 9 21t21 9Zm-81 313v-192H302v192h356Zm60 60H242v-176H80v-246q0-45.05 30.5-75.53Q141-648 186-648h588q45.05 0 75.53 30.47Q880-587.05 880-542v246H718v176Zm102-236v-186.21Q820-562 806.78-575q-13.23-13-32.78-13H186q-19.55 0-32.77 13.22Q140-561.55 140-542v186h102v-76h476v76h102Z"/></symbol><symbol id="i-progress_activity" viewBox="0 -960 960 960"><path d="M323-111q-73-31-127-85t-85-127q-31-73-31-157t31-157q31-73 85-127t127-85q73-31 157-31 12 0 21 9t9 21q0 12-9 21t-21 9q-141 0-240.5 99.5T140-480q0 141 99.5 240.5T480-140q141 0 240.5-99.5T820-480q0-12 9-21t21-9q12 0 21 9t9 21q0 84-31 157t-85 127q-54 54-127 85T480-80q-84 0-157-31Z"/></symbol><symbol id="i-school" viewBox="0 -960 960 960"><path d="M479-120 189-279v-240L40-600l439-240 441 240v317h-60v-282l-91 46v240L479-120Zm0-308 315-172-315-169-313 169 313 172Zm0 240 230-127v-168L479-360 249-485v170l230 127Zm1-240Zm-1 74Zm0 0Z"/></symbol><symbol id="i-stop_circle" viewBox="0 -960 960 960"><path d="M330-330h300v-300H330v300ZM480.27-80q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.23-60Q622-140 721-239.5t99-241Q820-622 721.19-721T480-820q-141 0-240.5 98.81T140-480q0 141 99.5 240.5t241 99.5Zm-.5-340Z"/></symbol><symbol id="i-subtitles" viewBox="0 -960 960 960"><path d="M240-350h360v-60H240v60Zm420 0h60v-60h-60v60ZM240-470h60v-60h-60v60Zm120 0h360v-60H360v60ZM140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm0-60h680v-520H140v520Zm0 0v-520 520Z"/></symbol><symbol id="i-volume_up" viewBox="0 -960 960 960"><path d="M560-131v-62q97-28 158.5-107.5T780-481q0-101-61-181T560-769v-62q124 28 202 125.5T840-481q0 127-78 224.5T560-131ZM120-360v-240h160l200-200v640L280-360H120Zm420 48v-337q55 17 87.5 64T660-480q0 57-33 104t-87 64ZM420-648 307-540H180v120h127l113 109v-337Zm-94 168Z"/></symbol></svg>
+<!-- icons:end -->
 
-  <main class="screen" id="app">
-    <header>
-      <h1>Lekhak</h1>
-      <p class="tagline">Speak. We write your letter.</p>
+<div id="app" class="min-h-screen flex flex-col">
+
+  <div id="screen-home" data-screen="home" class="flex-1 flex flex-col">
+    <header class="w-full border-b-2 border-outline bg-surface">
+      <div class="max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <svg class="icon text-headline-lg text-primary" aria-hidden="true"><use href="#i-edit_document"></use></svg>
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Lekhak</h1>
+          </div>
+          <p class="font-body text-body-lg text-on-surface text-pretty">Speak. We write your letter.</p>
+        </div>
+        <button type="button" data-listen="home" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs shrink-0 active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
+          <span>Listen</span>
+        </button>
+      </div>
     </header>
 
-    <section aria-label="Choose language">
-      <h2>Language</h2>
-      <div class="lang-row">
-        <button class="pill" lang="te" data-lang="te">తెలుగు</button>
-        <button class="pill" lang="hi" data-lang="hi">हिन्दी</button>
-        <button class="pill" data-lang="en" aria-pressed="true">English</button>
+    <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+      <section aria-labelledby="lang-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="lang-heading" class="font-title text-title-lg text-on-background">Choose your language</h2>
+        <div class="grid grid-cols-3 gap-gutter-sm" role="group" aria-label="Language selection">
+          <button type="button" data-lang="te" lang="te" aria-pressed="false" class="lang-pill min-h-14 px-gutter-sm py-gutter-sm rounded-full font-telugu text-telugu-lg inline-flex items-center justify-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">తెలుగు</button>
+          <button type="button" data-lang="hi" lang="hi" aria-pressed="false" class="lang-pill min-h-14 px-gutter-sm py-gutter-sm rounded-full font-devanagari text-devanagari-lg inline-flex items-center justify-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">हिन्दी</button>
+          <button type="button" data-lang="en" lang="en" aria-pressed="true" class="lang-pill min-h-14 px-gutter-sm py-gutter-sm rounded-full font-label text-label-lg inline-flex items-center justify-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">English</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="letter-type-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="letter-type-heading" class="font-headline text-headline-md text-on-background">What letter do you need?</h2>
+        <div id="type-cards" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
+      </section>
+
+      <section class="flex flex-col items-center gap-gutter-sm pt-gutter-sm">
+        <button type="button" id="try-demo" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-accent text-on-accent border-2 border-on-accent rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-play_circle"></use></svg>
+          <span>Try demo</span>
+        </button>
+        <div class="flex items-center justify-center gap-gutter-xs py-gutter-xs">
+          <svg class="icon text-label-lg text-on-background" aria-hidden="true"><use href="#i-language"></use></svg>
+          <p class="font-label text-label-sm text-on-background">Works best in Chrome</p>
+        </div>
+      </section>
+
+      <footer class="pt-gutter-md border-t-2 border-outline text-center">
+        <p id="llm-status" class="font-label text-label-sm text-on-background opacity-75"></p>
+      </footer>
+    </main>
+  </div>
+
+  <div id="screen-speak" data-screen="speak" class="flex-1 flex flex-col" hidden>
+    <header class="w-full border-b-2 border-outline bg-surface">
+      <div class="max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <button type="button" data-go="home" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center gap-gutter-xs active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_back"></use></svg>
+          <span>Back</span>
+        </button>
+        <div class="px-gutter-md py-gutter-xs bg-surface-muted border-2 border-outline rounded-full">
+          <p class="font-label text-label-sm text-on-surface tabular-nums">Step 1 of 4 • Speak</p>
+        </div>
       </div>
-    </section>
+    </header>
 
-    <section aria-label="Choose letter">
-      <h2>What is your letter about?</h2>
-      <div class="cards">
-        <button class="card" data-type="pension">Pension not received</button>
-        <button class="card" data-type="ration">Ration card correction</button>
-        <button class="card" data-type="electricity">Electricity bill complaint</button>
-        <button class="card" data-type="school">School certificate request</button>
+    <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-md text-on-background text-balance">Tell us about your problem</h1>
+          <p class="font-body text-body-md text-on-background">Say your name, village, and what happened.</p>
+        </div>
+        <button type="button" data-listen="speak" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs shrink-0 active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
+          <span>Listen</span>
+        </button>
       </div>
-    </section>
 
-    <button class="btn-accent" id="try-demo">Try demo</button>
-    <p class="note">Works best in Google Chrome.</p>
-  </main>
+      <section aria-label="Microphone" class="bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col items-center gap-gutter-md">
+        <div class="relative flex items-center justify-center py-gutter-sm">
+          <span id="speak-ring" class="absolute w-44 h-44 rounded-full border-4 border-accent animate-ping opacity-75" aria-hidden="true" hidden></span>
+          <button id="speak-mic" type="button" aria-pressed="false" class="relative w-40 h-40 bg-accent text-on-accent border-4 border-on-accent rounded-full inline-flex flex-col items-center justify-center gap-gutter-xs px-gutter-sm active:scale-95 disabled:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+            <svg class="icon text-display-lg" aria-hidden="true"><use id="speak-mic-icon" href="#i-mic"></use></svg>
+            <span id="speak-mic-label" class="font-label text-label-md text-center">Tap and speak</span>
+          </button>
+        </div>
+        <div id="speak-finding" class="w-full bg-info-banner border-2 border-blank-border rounded-md p-gutter-md flex items-center justify-center gap-gutter-sm" role="status" hidden>
+          <svg class="icon text-title-lg text-outline-strong animate-spin" aria-hidden="true"><use href="#i-progress_activity"></use></svg>
+          <p class="font-label text-label-lg text-on-info-banner">Finding details…</p>
+        </div>
+        <div id="speak-voice-error" class="w-full bg-error-tint text-on-error-tint border-2 border-error rounded-md p-gutter-md flex items-start gap-gutter-sm" role="alert" hidden>
+          <svg class="icon text-title-lg text-error" aria-hidden="true"><use href="#i-error"></use></svg>
+          <p id="speak-voice-error-text" class="font-body text-body-md"></p>
+        </div>
+      </section>
 
-  <script src="/js/app.js"></script>
+      <section aria-labelledby="transcript-heading" class="bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm border-b-2 border-outline pb-gutter-xs">
+          <div class="flex items-center gap-gutter-xs">
+            <svg class="icon text-title-lg text-primary" aria-hidden="true"><use href="#i-subtitles"></use></svg>
+            <h2 id="transcript-heading" class="font-title text-title-lg text-on-surface">Your words</h2>
+          </div>
+          <span id="transcript-status" class="font-label text-label-sm text-success">Ready</span>
+        </div>
+        <p id="transcript-text" class="font-body text-body-lg text-on-surface text-pretty" aria-live="polite"></p>
+      </section>
+
+      <section aria-labelledby="details-heading" class="bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 id="details-heading" class="font-title text-title-lg text-on-surface"></h2>
+            <span id="details-percent" class="font-label text-label-md text-primary tabular-nums"></span>
+          </div>
+          <div id="details-bar" class="w-full h-4 bg-surface-muted border-2 border-outline rounded-full overflow-hidden" role="progressbar" aria-valuemin="0">
+            <div id="details-bar-fill" class="h-full bg-success"></div>
+          </div>
+        </div>
+        <div id="detail-chips" class="flex flex-wrap gap-gutter-sm"></div>
+      </section>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <button type="button" id="type-instead" aria-expanded="false" aria-controls="type-box" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:border-primary active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-keyboard"></use></svg>
+          <span>Type instead</span>
+        </button>
+        <div id="type-box" class="bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm" hidden>
+          <label for="manual-text" class="font-label text-label-lg text-on-surface">Type your message here</label>
+          <textarea id="manual-text" rows="4" placeholder="Write your name, village, and problem..." class="w-full bg-surface text-on-surface border-2 border-outline rounded-md p-gutter-md font-body text-body-md focus:border-primary focus:ring-0"></textarea>
+        </div>
+      </div>
+
+      <div class="pt-gutter-xs">
+        <button type="button" id="speak-continue" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <span>Continue</span>
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_forward"></use></svg>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <div id="screen-questions" data-screen="questions" class="flex-1 flex flex-col" hidden>
+    <header class="w-full border-b-2 border-outline bg-surface">
+      <div class="max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <button type="button" data-go="speak" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center gap-gutter-xs active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_back"></use></svg>
+          <span>Back</span>
+        </button>
+        <div class="px-gutter-md py-gutter-xs bg-surface-muted border-2 border-outline rounded-full">
+          <p class="font-label text-label-sm text-on-surface tabular-nums">Step 2 of 4 • Questions</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <p id="question-count" class="font-label text-label-md text-primary tabular-nums"></p>
+        <h1 id="question-title" class="font-headline text-headline-md text-on-background text-balance"></h1>
+      </div>
+
+      <section aria-labelledby="question-heading" class="bg-surface border-2 border-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 id="question-heading" class="font-headline text-headline-lg text-on-surface text-balance"></h2>
+        <button type="button" id="question-read" class="w-full min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
+          <span>Read aloud</span>
+        </button>
+      </section>
+
+      <section class="flex flex-col items-center gap-gutter-md">
+        <div class="relative flex items-center justify-center py-gutter-sm">
+          <span id="answer-ring" class="absolute w-44 h-44 rounded-full border-4 border-accent animate-ping opacity-75" aria-hidden="true" hidden></span>
+          <button id="answer-mic" type="button" aria-pressed="false" class="relative w-40 h-40 bg-accent text-on-accent border-4 border-on-accent rounded-full inline-flex flex-col items-center justify-center gap-gutter-xs px-gutter-sm active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+            <svg class="icon text-display-lg" aria-hidden="true"><use id="answer-mic-icon" href="#i-mic"></use></svg>
+            <span id="answer-mic-label" class="font-label text-label-md text-center">Speak</span>
+          </button>
+        </div>
+        <div id="answer-voice-error" class="w-full bg-error-tint text-on-error-tint border-2 border-error rounded-md p-gutter-md flex items-start gap-gutter-sm" role="alert" hidden>
+          <svg class="icon text-title-lg text-error" aria-hidden="true"><use href="#i-error"></use></svg>
+          <p id="answer-voice-error-text" class="font-body text-body-md"></p>
+        </div>
+
+        <button type="button" id="type-answer" aria-expanded="false" aria-controls="type-answer-box" class="w-full min-h-14 px-gutter-md bg-surface text-primary border-2 border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:border-primary active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-keyboard"></use></svg>
+          <span>Type answer</span>
+        </button>
+        <div id="type-answer-box" class="w-full bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm" hidden>
+          <label for="answer-input" id="answer-label" class="font-label text-label-lg text-on-surface"></label>
+          <input id="answer-input" type="text" autocomplete="off" class="w-full min-h-14 bg-surface text-on-surface border-2 border-outline rounded-md px-gutter-md font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+      </section>
+
+      <footer class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-gutter-sm">
+        <button type="button" id="answer-skip" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-surface text-on-surface border-2 border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:border-primary active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-help"></use></svg>
+          <span>I don't know</span>
+        </button>
+        <button type="button" id="answer-next" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <span>Next</span>
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_forward"></use></svg>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <div id="screen-review" data-screen="review" class="flex-1 flex flex-col" hidden>
+    <header class="w-full border-b-2 border-outline bg-surface">
+      <div class="max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <button type="button" data-go="back-from-review" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center gap-gutter-xs active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_back"></use></svg>
+          <span>Back</span>
+        </button>
+        <div class="px-gutter-md py-gutter-xs bg-surface-muted border-2 border-outline rounded-full">
+          <p class="font-label text-label-sm text-on-surface tabular-nums">Step 3 of 4 • Check</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-md text-on-background">Check your letter</h1>
+          <p class="font-body text-body-md text-on-background">Listen to each line. Tap yellow blanks or Fix by voice to change anything.</p>
+        </div>
+        <button type="button" data-listen="review" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs shrink-0 active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
+          <span>Listen</span>
+        </button>
+      </div>
+
+      <div id="review-cards" class="flex flex-col gap-gutter-md"></div>
+
+      <div class="pt-gutter-xs">
+        <button type="button" data-go="print" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-check_circle"></use></svg>
+          <span>Looks good – Print</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <div id="screen-print" data-screen="print" class="flex-1 flex flex-col" hidden>
+    <header class="w-full border-b-2 border-outline bg-surface print:hidden">
+      <div class="max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <button type="button" data-go="review" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center gap-gutter-xs active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_back"></use></svg>
+          <span>Back</span>
+        </button>
+        <div class="px-gutter-md py-gutter-xs bg-surface-muted border-2 border-outline rounded-full">
+          <p class="font-label text-label-sm text-on-surface tabular-nums">Step 4 of 4 • Print</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg print:p-0">
+      <div class="flex items-start justify-between gap-gutter-md print:hidden">
+        <h1 class="font-headline text-headline-md text-on-background">Your letter is ready</h1>
+        <button type="button" data-listen="print" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs shrink-0 active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
+          <span>Listen</span>
+        </button>
+      </div>
+
+      <article id="paper" aria-label="Page 1: Formal letter print preview" class="bg-surface text-on-surface border-2 border-on-surface p-gutter-lg flex flex-col gap-gutter-md print:border-0 print:p-0"></article>
+
+      <section id="checklist" aria-labelledby="docs-heading" class="bg-surface border-2 border-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md print:break-before-page print:border-0 print:p-0">
+        <div class="border-b-2 border-outline pb-gutter-sm flex items-center justify-between gap-gutter-sm print:hidden">
+          <p class="font-label text-label-sm text-on-background opacity-75">Page 2 — Separate checklist (not part of the letter)</p>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <svg class="icon text-title-lg text-primary" aria-hidden="true"><use href="#i-folder_open"></use></svg>
+          <h2 id="docs-heading" class="font-title text-title-lg text-on-surface">Documents to attach</h2>
+        </div>
+        <div id="checklist-items" class="flex flex-col gap-gutter-sm"></div>
+        <p id="checklist-note" class="font-label text-label-sm text-on-surface"></p>
+      </section>
+
+      <div id="print-notice" class="bg-success-tint text-on-success-tint border-2 border-success rounded-md p-gutter-md flex items-center gap-gutter-sm print:hidden" role="status" hidden>
+        <svg class="icon text-title-lg text-success" aria-hidden="true"><use href="#i-check_circle"></use></svg>
+        <p class="font-body text-body-md text-on-success-tint">Letter prepared for your browser print or PDF dialog.</p>
+      </div>
+
+      <footer class="flex flex-col gap-gutter-md print:hidden">
+        <button type="button" id="print-btn" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-print"></use></svg>
+          <span>Print / Save as PDF</span>
+        </button>
+        <button type="button" id="new-letter" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-surface text-on-surface border-2 border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:border-primary active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-add_circle"></use></svg>
+          <span>Start a new letter</span>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+</div>
+<script type="module" src="/js/app.js"></script>
 </body>
 </html>
