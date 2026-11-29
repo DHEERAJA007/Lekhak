@@ -14,6 +14,7 @@ docker compose up --build
 ```
 
 Open **http://localhost:3000**. No API key and no `.env` file are needed.
+Tap **Try demo** to see the whole flow with a built-in story, without a microphone.
 
 Without Docker (Node 20 or newer):
 
@@ -67,18 +68,6 @@ full demo still works. If the AI service fails, the app falls back to the rules 
 Speech recognition in Chrome uses Google's online service, so speaking needs internet; typing
 always works. If a phone has no Telugu or Hindi voice, the app says so and shows the text instead.
 Android phones with Google Text-to-Speech usually have both.
-
-## 60-second demo
-
-1. Open http://localhost:3000. Tap **తెలుగు** – the whole app switches to Telugu.
-2. Tap **Try demo**. A mixed Telugu–English pension story appears word by word; the details
-   fill in: 8 of 9 found.
-3. Tap **Continue**. One question is asked aloud: the pension ID. Type or say `4471 2290`, tap **Next**.
-4. On **Check your letter**, each sentence shows the words it came from. Tap **Read aloud** on any line.
-5. Tap **Fix by voice** on the date line and say *"తేదీ 3 మార్చి గా మార్చండి"*
-   (or in English: *"change the date to 3rd March"*). Only that sentence changes and is marked **Updated**.
-6. Tap **Looks good – Print**, then **Print / Save as PDF**. The letter prints in Telugu with a
-   signature box; the document checklist is on page 2.
 
 ## Privacy
 
