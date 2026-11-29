@@ -15,7 +15,7 @@ const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const $ = (id) => document.getElementById(id);
 
-const freshState = () => ({ lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0 });
+const freshState = () => ({ lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null });
 let state = load();
 let updatedLines = new Set();
 let activeRec = null;
@@ -71,6 +71,7 @@ function notice(message) {
     box = el('div', 'fixed inset-x-0 bottom-0 z-50 p-gutter-md print:hidden');
     box.id = 'notice';
     box.setAttribute('role', 'status');
+    box.addEventListener('click', () => (box.hidden = true));
     document.body.append(box);
   }
   box.replaceChildren(
@@ -90,19 +91,41 @@ function hasVoiceFor(lang) {
   return !voices.length || voices.some((v) => v.lang.toLowerCase().startsWith(lang));
 }
 
-function say(text) {
+function say(text, lang = state.lang) {
   if (!text) return;
   if (!('speechSynthesis' in window)) {
-    notice(t('noSpeech', { text }));
+    notice(t('noSpeech', { text: text.length > 120 ? '' : text }).replace(/[:：]\s*$/u, '.'));
     return;
   }
   speechSynthesis.cancel();
-  if (!hasVoiceFor(state.lang)) {
-    notice(t('noVoice', { lang: LANG_NAMES[state.lang], text: text.replaceAll(BLANK, '…') }));
+  if (!hasVoiceFor(lang)) {
+    const shown = text.length > 120 ? '' : text.replaceAll(BLANK, '…');
+    notice(t('noVoice', { lang: LANG_NAMES[lang], text: shown }).replace(/[:：]\s*$/u, '.'));
   }
   const u = new SpeechSynthesisUtterance(text.replaceAll(BLANK, '…'));
-  u.lang = SPEECH_LANG[state.lang];
+  u.lang = SPEECH_LANG[lang];
+  u.rate = state.slow ? 0.75 : 1;
   speechSynthesis.speak(u);
+}
+
+function paintSlow() {
+  for (const b of document.querySelectorAll('.slow-toggle')) {
+    b.setAttribute('aria-pressed', String(state.slow));
+    b.classList.toggle('bg-primary', state.slow);
+    b.classList.toggle('text-on-primary', state.slow);
+    b.classList.toggle('border-primary', state.slow);
+    b.classList.toggle('bg-surface', !state.slow);
+    b.classList.toggle('text-on-surface', !state.slow);
+    b.classList.toggle('border-outline', !state.slow);
+  }
+}
+for (const b of document.querySelectorAll('.slow-toggle')) {
+  b.addEventListener('click', () => {
+    state.slow = !state.slow;
+    save();
+    paintSlow();
+    say(t('slowVoice'));
+  });
 }
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
@@ -176,6 +199,7 @@ function go(name) {
 }
 function render() {
   applyStatic(state.lang);
+  paintSlow();
   let name = location.hash.slice(1) || 'home';
   if (!SCREENS.includes(name) || (name !== 'home' && !state.type)) name = 'home';
   stopListening();
@@ -237,7 +261,7 @@ function paintTypeCards() {
   );
 }
 function startLetter(type) {
-  state = { ...freshState(), lang: state.lang, type, facts: { letter_date: letterDateFact() } };
+  state = { ...freshState(), lang: state.lang, slow: state.slow, type, facts: { letter_date: letterDateFact() } };
   updatedLines = new Set();
   save();
   go('speak');
@@ -477,9 +501,9 @@ ENTER.questions = () => {
   say(f.question[state.lang]);
 };
 
-function currentLetter() {
+function currentLetter(lang = state.lang) {
   const facts = { ...state.facts, letter_date: state.facts.letter_date || letterDateFact() };
-  const built = buildLetter(state.type, state.lang, facts);
+  const built = buildLetter(state.type, lang, facts);
   return validateLetter(built, facts, heardText()).letter;
 }
 function labelFor(key) {
@@ -665,13 +689,39 @@ ENTER.review = () => {
 function paperText(line) {
   return line.segments.map((s) => (s.type === 'blank' ? PAPER_BLANK : s.type === 'fact' ? s.value : s.text)).join('');
 }
-function paintPaper() {
-  const letter = currentLetter();
+const officeLang = () => state.officeLang || state.lang;
+
+function paintOfficeLang() {
+  $('office-lang').replaceChildren(
+    ...Object.entries(LANG_NAMES).map(([code, name]) => {
+      const on = code === officeLang();
+      const b = button(
+        `min-h-14 px-gutter-sm py-gutter-sm rounded-full font-label text-label-lg inline-flex items-center justify-center ${
+          on ? 'bg-primary text-on-primary border-4 border-primary' : 'bg-surface text-on-surface border-2 border-outline'
+        } focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent`,
+        () => {
+          state.officeLang = code;
+          save();
+          paintOfficeLang();
+          paintPaper();
+        },
+        name,
+      );
+      b.lang = code;
+      b.setAttribute('aria-pressed', String(on));
+      return b;
+    }),
+  );
+}
+
+function letterPage(lang, heading) {
+  const letter = currentLetter(lang);
   const byId = Object.fromEntries(letter.lines.map((l) => [l.id, l]));
   const p = (line, cls = 'font-body text-body-md text-on-surface') => line && el('p', cls, paperText(line));
   const body = letter.lines.filter((l) => l.kind === 'body');
 
-  $('paper').replaceChildren(
+  return [
+    heading && el('p', 'font-label text-label-md text-on-surface border-b-2 border-dashed border-on-surface pb-gutter-xs', heading),
     el('div', 'flex flex-col gap-gutter-xs', p(byId.from), p(byId.address)),
     el('div', 'flex flex-col gap-gutter-xs', p(byId.to)),
     el('div', 'flex flex-col gap-gutter-xs', p(byId.date)),
@@ -689,9 +739,25 @@ function paintPaper() {
       el(
         'div',
         'w-64 h-24 bg-surface border-2 border-on-surface flex items-end justify-center p-gutter-xs',
-        el('span', 'font-label text-label-sm text-on-surface text-center', t('signature')),
+        el('span', 'font-label text-label-sm text-on-surface text-center', translate(lang, 'signature')),
       ),
     ),
+  ];
+}
+
+function letterAsText(lang) {
+  return currentLetter(lang).lines.map(paperText).join('\n');
+}
+
+function paintPaper() {
+  const office = officeLang();
+  $('paper').lang = office;
+  $('paper').replaceChildren(...letterPage(office).filter(Boolean));
+  const copy = $('paper-copy');
+  copy.hidden = office === state.lang;
+  copy.lang = state.lang;
+  copy.replaceChildren(
+    ...(copy.hidden ? [] : letterPage(state.lang, t('yourCopy', { lang: LANG_NAMES[state.lang] })).filter(Boolean)),
   );
 
   $('checklist-items').replaceChildren(
@@ -710,13 +776,29 @@ $('print-btn').addEventListener('click', () => {
   $('print-notice').hidden = false;
   window.print();
 });
+$('read-full').addEventListener('click', () => say(letterAsText(state.lang)));
+$('share-btn').addEventListener('click', async () => {
+  const text = letterAsText(officeLang());
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Lekhak', text });
+      return;
+    }
+    await navigator.clipboard.writeText(text);
+    notice(t('copied'));
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    notice(t('shareFailed'));
+  }
+});
 $('new-letter').addEventListener('click', () => {
-  state = { ...freshState(), lang: state.lang };
+  state = { ...freshState(), lang: state.lang, slow: state.slow };
   save();
   go('home');
 });
 ENTER.print = () => {
   $('print-notice').hidden = true;
+  paintOfficeLang();
   paintPaper();
 };
 

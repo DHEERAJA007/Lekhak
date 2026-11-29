@@ -69,6 +69,30 @@ export const STRINGS = {
   printPrepared: s('Letter prepared for your browser print or PDF dialog.', 'లేఖ ప్రింట్ లేదా PDF కోసం సిద్ధం.', 'पत्र प्रिंट या PDF के लिए तैयार है।'),
   printSave: s('Print / Save as PDF', 'ప్రింట్ / PDF గా సేవ్ చేయండి', 'प्रिंट / PDF सेव करें'),
   newLetter: s('Start a new letter', 'కొత్త లేఖ ప్రారంభించండి', 'नया पत्र शुरू करें'),
+  readFull: s('Read full letter', 'పూర్తి లేఖ చదవండి', 'पूरा पत्र सुनें'),
+  slowVoice: s('Slow voice', 'నెమ్మదిగా చదవండి', 'धीमी आवाज़'),
+  share: s('Share (WhatsApp)', 'పంపండి (WhatsApp)', 'भेजें (WhatsApp)'),
+  copied: s(
+    'Letter copied. Open WhatsApp and paste it.',
+    'లేఖ కాపీ అయింది. WhatsApp తెరిచి పేస్ట్ చేయండి.',
+    'पत्र कॉपी हो गया। WhatsApp खोलकर पेस्ट करें।',
+  ),
+  shareFailed: s(
+    'Could not share. Please use Print / Save as PDF.',
+    'పంపడం కాలేదు. దయచేసి ప్రింట్ / PDF వాడండి.',
+    'भेज नहीं सके। कृपया प्रिंट / PDF का इस्तेमाल करें।',
+  ),
+  officeLang: s('Letter language for the office', 'కార్యాలయానికి లేఖ భాష', 'कार्यालय के लिए पत्र की भाषा'),
+  officeLangHint: s(
+    'If it is different from yours, a copy in your language is added on the next page.',
+    'మీ భాష కాకపోతే, మీ భాషలో ఒక కాపీ తర్వాతి పేజీలో వస్తుంది.',
+    'अगर यह आपकी भाषा से अलग है, तो आपकी भाषा में एक कॉपी अगले पेज पर जुड़ेगी।',
+  ),
+  yourCopy: s(
+    'Your copy in {lang} — keep this, do not submit',
+    '{lang} లో మీ కాపీ — దీన్ని మీ దగ్గర ఉంచుకోండి, సమర్పించవద్దు',
+    '{lang} में आपकी कॉपी — इसे अपने पास रखें, जमा न करें',
+  ),
   homeListen: s(
     'Lekhak. Speak. We write your letter. Choose your language. What letter do you need?',
     'లేఖక్. మీరు మాట్లాడండి. మేము మీ లేఖ రాస్తాము. మీ భాష ఎంచుకోండి. మీకు ఏ లేఖ కావాలి?',

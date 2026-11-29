@@ -32,7 +32,10 @@ npm start
 4. **Check** – every sentence of the letter is shown next to "You said: …". Tap "Fix by voice"
    and say "change the date to 3rd March"; only the sentences that use the date change.
 5. **Print** – a clean letter with space for a signature or thumb impression, plus a list of
-   documents to attach.
+   documents to attach. Choose the language the office needs; if it differs from yours, a copy
+   in your own language is printed on the next page to keep.
+6. **Listen and share** – "Read full letter" reads it back (with a slower voice option), and
+   "Share" sends it to WhatsApp or any app through the phone's share menu.
 
 **Nothing is invented.** The AI (or the built-in rules) only *extracts* facts. A fixed template
 writes every sentence. A validator then checks every name, number, date and amount against
