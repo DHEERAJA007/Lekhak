@@ -1,6 +1,3 @@
-// Setup placeholder: shows the API key status banner and the language toggle.
-// The screen router and real screens are added in the next steps.
-
 (async function init() {
   const banner = document.getElementById('key-banner');
   try {

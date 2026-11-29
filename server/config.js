@@ -1,7 +1,3 @@
-// Reads all settings from environment variables.
-// Everything is optional: with no .env file the app runs in "simple mode"
-// (rule-based fact extraction) and the UI shows "API key not set".
-
 const PROVIDERS = {
   claude: { keyVar: 'ANTHROPIC_API_KEY', defaultModel: 'claude-haiku-5-5' },
   openai: { keyVar: 'OPENAI_API_KEY', defaultModel: 'gpt-4o-mini' },
@@ -10,7 +6,6 @@ const PROVIDERS = {
 
 function clean(value) {
   const v = (value || '').trim();
-  // Treat the placeholder values from .env.example as "not set".
   if (!v || v.startsWith('your-') || v === 'changeme') return '';
   return v;
 }
@@ -31,7 +26,6 @@ function loadConfig(env = process.env) {
   return { port, llm };
 }
 
-// What the browser is allowed to know. Never includes the key itself.
 function publicStatus(config) {
   const { provider, enabled, keyVar, model } = config.llm;
   let message;
