@@ -1,0 +1,149 @@
+const s = (en, te, hi) => ({ en, te, hi });
+
+export const STRINGS = {
+  tagline: s('Speak. We write your letter.', 'మీరు మాట్లాడండి. మేము మీ లేఖ రాస్తాము.', 'आप बोलिए। हम आपका पत्र लिखेंगे।'),
+  listen: s('Listen', 'వినండి', 'सुनें'),
+  chooseLanguage: s('Choose your language', 'మీ భాష ఎంచుకోండి', 'अपनी भाषा चुनें'),
+  whatLetter: s('What letter do you need?', 'మీకు ఏ లేఖ కావాలి?', 'आपको कौन सा पत्र चाहिए?'),
+  tryDemo: s('Try demo', 'డెమో చూడండి', 'डेमो देखें'),
+  chromeBest: s('Works best in Chrome', 'Chrome లో బాగా పనిచేస్తుంది', 'Chrome में सबसे अच्छा चलता है'),
+  back: s('Back', 'వెనక్కి', 'वापस'),
+  step1: s('Step 1 of 4 • Speak', 'దశ 1 / 4 • మాట్లాడండి', 'चरण 1 / 4 • बोलें'),
+  step2: s('Step 2 of 4 • Questions', 'దశ 2 / 4 • ప్రశ్నలు', 'चरण 2 / 4 • सवाल'),
+  step3: s('Step 3 of 4 • Check', 'దశ 3 / 4 • సరిచూడండి', 'चरण 3 / 4 • जाँचें'),
+  step4: s('Step 4 of 4 • Print', 'దశ 4 / 4 • ప్రింట్', 'चरण 4 / 4 • प्रिंट'),
+  speakTitle: s('Tell us about your problem', 'మీ సమస్య చెప్పండి', 'अपनी समस्या बताइए'),
+  speakHint: s('Say your name, village, and what happened.', 'మీ పేరు, గ్రామం, ఏమి జరిగిందో చెప్పండి.', 'अपना नाम, गाँव और क्या हुआ, बताइए।'),
+  tapAndSpeak: s('Tap and speak', 'నొక్కి మాట్లాడండి', 'दबाकर बोलें'),
+  tapToStop: s('Tap to stop', 'ఆపడానికి నొక్కండి', 'रोकने के लिए दबाएँ'),
+  findingDetails: s('Finding details…', 'వివరాలు వెతుకుతున్నాం…', 'जानकारी ढूँढ रहे हैं…'),
+  yourWords: s('Your words', 'మీ మాటలు', 'आपके शब्द'),
+  statusReady: s('Ready', 'సిద్ధం', 'तैयार'),
+  statusLive: s('Live', 'వింటున్నాం', 'सुन रहे हैं'),
+  statusChecking: s('Checking', 'చూస్తున్నాం', 'जाँच रहे हैं'),
+  wordsAppear: s('Your words will appear here.', 'మీ మాటలు ఇక్కడ కనిపిస్తాయి.', 'आपके शब्द यहाँ दिखेंगे।'),
+  detailsFound: s('{found} of {total} details found', '{total} లో {found} వివరాలు దొరికాయి', '{total} में से {found} जानकारी मिली'),
+  optional: s('(optional)', '(ఐచ్ఛికం)', '(वैकल्पिक)'),
+  typeInstead: s('Type instead', 'టైప్ చేయండి', 'टाइप करें'),
+  typeHere: s('Type your message here', 'మీ సందేశం ఇక్కడ టైప్ చేయండి', 'अपना संदेश यहाँ लिखें'),
+  typePlaceholder: s('Write your name, village, and problem...', 'మీ పేరు, గ్రామం, సమస్య రాయండి...', 'अपना नाम, गाँव और समस्या लिखें...'),
+  continue: s('Continue', 'ముందుకు', 'आगे बढ़ें'),
+  questionCount: s('Question {n} of {total}', 'ప్రశ్న {n} / {total}', 'सवाल {n} / {total}'),
+  oneQuestion: s('Answer one quick question', 'ఒక చిన్న ప్రశ్నకు జవాబు ఇవ్వండి', 'एक छोटे सवाल का जवाब दें'),
+  fewQuestions: s('Answer a few quick questions', 'కొన్ని చిన్న ప్రశ్నలకు జవాబు ఇవ్వండి', 'कुछ छोटे सवालों के जवाब दें'),
+  readAloud: s('Read aloud', 'బిగ్గరగా చదవండి', 'पढ़कर सुनाएँ'),
+  speakBtn: s('Speak', 'మాట్లాడండి', 'बोलें'),
+  stop: s('Stop', 'ఆపండి', 'रोकें'),
+  typeAnswer: s('Type answer', 'జవాబు టైప్ చేయండి', 'जवाब टाइप करें'),
+  dontKnow: s("I don't know", 'నాకు తెలియదు', 'मुझे नहीं पता'),
+  next: s('Next', 'తర్వాత', 'आगे'),
+  checkTitle: s('Check your letter', 'మీ లేఖను సరిచూడండి', 'अपना पत्र जाँचें'),
+  checkHint: s(
+    'Listen to each line. Tap yellow blanks or Fix by voice to change anything.',
+    'ప్రతి వాక్యాన్ని వినండి. ఏదైనా మార్చాలంటే పసుపు ఖాళీలను నొక్కండి లేదా మాటతో సరిచేయండి.',
+    'हर पंक्ति सुनें। कुछ बदलना हो तो पीली खाली जगह दबाएँ या आवाज़ से ठीक करें।',
+  ),
+  fromAddress: s('From & Address', 'పంపువారు & చిరునామా', 'प्रेषक और पता'),
+  to: s('To', 'స్వీకర్త', 'सेवा में'),
+  youSaid: s('You said: “{q}”', 'మీరు చెప్పింది: “{q}”', 'आपने कहा: “{q}”'),
+  sayCorrect: s(
+    'Say the correct words, for example: "change the date to 3rd March".',
+    'సరైన మాటలు చెప్పండి, ఉదాహరణకు: "తేదీ 3 మార్చి గా మార్చండి".',
+    'सही शब्द बोलें, जैसे: "तारीख को 3 मार्च कर दो"।',
+  ),
+  listeningFix: s('Listening to fix {label}…', '{label} సరిచేయడానికి వింటున్నాం…', '{label} ठीक करने के लिए सुन रहे हैं…'),
+  listening: s('Listening…', 'వింటున్నాం…', 'सुन रहे हैं…'),
+  updated: s('Updated', 'మార్చబడింది', 'बदल दिया'),
+  fixHint: s(
+    'Tap the words to fix, or tap Fix by voice and say: "change the village to Kondapur".',
+    'సరిచేయాల్సిన మాటలను నొక్కండి, లేదా "మాటతో సరిచేయండి" నొక్కి చెప్పండి: "గ్రామం కొండాపూర్ గా మార్చండి".',
+    'ठीक करने वाले शब्द दबाएँ, या "आवाज़ से ठीक करें" दबाकर बोलें: "गाँव रामपुर कर दो"।',
+  ),
+  fixByVoice: s('Fix by voice', 'మాటతో సరిచేయండి', 'आवाज़ से ठीक करें'),
+  standardWording: s('Standard letter wording', 'సాధారణ లేఖ పదాలు', 'पत्र के सामान्य शब्द'),
+  looksGoodPrint: s('Looks good – Print', 'బాగుంది – ప్రింట్ చేయండి', 'ठीक है – प्रिंट करें'),
+  letterReady: s('Your letter is ready', 'మీ లేఖ సిద్ధంగా ఉంది', 'आपका पत्र तैयार है'),
+  signature: s('Signature or thumb impression', 'సంతకం లేదా వేలిముద్ర', 'हस्ताक्षर या अँगूठे का निशान'),
+  page2Note: s('Page 2 — Separate checklist (not part of the letter)', 'పేజీ 2 — వేరే జాబితా (లేఖలో భాగం కాదు)', 'पेज 2 — अलग सूची (पत्र का हिस्सा नहीं)'),
+  docsToAttach: s('Documents to attach', 'జతచేయవలసిన పత్రాలు', 'साथ लगाने वाले दस्तावेज़'),
+  printPrepared: s('Letter prepared for your browser print or PDF dialog.', 'లేఖ ప్రింట్ లేదా PDF కోసం సిద్ధం.', 'पत्र प्रिंट या PDF के लिए तैयार है।'),
+  printSave: s('Print / Save as PDF', 'ప్రింట్ / PDF గా సేవ్ చేయండి', 'प्रिंट / PDF सेव करें'),
+  newLetter: s('Start a new letter', 'కొత్త లేఖ ప్రారంభించండి', 'नया पत्र शुरू करें'),
+  homeListen: s(
+    'Lekhak. Speak. We write your letter. Choose your language. What letter do you need?',
+    'లేఖక్. మీరు మాట్లాడండి. మేము మీ లేఖ రాస్తాము. మీ భాష ఎంచుకోండి. మీకు ఏ లేఖ కావాలి?',
+    'लेखक। आप बोलिए। हम आपका पत्र लिखेंगे। अपनी भाषा चुनें। आपको कौन सा पत्र चाहिए?',
+  ),
+  noVoice: s(
+    'This device has no {lang} voice. Please read the text on screen: {text}',
+    'ఈ పరికరంలో {lang} స్వరం లేదు. దయచేసి తెరపై ఉన్నది చదవండి: {text}',
+    'इस डिवाइस में {lang} आवाज़ नहीं है। कृपया स्क्रीन पर लिखा पढ़ें: {text}',
+  ),
+  noSpeech: s(
+    'Reading aloud is not available in this browser. Please read: {text}',
+    'ఈ బ్రౌజర్‌లో బిగ్గరగా చదవడం లేదు. దయచేసి చదవండి: {text}',
+    'इस ब्राउज़र में पढ़कर सुनाना उपलब्ध नहीं है। कृपया पढ़ें: {text}',
+  ),
+  aiFailed: s(
+    'The AI service did not answer. Simple mode was used instead.',
+    'AI సేవ స్పందించలేదు. సాధారణ పద్ధతి వాడాము.',
+    'AI सेवा ने जवाब नहीं दिया। सामान्य तरीका इस्तेमाल किया गया।',
+  ),
+  serverDown: s(
+    'Cannot reach the Lekhak server. Please check your connection.',
+    'Lekhak సర్వర్ అందుబాటులో లేదు. దయచేసి కనెక్షన్ చూడండి.',
+    'Lekhak सर्वर से संपर्क नहीं हो पा रहा। कृपया कनेक्शन जाँचें।',
+  ),
+  'err-unsupported': s(
+    'Voice is not available in this browser. Please use Google Chrome, or type instead.',
+    'ఈ బ్రౌజర్‌లో మాట పనిచేయదు. Google Chrome వాడండి, లేదా టైప్ చేయండి.',
+    'इस ब्राउज़र में आवाज़ उपलब्ध नहीं है। Google Chrome इस्तेमाल करें, या टाइप करें।',
+  ),
+  'err-not-allowed': s(
+    'Microphone is blocked. Please allow the microphone, or type instead.',
+    'మైక్రోఫోన్ ఆపబడింది. మైక్‌ను అనుమతించండి, లేదా టైప్ చేయండి.',
+    'माइक्रोफ़ोन बंद है। माइक की अनुमति दें, या टाइप करें।',
+  ),
+  'err-no-speech': s(
+    'We did not hear anything. Please tap and speak again.',
+    'మాకు ఏమీ వినిపించలేదు. మళ్ళీ నొక్కి మాట్లాడండి.',
+    'हमें कुछ सुनाई नहीं दिया। फिर से दबाकर बोलें।',
+  ),
+  'err-network': s(
+    'Voice needs an internet connection. Please type instead.',
+    'మాట కోసం ఇంటర్నెట్ కావాలి. దయచేసి టైప్ చేయండి.',
+    'आवाज़ के लिए इंटरनेट चाहिए। कृपया टाइप करें।',
+  ),
+  'err-unclear': s(
+    'Sorry, I did not catch that. Please say it again.',
+    'క్షమించండి, సరిగా వినిపించలేదు. దయచేసి మళ్ళీ చెప్పండి.',
+    'माफ़ कीजिए, ठीक से सुनाई नहीं दिया। कृपया फिर से बोलें।',
+  ),
+  'err-not-understood': s(
+    'Sorry, I did not understand. Say, for example: change the date to 3rd March.',
+    'క్షమించండి, అర్థం కాలేదు. ఉదాహరణకు చెప్పండి: తేదీ 3 మార్చి గా మార్చండి.',
+    'माफ़ कीजिए, समझ नहीं आया। जैसे बोलें: तारीख को 3 मार्च कर दो।',
+  ),
+  'err-generic': s(
+    'Something went wrong with the microphone. Please try again, or type instead.',
+    'మైక్‌లో సమస్య వచ్చింది. మళ్ళీ ప్రయత్నించండి, లేదా టైప్ చేయండి.',
+    'माइक में कुछ गड़बड़ हुई। फिर से कोशिश करें, या टाइप करें।',
+  ),
+};
+
+export const LANG_NAMES = { en: 'English', te: 'తెలుగు', hi: 'हिन्दी' };
+
+export function translate(lang, key, vars = {}) {
+  const entry = STRINGS[key];
+  if (!entry) return key;
+  const text = entry[lang] || entry.en;
+  return text.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? String(vars[name]) : `{${name}}`));
+}
+
+export function applyStatic(lang, root = document) {
+  document.documentElement.lang = lang;
+  for (const node of root.querySelectorAll('[data-i18n]')) node.textContent = translate(lang, node.dataset.i18n);
+  for (const node of root.querySelectorAll('[data-i18n-placeholder]')) {
+    node.placeholder = translate(lang, node.dataset.i18nPlaceholder);
+  }
+}

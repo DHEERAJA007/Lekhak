@@ -22,18 +22,18 @@
             <svg class="icon text-headline-lg text-primary" aria-hidden="true"><use href="#i-edit_document"></use></svg>
             <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Lekhak</h1>
           </div>
-          <p class="font-body text-body-lg text-on-surface text-pretty">Speak. We write your letter.</p>
+          <p class="font-body text-body-lg text-on-surface text-pretty" data-i18n="tagline">Speak. We write your letter.</p>
         </div>
         <button type="button" data-listen="home" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs shrink-0 active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
-          <span>Listen</span>
+          <span data-i18n="listen">Listen</span>
         </button>
       </div>
     </header>
 
     <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
       <section aria-labelledby="lang-heading" class="flex flex-col gap-gutter-sm">
-        <h2 id="lang-heading" class="font-title text-title-lg text-on-background">Choose your language</h2>
+        <h2 id="lang-heading" class="font-title text-title-lg text-on-background" data-i18n="chooseLanguage">Choose your language</h2>
         <div class="grid grid-cols-3 gap-gutter-sm" role="group" aria-label="Language selection">
           <button type="button" data-lang="te" lang="te" aria-pressed="false" class="lang-pill min-h-14 px-gutter-sm py-gutter-sm rounded-full font-telugu text-telugu-lg inline-flex items-center justify-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">తెలుగు</button>
           <button type="button" data-lang="hi" lang="hi" aria-pressed="false" class="lang-pill min-h-14 px-gutter-sm py-gutter-sm rounded-full font-devanagari text-devanagari-lg inline-flex items-center justify-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">हिन्दी</button>
@@ -42,18 +42,18 @@
       </section>
 
       <section aria-labelledby="letter-type-heading" class="flex flex-col gap-gutter-sm">
-        <h2 id="letter-type-heading" class="font-headline text-headline-md text-on-background">What letter do you need?</h2>
+        <h2 id="letter-type-heading" class="font-headline text-headline-md text-on-background" data-i18n="whatLetter">What letter do you need?</h2>
         <div id="type-cards" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
       </section>
 
       <section class="flex flex-col items-center gap-gutter-sm pt-gutter-sm">
         <button type="button" id="try-demo" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-accent text-on-accent border-2 border-on-accent rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-play_circle"></use></svg>
-          <span>Try demo</span>
+          <span data-i18n="tryDemo">Try demo</span>
         </button>
         <div class="flex items-center justify-center gap-gutter-xs py-gutter-xs">
           <svg class="icon text-label-lg text-on-background" aria-hidden="true"><use href="#i-language"></use></svg>
-          <p class="font-label text-label-sm text-on-background">Works best in Chrome</p>
+          <p class="font-label text-label-sm text-on-background" data-i18n="chromeBest">Works best in Chrome</p>
         </div>
       </section>
 
@@ -68,10 +68,10 @@
       <div class="max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
         <button type="button" data-go="home" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center gap-gutter-xs active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_back"></use></svg>
-          <span>Back</span>
+          <span data-i18n="back">Back</span>
         </button>
         <div class="px-gutter-md py-gutter-xs bg-surface-muted border-2 border-outline rounded-full">
-          <p class="font-label text-label-sm text-on-surface tabular-nums">Step 1 of 4 • Speak</p>
+          <p class="font-label text-label-sm text-on-surface tabular-nums" data-i18n="step1">Step 1 of 4 • Speak</p>
         </div>
       </div>
     </header>
@@ -79,12 +79,12 @@
     <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
       <div class="flex items-start justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
-          <h1 class="font-headline text-headline-md text-on-background text-balance">Tell us about your problem</h1>
-          <p class="font-body text-body-md text-on-background">Say your name, village, and what happened.</p>
+          <h1 class="font-headline text-headline-md text-on-background text-balance" data-i18n="speakTitle">Tell us about your problem</h1>
+          <p class="font-body text-body-md text-on-background" data-i18n="speakHint">Say your name, village, and what happened.</p>
         </div>
         <button type="button" data-listen="speak" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs shrink-0 active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
-          <span>Listen</span>
+          <span data-i18n="listen">Listen</span>
         </button>
       </div>
 
@@ -98,7 +98,7 @@
         </div>
         <div id="speak-finding" class="w-full bg-info-banner border-2 border-blank-border rounded-md p-gutter-md flex items-center justify-center gap-gutter-sm" role="status" hidden>
           <svg class="icon text-title-lg text-outline-strong animate-spin" aria-hidden="true"><use href="#i-progress_activity"></use></svg>
-          <p class="font-label text-label-lg text-on-info-banner">Finding details…</p>
+          <p class="font-label text-label-lg text-on-info-banner" data-i18n="findingDetails">Finding details…</p>
         </div>
         <div id="speak-voice-error" class="w-full bg-error-tint text-on-error-tint border-2 border-error rounded-md p-gutter-md flex items-start gap-gutter-sm" role="alert" hidden>
           <svg class="icon text-title-lg text-error" aria-hidden="true"><use href="#i-error"></use></svg>
@@ -110,7 +110,7 @@
         <div class="flex items-center justify-between gap-gutter-sm border-b-2 border-outline pb-gutter-xs">
           <div class="flex items-center gap-gutter-xs">
             <svg class="icon text-title-lg text-primary" aria-hidden="true"><use href="#i-subtitles"></use></svg>
-            <h2 id="transcript-heading" class="font-title text-title-lg text-on-surface">Your words</h2>
+            <h2 id="transcript-heading" class="font-title text-title-lg text-on-surface" data-i18n="yourWords">Your words</h2>
           </div>
           <span id="transcript-status" class="font-label text-label-sm text-success">Ready</span>
         </div>
@@ -133,17 +133,17 @@
       <div class="flex flex-col gap-gutter-sm">
         <button type="button" id="type-instead" aria-expanded="false" aria-controls="type-box" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:border-primary active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-keyboard"></use></svg>
-          <span>Type instead</span>
+          <span data-i18n="typeInstead">Type instead</span>
         </button>
         <div id="type-box" class="bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm" hidden>
-          <label for="manual-text" class="font-label text-label-lg text-on-surface">Type your message here</label>
-          <textarea id="manual-text" rows="4" placeholder="Write your name, village, and problem..." class="w-full bg-surface text-on-surface border-2 border-outline rounded-md p-gutter-md font-body text-body-md focus:border-primary focus:ring-0"></textarea>
+          <label for="manual-text" class="font-label text-label-lg text-on-surface" data-i18n="typeHere">Type your message here</label>
+          <textarea id="manual-text" rows="4" placeholder="Write your name, village, and problem..." data-i18n-placeholder="typePlaceholder" class="w-full bg-surface text-on-surface border-2 border-outline rounded-md p-gutter-md font-body text-body-md focus:border-primary focus:ring-0"></textarea>
         </div>
       </div>
 
       <div class="pt-gutter-xs">
         <button type="button" id="speak-continue" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
-          <span>Continue</span>
+          <span data-i18n="continue">Continue</span>
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_forward"></use></svg>
         </button>
       </div>
@@ -155,10 +155,10 @@
       <div class="max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
         <button type="button" data-go="speak" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center gap-gutter-xs active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_back"></use></svg>
-          <span>Back</span>
+          <span data-i18n="back">Back</span>
         </button>
         <div class="px-gutter-md py-gutter-xs bg-surface-muted border-2 border-outline rounded-full">
-          <p class="font-label text-label-sm text-on-surface tabular-nums">Step 2 of 4 • Questions</p>
+          <p class="font-label text-label-sm text-on-surface tabular-nums" data-i18n="step2">Step 2 of 4 • Questions</p>
         </div>
       </div>
     </header>
@@ -173,7 +173,7 @@
         <h2 id="question-heading" class="font-headline text-headline-lg text-on-surface text-balance"></h2>
         <button type="button" id="question-read" class="w-full min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
-          <span>Read aloud</span>
+          <span data-i18n="readAloud">Read aloud</span>
         </button>
       </section>
 
@@ -192,7 +192,7 @@
 
         <button type="button" id="type-answer" aria-expanded="false" aria-controls="type-answer-box" class="w-full min-h-14 px-gutter-md bg-surface text-primary border-2 border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:border-primary active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-keyboard"></use></svg>
-          <span>Type answer</span>
+          <span data-i18n="typeAnswer">Type answer</span>
         </button>
         <div id="type-answer-box" class="w-full bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm" hidden>
           <label for="answer-input" id="answer-label" class="font-label text-label-lg text-on-surface"></label>
@@ -203,10 +203,10 @@
       <footer class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-gutter-sm">
         <button type="button" id="answer-skip" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-surface text-on-surface border-2 border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:border-primary active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-help"></use></svg>
-          <span>I don't know</span>
+          <span data-i18n="dontKnow">I don't know</span>
         </button>
         <button type="button" id="answer-next" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
-          <span>Next</span>
+          <span data-i18n="next">Next</span>
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_forward"></use></svg>
         </button>
       </footer>
@@ -218,10 +218,10 @@
       <div class="max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
         <button type="button" data-go="back-from-review" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center gap-gutter-xs active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_back"></use></svg>
-          <span>Back</span>
+          <span data-i18n="back">Back</span>
         </button>
         <div class="px-gutter-md py-gutter-xs bg-surface-muted border-2 border-outline rounded-full">
-          <p class="font-label text-label-sm text-on-surface tabular-nums">Step 3 of 4 • Check</p>
+          <p class="font-label text-label-sm text-on-surface tabular-nums" data-i18n="step3">Step 3 of 4 • Check</p>
         </div>
       </div>
     </header>
@@ -229,12 +229,12 @@
     <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
       <div class="flex items-start justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
-          <h1 class="font-headline text-headline-md text-on-background">Check your letter</h1>
-          <p class="font-body text-body-md text-on-background">Listen to each line. Tap yellow blanks or Fix by voice to change anything.</p>
+          <h1 class="font-headline text-headline-md text-on-background" data-i18n="checkTitle">Check your letter</h1>
+          <p class="font-body text-body-md text-on-background" data-i18n="checkHint">Listen to each line. Tap yellow blanks or Fix by voice to change anything.</p>
         </div>
         <button type="button" data-listen="review" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs shrink-0 active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
-          <span>Listen</span>
+          <span data-i18n="listen">Listen</span>
         </button>
       </div>
 
@@ -243,7 +243,7 @@
       <div class="pt-gutter-xs">
         <button type="button" data-go="print" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-check_circle"></use></svg>
-          <span>Looks good – Print</span>
+          <span data-i18n="looksGoodPrint">Looks good – Print</span>
         </button>
       </div>
     </main>
@@ -254,20 +254,20 @@
       <div class="max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
         <button type="button" data-go="review" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center gap-gutter-xs active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_back"></use></svg>
-          <span>Back</span>
+          <span data-i18n="back">Back</span>
         </button>
         <div class="px-gutter-md py-gutter-xs bg-surface-muted border-2 border-outline rounded-full">
-          <p class="font-label text-label-sm text-on-surface tabular-nums">Step 4 of 4 • Print</p>
+          <p class="font-label text-label-sm text-on-surface tabular-nums" data-i18n="step4">Step 4 of 4 • Print</p>
         </div>
       </div>
     </header>
 
     <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg print:p-0">
       <div class="flex items-start justify-between gap-gutter-md print:hidden">
-        <h1 class="font-headline text-headline-md text-on-background">Your letter is ready</h1>
+        <h1 class="font-headline text-headline-md text-on-background" data-i18n="letterReady">Your letter is ready</h1>
         <button type="button" data-listen="print" class="min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs shrink-0 active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
-          <span>Listen</span>
+          <span data-i18n="listen">Listen</span>
         </button>
       </div>
 
@@ -275,11 +275,11 @@
 
       <section id="checklist" aria-labelledby="docs-heading" class="bg-surface border-2 border-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md print:break-before-page print:border-0 print:p-0">
         <div class="border-b-2 border-outline pb-gutter-sm flex items-center justify-between gap-gutter-sm print:hidden">
-          <p class="font-label text-label-sm text-on-background opacity-75">Page 2 — Separate checklist (not part of the letter)</p>
+          <p class="font-label text-label-sm text-on-background opacity-75" data-i18n="page2Note">Page 2 — Separate checklist (not part of the letter)</p>
         </div>
         <div class="flex items-center gap-gutter-sm">
           <svg class="icon text-title-lg text-primary" aria-hidden="true"><use href="#i-folder_open"></use></svg>
-          <h2 id="docs-heading" class="font-title text-title-lg text-on-surface">Documents to attach</h2>
+          <h2 id="docs-heading" class="font-title text-title-lg text-on-surface" data-i18n="docsToAttach">Documents to attach</h2>
         </div>
         <div id="checklist-items" class="flex flex-col gap-gutter-sm"></div>
         <p id="checklist-note" class="font-label text-label-sm text-on-surface"></p>
@@ -287,17 +287,17 @@
 
       <div id="print-notice" class="bg-success-tint text-on-success-tint border-2 border-success rounded-md p-gutter-md flex items-center gap-gutter-sm print:hidden" role="status" hidden>
         <svg class="icon text-title-lg text-success" aria-hidden="true"><use href="#i-check_circle"></use></svg>
-        <p class="font-body text-body-md text-on-success-tint">Letter prepared for your browser print or PDF dialog.</p>
+        <p class="font-body text-body-md text-on-success-tint" data-i18n="printPrepared">Letter prepared for your browser print or PDF dialog.</p>
       </div>
 
       <footer class="flex flex-col gap-gutter-md print:hidden">
         <button type="button" id="print-btn" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-print"></use></svg>
-          <span>Print / Save as PDF</span>
+          <span data-i18n="printSave">Print / Save as PDF</span>
         </button>
         <button type="button" id="new-letter" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-surface text-on-surface border-2 border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:border-primary active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-add_circle"></use></svg>
-          <span>Start a new letter</span>
+          <span data-i18n="newLetter">Start a new letter</span>
         </button>
       </footer>
     </main>

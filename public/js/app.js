@@ -5,6 +5,7 @@ import { letterDateFact, hasValue, BLANK } from '/shared/facts.js';
 import { extractFacts, looksUnclear } from '/shared/extract.js';
 import { parseFix, valueFromAnswer } from '/shared/commands.js';
 import { DEMO_STORIES } from '/shared/demo.js';
+import { STRINGS, LANG_NAMES, translate, applyStatic } from '/js/i18n.js';
 
 const STORE = 'lekhak';
 const SPEECH_LANG = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN' };
@@ -61,7 +62,7 @@ const BTN_LISTENING = 'min-h-14 px-gutter-sm bg-accent text-on-accent border-4 b
 const BLANK_BTN = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs mx-gutter-xs bg-blank-fill text-on-blank-fill border-2 border-dashed border-blank-border rounded-sm font-label text-label-sm align-middle active:border-4 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary';
 const FACT_BTN = 'underline decoration-2 decoration-primary underline-offset-4 rounded-sm text-left focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary';
 
-const LANG_NAMES = { en: 'English', te: 'Telugu', hi: 'Hindi' };
+const t = (key, vars) => translate(state.lang, key, vars);
 let noticeTimer = null;
 
 function notice(message) {
@@ -92,12 +93,12 @@ function hasVoiceFor(lang) {
 function say(text) {
   if (!text) return;
   if (!('speechSynthesis' in window)) {
-    notice(`Reading aloud is not available in this browser. Please read: ${text}`);
+    notice(t('noSpeech', { text }));
     return;
   }
   speechSynthesis.cancel();
   if (!hasVoiceFor(state.lang)) {
-    notice(`This device has no ${LANG_NAMES[state.lang]} voice. Please read the text on screen: ${text.replaceAll(BLANK, '…')}`);
+    notice(t('noVoice', { lang: LANG_NAMES[state.lang], text: text.replaceAll(BLANK, '…') }));
   }
   const u = new SpeechSynthesisUtterance(text.replaceAll(BLANK, '…'));
   u.lang = SPEECH_LANG[state.lang];
@@ -105,15 +106,7 @@ function say(text) {
 }
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
-const VOICE_ERRORS = {
-  unsupported: 'Voice is not available in this browser. Please use Google Chrome, or type instead.',
-  'not-allowed': 'Microphone is blocked. Please allow the microphone, or type instead.',
-  'no-speech': 'We did not hear anything. Please tap and speak again.',
-  network: 'Voice needs an internet connection. Please type instead.',
-  unclear: 'Sorry, I did not catch that. Please say it again.',
-  'not-understood': 'Sorry, I did not understand. Say, for example: change the date to 3rd March.',
-};
-const voiceError = (code) => VOICE_ERRORS[code] || 'Something went wrong with the microphone. Please try again, or type instead.';
+const voiceError = (code) => t(STRINGS[`err-${code}`] ? `err-${code}` : 'err-generic');
 
 function listen({ continuous, onText, onEnd, onError }) {
   if (!Recognition) {
@@ -182,6 +175,7 @@ function go(name) {
   render();
 }
 function render() {
+  applyStatic(state.lang);
   let name = location.hash.slice(1) || 'home';
   if (!SCREENS.includes(name) || (name !== 'home' && !state.type)) name = 'home';
   stopListening();
@@ -206,8 +200,8 @@ document.addEventListener('click', (e) => {
 });
 
 const LISTEN_TEXT = {
-  home: () => 'Lekhak. Speak. We write your letter. Choose your language. What letter do you need?',
-  speak: () => 'Tell us about your problem. Say your name, village, and what happened.',
+  home: () => t('homeListen'),
+  speak: () => `${t('speakTitle')}. ${t('speakHint')}`,
   review: () => currentLetter().lines.map((l) => l.text).join(' '),
   print: () => currentLetter().lines.map((l) => l.text).join(' '),
 };
@@ -252,6 +246,7 @@ for (const pill of document.querySelectorAll('.lang-pill')) {
   pill.addEventListener('click', () => {
     state.lang = pill.dataset.lang;
     save();
+    applyStatic(state.lang);
     paintLangPills();
     paintTypeCards();
   });
@@ -266,9 +261,9 @@ ENTER.home = () => {
 };
 
 const MIC = {
-  idle: { icon: 'mic', label: 'Tap and speak', status: 'Ready' },
-  listening: { icon: 'graphic_eq', label: 'Tap to stop', status: 'Live' },
-  finding: { icon: 'hourglass_top', label: 'Finding details…', status: 'Checking' },
+  idle: { icon: 'mic', label: 'tapAndSpeak', status: 'statusReady' },
+  listening: { icon: 'graphic_eq', label: 'tapToStop', status: 'statusLive' },
+  finding: { icon: 'hourglass_top', label: 'findingDetails', status: 'statusChecking' },
 };
 let micState = 'idle';
 function setMic(s) {
@@ -276,20 +271,20 @@ function setMic(s) {
   $('speak-ring').hidden = s !== 'listening';
   $('speak-finding').hidden = s !== 'finding';
   $('speak-mic-icon').setAttribute('href', `#i-${MIC[s].icon}`);
-  $('speak-mic-label').textContent = MIC[s].label;
+  $('speak-mic-label').textContent = t(MIC[s].label);
   $('speak-mic').setAttribute('aria-pressed', String(s === 'listening'));
   $('speak-mic').disabled = s === 'finding';
-  $('transcript-status').textContent = MIC[s].status;
+  $('transcript-status').textContent = t(MIC[s].status);
 }
 function showTranscript(text) {
   const p = $('transcript-text');
-  p.textContent = text ? `“${text}”` : 'Your words will appear here.';
+  p.textContent = text ? `“${text}”` : t('wordsAppear');
   p.classList.toggle('opacity-75', !text);
 }
 function paintChips() {
   const { found, total } = progress(state.type, state.facts);
   const pct = total ? Math.round((found / total) * 100) : 0;
-  $('details-heading').textContent = `${found} of ${total} details found`;
+  $('details-heading').textContent = t('detailsFound', { found, total });
   $('details-percent').textContent = `${pct}%`;
   $('details-bar').setAttribute('aria-valuenow', String(found));
   $('details-bar').setAttribute('aria-valuemax', String(total));
@@ -308,7 +303,7 @@ function paintChips() {
       return el(
         'span',
         'min-h-10 px-gutter-md py-gutter-xs bg-blank-fill text-on-blank-fill border-2 border-dashed border-blank-border rounded-sm font-label text-label-sm inline-flex items-center gap-gutter-xs',
-        el('span', '', `${BLANK} ${label}${f.required ? '' : ' (optional)'}`),
+        el('span', '', `${BLANK} ${label}${f.required ? '' : ` ${t('optional')}`}`),
       );
     }),
   );
@@ -328,7 +323,7 @@ async function runFindDetails({ spoken = '' } = {}) {
   save();
   setMic('idle');
   paintChips();
-  if (message) notice(message);
+  if (message) notice(t('aiFailed'));
   if (spoken && !added && looksUnclear(spoken)) showSpeakError('unclear');
 }
 
@@ -414,7 +409,7 @@ function currentField() {
 function setAnswerMic(listening) {
   $('answer-ring').hidden = !listening;
   $('answer-mic-icon').setAttribute('href', `#i-${listening ? 'graphic_eq' : 'mic'}`);
-  $('answer-mic-label').textContent = listening ? 'Stop' : 'Speak';
+  $('answer-mic-label').textContent = listening ? t('stop') : t('speakBtn');
   $('answer-mic').setAttribute('aria-pressed', String(listening));
 }
 function nextQuestion(answer) {
@@ -471,8 +466,8 @@ ENTER.questions = () => {
   }
   const f = currentField();
   const n = state.queue.length;
-  $('question-count').textContent = `Question ${state.qi + 1} of ${n}`;
-  $('question-title').textContent = n === 1 ? 'Answer one quick question' : 'Answer a few quick questions';
+  $('question-count').textContent = t('questionCount', { n: state.qi + 1, total: n });
+  $('question-title').textContent = n === 1 ? t('oneQuestion') : t('fewQuestions');
   $('question-heading').textContent = f.question[state.lang];
   $('answer-label').textContent = f.label[state.lang];
   $('answer-input').value = '';
@@ -510,7 +505,7 @@ function fixDetail(key, cardIds) {
     updatedLines = new Set(rebuildForFact(before, facts, parsed.key).changed);
   };
   if (!Recognition) {
-    const typed = window.prompt(key ? labelFor(key) : 'Change the date to 3rd March');
+    const typed = window.prompt(key ? labelFor(key) : t('sayCorrect'));
     apply((typed || '').trim());
     paintReview();
     return;
@@ -554,10 +549,10 @@ function quoteBox(sources, listening) {
         'div',
         'flex items-start gap-gutter-xs',
         icon('mic', 'text-title-lg text-primary'),
-        el('p', 'font-body text-label-md text-on-surface', `You said: “${q}”`),
+        el('p', 'font-body text-label-md text-on-surface', t('youSaid', { q })),
       ),
     ),
-    listening && el('p', 'font-label text-label-sm text-outline-strong', 'Say the correct words, for example: "change the date to 3rd March".'),
+    listening && el('p', 'font-label text-label-sm text-outline-strong', t('sayCorrect')),
   );
 }
 
@@ -575,22 +570,22 @@ function wordsCard({ ids, lines, body, readText, view }) {
 
   let top = null;
   if (listening) {
-    top = el('span', 'font-label text-label-sm text-outline-strong inline-flex items-center gap-gutter-xs', icon('mic'), view.key ? `Listening to fix ${labelFor(view.key)}…` : 'Listening…');
+    top = el('span', 'font-label text-label-sm text-outline-strong inline-flex items-center gap-gutter-xs', icon('mic'), view.key ? t('listeningFix', { label: labelFor(view.key) }) : t('listening'));
   } else if (updated) {
     top = el(
       'span',
       'min-h-8 px-gutter-sm py-gutter-xs bg-success-tint text-on-success-tint border-2 border-success rounded-full font-label text-label-sm inline-flex items-center gap-gutter-xs',
       icon('check_circle', 'text-label-lg text-success'),
-      el('span', '', 'Updated'),
+      el('span', '', t('updated')),
     );
   }
   const hint = !listening && !fixKey && keys.length > 1
-    ? el('p', 'font-label text-label-sm text-on-background opacity-75', 'Tap the words to fix, or tap Fix by voice and say: "change the village to Kondapur".')
+    ? el('p', 'font-label text-label-sm text-on-background opacity-75', t('fixHint'))
     : null;
 
   const fixBtn = listening
-    ? button(BTN_LISTENING, () => activeRec && activeRec.stop(), icon('stop_circle'), el('span', '', 'Listening…'))
-    : button(BTN_FIX, () => fixDetail(fixKey, ids), icon('mic'), el('span', '', 'Fix by voice'));
+    ? button(BTN_LISTENING, () => activeRec && activeRec.stop(), icon('stop_circle'), el('span', '', t('listening')))
+    : button(BTN_FIX, () => fixDetail(fixKey, ids), icon('mic'), el('span', '', t('fixByVoice')));
   if (listening) fixBtn.setAttribute('aria-pressed', 'true');
 
   return el(
@@ -603,7 +598,7 @@ function wordsCard({ ids, lines, body, readText, view }) {
     el(
       'footer',
       'grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm',
-      button(BTN_READ, () => say(readText), icon('volume_up'), el('span', '', 'Read aloud')),
+      button(BTN_READ, () => say(readText), icon('volume_up'), el('span', '', t('readAloud'))),
       fixBtn,
     ),
   );
@@ -614,8 +609,8 @@ function standardCard(line) {
     'article',
     'w-full bg-surface text-on-surface border-2 border-outline rounded-md p-gutter-md flex flex-col gap-gutter-md',
     el('p', 'font-body text-body-lg text-on-surface', line.text),
-    el('p', 'font-label text-label-sm text-on-background opacity-75', 'Standard letter wording'),
-    el('footer', '', button(`w-full ${BTN_READ}`, () => say(line.text), icon('volume_up'), el('span', '', 'Read aloud'))),
+    el('p', 'font-label text-label-sm text-on-background opacity-75', t('standardWording')),
+    el('footer', '', button(`w-full ${BTN_READ}`, () => say(line.text), icon('volume_up'), el('span', '', t('readAloud')))),
   );
 }
 
@@ -636,13 +631,13 @@ function paintReview(view = {}) {
       el(
         'div',
         'flex flex-col gap-gutter-xs',
-        el('p', 'font-label text-label-sm text-primary', 'From & Address'),
+        el('p', 'font-label text-label-sm text-primary', t('fromAddress')),
         ['from', 'address'].filter((id) => byId[id]).map((id) => el('p', 'font-body text-body-md text-on-surface leading-relaxed', lineContent(byId[id], headIds))),
       ),
       byId.to && el(
         'div',
         'flex flex-col gap-gutter-xs',
-        el('p', 'font-label text-label-sm text-primary', 'To'),
+        el('p', 'font-label text-label-sm text-primary', t('to')),
         el('p', 'font-body text-body-md text-on-surface leading-relaxed', lineContent(byId.to, headIds)),
       ),
     ),
@@ -694,7 +689,7 @@ function paintPaper() {
       el(
         'div',
         'w-64 h-24 bg-surface border-2 border-on-surface flex items-end justify-center p-gutter-xs',
-        el('span', 'font-label text-label-sm text-on-surface text-center', 'Signature or thumb impression'),
+        el('span', 'font-label text-label-sm text-on-surface text-center', t('signature')),
       ),
     ),
   );
@@ -731,7 +726,7 @@ ENTER.print = () => {
     const res = await fetch('/api/status');
     status.textContent = (await res.json()).llm.message;
   } catch {
-    status.textContent = 'Cannot reach the Lekhak server. Please check your connection.';
+    status.textContent = t('serverDown');
   }
 })();
 render();
