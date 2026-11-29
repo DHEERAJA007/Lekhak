@@ -2,6 +2,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { loadConfig, publicStatus } from './config.js';
+import { extractWithLLM } from './llm.js';
+import { extractFacts } from '../shared/extract.js';
+import { groundFacts } from '../shared/validator.js';
+import { LETTER_TYPES } from '../shared/letters.js';
 
 const config = loadConfig();
 const app = express();
@@ -19,6 +23,33 @@ app.get('/api/status', (req, res) => {
   res.json(publicStatus(config));
 });
 
+app.post('/api/extract', async (req, res) => {
+  const { text, type } = req.body || {};
+  if (typeof text !== 'string' || !LETTER_TYPES[type]) {
+    return res.status(400).json({ error: 'Send the text and a known letter type.' });
+  }
+  if (text.length > 5000) return res.status(413).json({ error: 'That is too long. Please keep it shorter.' });
+
+  const rules = groundFacts(extractFacts(text, type), text).facts;
+  let facts = rules;
+  let mode = 'rules';
+  let notice = null;
+
+  if (config.llm.enabled) {
+    try {
+      const fromAI = groundFacts(await extractWithLLM(config.llm, text, type), text).facts;
+      facts = { ...rules };
+      for (const [key, f] of Object.entries(fromAI)) if (f) facts[key] = f;
+      mode = 'llm';
+    } catch (err) {
+      console.error(`AI extraction failed: ${err.message}`);
+      notice = 'The AI service did not answer. Simple mode was used instead.';
+    }
+  }
+
+  res.json({ mode, notice, facts });
+});
+
 app.get('/healthz', (req, res) => res.send('ok'));
 
 app.use('/shared', express.static(path.join(root, 'shared')));
@@ -28,6 +59,8 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.get('*', (req, res) => res.sendFile(path.join(root, 'public', 'index.html')));
 
 app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Please send valid JSON.' });
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'That is too long. Please keep it shorter.' });
   console.error(err);
   res.status(500).json({ error: 'Something went wrong. Please try again.' });
 });

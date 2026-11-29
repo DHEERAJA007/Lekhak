@@ -1,7 +1,10 @@
 import { LETTER_TYPES, TYPE_KEYS, fieldsFor, missingRequired, progress, CHECKLIST_NOTE } from '/shared/letters.js';
-import { buildLetter } from '/shared/filler.js';
-import { validateLetter } from '/shared/validator.js';
-import { fact, letterDateFact, hasValue, BLANK } from '/shared/facts.js';
+import { buildLetter, rebuildForFact } from '/shared/filler.js';
+import { validateLetter, groundFacts } from '/shared/validator.js';
+import { letterDateFact, hasValue, BLANK } from '/shared/facts.js';
+import { extractFacts, looksUnclear } from '/shared/extract.js';
+import { parseFix, valueFromAnswer } from '/shared/commands.js';
+import { DEMO_STORIES } from '/shared/demo.js';
 
 const STORE = 'lekhak';
 const SPEECH_LANG = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN' };
@@ -58,19 +61,57 @@ const BTN_LISTENING = 'min-h-14 px-gutter-sm bg-accent text-on-accent border-4 b
 const BLANK_BTN = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs mx-gutter-xs bg-blank-fill text-on-blank-fill border-2 border-dashed border-blank-border rounded-sm font-label text-label-sm align-middle active:border-4 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary';
 const FACT_BTN = 'underline decoration-2 decoration-primary underline-offset-4 rounded-sm text-left focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary';
 
+const LANG_NAMES = { en: 'English', te: 'Telugu', hi: 'Hindi' };
+let noticeTimer = null;
+
+function notice(message) {
+  let box = $('notice');
+  if (!box) {
+    box = el('div', 'fixed inset-x-0 bottom-0 z-50 p-gutter-md print:hidden');
+    box.id = 'notice';
+    box.setAttribute('role', 'status');
+    document.body.append(box);
+  }
+  box.replaceChildren(
+    el(
+      'div',
+      'max-w-3xl mx-auto bg-primary text-on-primary border-2 border-on-primary rounded-md p-gutter-md font-body text-body-md',
+      message,
+    ),
+  );
+  box.hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => (box.hidden = true), 7000);
+}
+
+function hasVoiceFor(lang) {
+  const voices = speechSynthesis.getVoices();
+  return !voices.length || voices.some((v) => v.lang.toLowerCase().startsWith(lang));
+}
+
 function say(text) {
-  if (!('speechSynthesis' in window) || !text) return;
+  if (!text) return;
+  if (!('speechSynthesis' in window)) {
+    notice(`Reading aloud is not available in this browser. Please read: ${text}`);
+    return;
+  }
   speechSynthesis.cancel();
+  if (!hasVoiceFor(state.lang)) {
+    notice(`This device has no ${LANG_NAMES[state.lang]} voice. Please read the text on screen: ${text.replaceAll(BLANK, '…')}`);
+  }
   const u = new SpeechSynthesisUtterance(text.replaceAll(BLANK, '…'));
   u.lang = SPEECH_LANG[state.lang];
   speechSynthesis.speak(u);
 }
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
 const VOICE_ERRORS = {
   unsupported: 'Voice is not available in this browser. Please use Google Chrome, or type instead.',
   'not-allowed': 'Microphone is blocked. Please allow the microphone, or type instead.',
   'no-speech': 'We did not hear anything. Please tap and speak again.',
   network: 'Voice needs an internet connection. Please type instead.',
+  unclear: 'Sorry, I did not catch that. Please say it again.',
+  'not-understood': 'Sorry, I did not understand. Say, for example: change the date to 3rd March.',
 };
 const voiceError = (code) => VOICE_ERRORS[code] || 'Something went wrong with the microphone. Please try again, or type instead.';
 
@@ -116,8 +157,19 @@ function heardText() {
   return [state.speech, state.typed, ...state.answers].filter(Boolean).join('\n');
 }
 
-async function findDetails() {
-  return {};
+async function findDetails(text) {
+  if (!text.trim()) return { facts: {} };
+  try {
+    const res = await fetch('/api/extract', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, type: state.type, lang: state.lang }),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    return await res.json();
+  } catch {
+    return { facts: groundFacts(extractFacts(text, state.type), text).facts };
+  }
 }
 
 const SCREENS = ['home', 'speak', 'questions', 'review', 'print'];
@@ -204,7 +256,10 @@ for (const pill of document.querySelectorAll('.lang-pill')) {
     paintTypeCards();
   });
 }
-$('try-demo').addEventListener('click', () => startLetter('pension'));
+$('try-demo').addEventListener('click', () => {
+  startLetter('pension');
+  playDemo();
+});
 ENTER.home = () => {
   paintLangPills();
   paintTypeCards();
@@ -258,13 +313,39 @@ function paintChips() {
     }),
   );
 }
-async function runFindDetails() {
+const KEEP_SOURCES = ['answer', 'voice-fix'];
+
+async function runFindDetails({ spoken = '' } = {}) {
   setMic('finding');
-  const found = await findDetails(heardText(), state.type, state.lang);
-  for (const [key, f] of Object.entries(found)) if (hasValue(f)) state.facts[key] = f;
+  const { facts = {}, notice: message } = await findDetails(heardText());
+  let added = 0;
+  for (const [key, f] of Object.entries(facts)) {
+    const current = state.facts[key];
+    if (!hasValue(f) || (current && KEEP_SOURCES.includes(current.source))) continue;
+    if (!current || current.value !== f.value) added += 1;
+    state.facts[key] = f;
+  }
   save();
   setMic('idle');
   paintChips();
+  if (message) notice(message);
+  if (spoken && !added && looksUnclear(spoken)) showSpeakError('unclear');
+}
+
+async function playDemo() {
+  const story = DEMO_STORIES[state.lang];
+  const words = story.split(' ');
+  setMic('listening');
+  $('speak-mic').disabled = true;
+  for (let i = 1; i <= words.length; i++) {
+    if (location.hash !== '#speak') return;
+    showTranscript(words.slice(0, i).join(' '));
+    await new Promise((r) => setTimeout(r, 90));
+  }
+  $('speak-mic').disabled = false;
+  state.speech = story;
+  save();
+  await runFindDetails();
 }
 function showSpeakError(code) {
   $('speak-voice-error-text').textContent = voiceError(code);
@@ -292,7 +373,7 @@ $('speak-mic').addEventListener('click', () => {
       }
       state.speech = [before, text].filter(Boolean).join(' ');
       save();
-      runFindDetails();
+      runFindDetails({ spoken: text });
     },
     onError: (code) => {
       setMic('idle');
@@ -339,8 +420,9 @@ function setAnswerMic(listening) {
 function nextQuestion(answer) {
   stopListening();
   const f = currentField();
-  if (answer) {
-    state.facts[f.key] = fact(answer, answer, 'answer');
+  const found = answer ? valueFromAnswer(f.key, answer, state.type) : null;
+  if (found) {
+    state.facts[f.key] = found;
     state.answers.push(answer);
   }
   state.qi += 1;
@@ -411,17 +493,24 @@ function labelFor(key) {
 }
 
 function fixDetail(key, cardIds) {
-  if (!key) return;
   stopListening();
   const apply = (text) => {
     if (!text) return;
-    state.facts[key] = fact(text, text, 'voice-fix');
+    const parsed = parseFix(text, { type: state.type, targetKey: key });
+    if (!parsed) {
+      notice(voiceError('not-understood'));
+      say(voiceError('not-understood'));
+      return;
+    }
+    const before = currentLetter();
+    state.facts[parsed.key] = parsed.fact;
     state.answers.push(text);
     save();
-    updatedLines = new Set(currentLetter().lines.filter((l) => l.keys.includes(key)).map((l) => l.id));
+    const facts = { ...state.facts, letter_date: state.facts.letter_date || letterDateFact() };
+    updatedLines = new Set(rebuildForFact(before, facts, parsed.key).changed);
   };
   if (!Recognition) {
-    const typed = window.prompt(labelFor(key));
+    const typed = window.prompt(key ? labelFor(key) : 'Change the date to 3rd March');
     apply((typed || '').trim());
     paintReview();
     return;
@@ -431,10 +520,13 @@ function fixDetail(key, cardIds) {
     continuous: false,
     onText: () => {},
     onEnd: (text) => {
-      apply(text);
+      apply(text.trim());
       paintReview();
     },
-    onError: () => paintReview(),
+    onError: (code) => {
+      paintReview();
+      notice(voiceError(code === 'no-speech' ? 'unclear' : code));
+    },
   });
 }
 
@@ -465,7 +557,7 @@ function quoteBox(sources, listening) {
         el('p', 'font-body text-label-md text-on-surface', `You said: “${q}”`),
       ),
     ),
-    listening && el('p', 'font-label text-label-sm text-outline-strong', 'Say the correct words now.'),
+    listening && el('p', 'font-label text-label-sm text-outline-strong', 'Say the correct words, for example: "change the date to 3rd March".'),
   );
 }
 
@@ -483,7 +575,7 @@ function wordsCard({ ids, lines, body, readText, view }) {
 
   let top = null;
   if (listening) {
-    top = el('span', 'font-label text-label-sm text-outline-strong inline-flex items-center gap-gutter-xs', icon('mic'), `Listening to fix ${labelFor(view.key)}…`);
+    top = el('span', 'font-label text-label-sm text-outline-strong inline-flex items-center gap-gutter-xs', icon('mic'), view.key ? `Listening to fix ${labelFor(view.key)}…` : 'Listening…');
   } else if (updated) {
     top = el(
       'span',
@@ -493,12 +585,12 @@ function wordsCard({ ids, lines, body, readText, view }) {
     );
   }
   const hint = !listening && !fixKey && keys.length > 1
-    ? el('p', 'font-label text-label-sm text-on-background opacity-75', 'Tap the words you want to fix.')
+    ? el('p', 'font-label text-label-sm text-on-background opacity-75', 'Tap the words to fix, or tap Fix by voice and say: "change the village to Kondapur".')
     : null;
 
   const fixBtn = listening
     ? button(BTN_LISTENING, () => activeRec && activeRec.stop(), icon('stop_circle'), el('span', '', 'Listening…'))
-    : button(BTN_FIX, () => (fixKey ? fixDetail(fixKey, ids) : say('Tap the words you want to fix.')), icon('mic'), el('span', '', 'Fix by voice'));
+    : button(BTN_FIX, () => fixDetail(fixKey, ids), icon('mic'), el('span', '', 'Fix by voice'));
   if (listening) fixBtn.setAttribute('aria-pressed', 'true');
 
   return el(
