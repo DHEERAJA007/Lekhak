@@ -225,7 +225,10 @@ const AUTO_READ = {
   language: askLanguage,
   home: () => say(howToText()),
   speak: () => say(`${t('speakTitle')}. ${t('speakHint')}`),
-  review: () => say(`${t('checkTitle')}. ${t('checkHint')}`),
+  review: () => {
+    sayLines([...pending, t('summaryIntro'), detailsSaid().join('. '), `${t('checkTitle')}. ${t('checkHint')}`]);
+    pending = [];
+  },
   print: () => say(t('letterReady')),
 };
 
@@ -437,6 +440,34 @@ function paintChips() {
 }
 const KEEP_SOURCES = ['answer', 'voice-fix'];
 
+let pending = [];
+
+function detailsSaid() {
+  return fieldsFor(state.type)
+    .filter((f) => hasValue(state.facts[f.key]))
+    .map((f) => `${f.label[state.lang]}: ${state.facts[f.key].value}`);
+}
+
+function missingLabels() {
+  return fieldsFor(state.type)
+    .filter((f) => f.required && !hasValue(state.facts[f.key]))
+    .map((f) => f.label[state.lang]);
+}
+
+function storyLines() {
+  const found = detailsSaid();
+  const missing = missingLabels();
+  const title = LETTER_TYPES[state.type].title[state.lang];
+  return [
+    found.length ? t('understood', { title, list: found.join(', ') }) : '',
+    missing.length ? t('stillNeeded', { list: missing.join(', ') }) : t('allFound'),
+  ].filter(Boolean);
+}
+
+function sayLines(lines) {
+  speakAll(lines.filter(Boolean).map((text) => ({ text, lang: state.lang })));
+}
+
 async function runFindDetails({ spoken = '' } = {}) {
   setMic('finding');
   const { facts = {}, notice: message } = await findDetails(heardText());
@@ -451,7 +482,12 @@ async function runFindDetails({ spoken = '' } = {}) {
   setMic('idle');
   paintChips();
   if (message) notice(t('aiFailed'));
-  if (spoken && !added && looksUnclear(spoken)) showSpeakError('unclear');
+  if (spoken && !added && looksUnclear(spoken)) {
+    showSpeakError('unclear');
+    if (state.voice) say(voiceError('unclear'));
+    return;
+  }
+  if (state.voice) sayLines(storyLines());
 }
 
 async function playDemo() {
@@ -518,6 +554,7 @@ $('speak-continue').addEventListener('click', async () => {
   state.queue = missingRequired(state.type, state.facts);
   state.qi = 0;
   save();
+  pending = state.queue.length ? storyLines() : [];
   go(state.queue.length ? 'questions' : 'review');
 });
 ENTER.speak = () => {
@@ -547,6 +584,7 @@ function nextQuestion(answer) {
     state.facts[f.key] = found;
     state.answers.push(answer);
   }
+  pending = found ? [t('youAnswered', { answer: found.value })] : [];
   state.qi += 1;
   save();
   if (state.qi >= state.queue.length) go('review');
@@ -601,7 +639,10 @@ ENTER.questions = () => {
   $('type-answer-box').hidden = true;
   $('answer-voice-error').hidden = true;
   setAnswerMic(false);
-  say(f.question[state.lang]);
+  $('answer-echo').textContent = pending.join(' ');
+  $('answer-echo').hidden = !pending.length;
+  sayLines([...pending, f.question[state.lang]]);
+  pending = [];
 };
 
 function currentLetter(lang = state.lang) {

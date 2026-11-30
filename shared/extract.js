@@ -196,7 +196,12 @@ function findDetails(text, type) {
   const hint = DETAIL_HINTS[type];
   const clause = clauses(text).find((c) => hint.test(c));
   if (!clause) return null;
-  const value = clause.replace(/[,]+$/u, '').trim();
+  let value = clause.replace(/[,]+$/u, '').trim();
+  if (value.length > 90) {
+    const words = value.split(/\s+/u);
+    const at = value.slice(0, hint.exec(value).index).split(/\s+/u).length - 1;
+    value = words.slice(Math.max(0, at - 5), at + 6).join(' ');
+  }
   return { value, quote: value };
 }
 

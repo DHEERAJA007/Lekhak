@@ -69,6 +69,15 @@ test('a village named before ఊరు is the village, not the next word', () =>
   assert.equal(f.mandal, 'మెదక్');
 });
 
+test('the problem is the words around it, not the whole unpunctuated speech', () => {
+  const said =
+    'నా పేరు లక్ష్మి దేవి మాది కొండాపూర్ ఊరు మెదక్ మండలం సంగారెడ్డి జిల్లా March 2025 నుండి పింఛను రావడం లేదు MPDO office కి';
+  const problem = extractFacts(said, 'pension').details.value;
+  assert.ok(problem.includes('రావడం లేదు'));
+  assert.ok(!problem.includes('లక్ష్మి'));
+  assert.ok(said.includes(problem));
+});
+
 test('school letters find the student and the school', () => {
   const f = values(
     extractFacts('My name is Anil. My son name is Kiran, he studied in Government High School until 2022. I need his transfer certificate.', 'school'),
