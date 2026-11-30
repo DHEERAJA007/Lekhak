@@ -15,6 +15,21 @@ export const STRINGS = {
   how4: s('Check the letter, then print or share it.', 'లేఖను సరిచూసి, ప్రింట్ చేయండి లేదా పంపండి.', 'पत्र जाँचें, फिर प्रिंट करें या भेजें।'),
   changeLanguage: s('Change language', 'భాష మార్చండి', 'भाषा बदलें'),
   startAgain: s('Start again', 'మళ్ళీ మొదలుపెట్టండి', 'फिर से शुरू करें'),
+  letterIntro: s('Here is your letter.', 'మీ లేఖ ఇది.', 'यह आपका पत्र है।'),
+  approveQuestion: s('Is this letter correct?', 'ఈ లేఖ సరిగ్గా ఉందా?', 'क्या यह पत्र सही है?'),
+  approveAsk: s(
+    'Is this letter correct? If yes, tap "It is correct". To change anything, tap "Change something".',
+    'ఈ లేఖ సరిగ్గా ఉందా? సరిగ్గా ఉంటే "సరిగ్గా ఉంది" నొక్కండి. ఏదైనా మార్చాలంటే "మార్చాలి" నొక్కండి.',
+    'क्या यह पत्र सही है? सही है तो "सही है" दबाएँ। कुछ बदलना हो तो "बदलना है" दबाएँ।',
+  ),
+  approveYes: s('It is correct', 'సరిగ్గా ఉంది', 'सही है'),
+  approveNo: s('Change something', 'మార్చాలి', 'बदलना है'),
+  approvedNote: s('You approved this letter.', 'మీరు ఈ లేఖను ఆమోదించారు.', 'आपने इस पत्र को मंज़ूरी दी।'),
+  approvedSay: s(
+    'Thank you. Now print it or share it.',
+    'ధన్యవాదాలు. ఇప్పుడు ప్రింట్ చేయండి లేదా పంపండి.',
+    'धन्यवाद। अब प्रिंट करें या भेजें।',
+  ),
   understood: s(
     'For your letter "{title}", I got these details: {list}.',
     'మీ "{title}" లేఖ కోసం నాకు దొరికిన వివరాలు: {list}.',

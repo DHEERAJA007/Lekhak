@@ -368,6 +368,24 @@
         </button>
       </div>
 
+      <section id="approve-box" aria-labelledby="approve-heading" class="bg-info-banner border-2 border-blank-border rounded-md p-gutter-md flex flex-col gap-gutter-md print:hidden">
+        <h2 id="approve-heading" class="font-title text-title-lg text-on-surface" data-i18n="approveQuestion">Is this letter correct?</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <button type="button" id="approve-yes" class="w-full min-h-14 px-gutter-md bg-success text-on-success border-2 border-success rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+            <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-check_circle"></use></svg>
+            <span data-i18n="approveYes">It is correct</span>
+          </button>
+          <button type="button" id="approve-no" class="w-full min-h-14 px-gutter-md bg-surface text-on-surface border-2 border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:border-primary focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+            <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-mic"></use></svg>
+            <span data-i18n="approveNo">Change something</span>
+          </button>
+        </div>
+      </section>
+      <p id="approved-note" class="bg-success-tint text-on-success-tint border-2 border-success rounded-md p-gutter-md font-body text-body-lg inline-flex items-center gap-gutter-sm print:hidden" role="status" hidden>
+        <svg class="icon text-title-lg text-success" aria-hidden="true"><use href="#i-check_circle"></use></svg>
+        <span data-i18n="approvedNote">You approved this letter.</span>
+      </p>
+
       <section aria-labelledby="office-lang-heading" class="bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm print:hidden">
         <h2 id="office-lang-heading" class="font-title text-title-lg text-on-surface flex items-center gap-gutter-xs">
           <svg class="icon text-title-lg text-primary" aria-hidden="true"><use href="#i-translate"></use></svg>

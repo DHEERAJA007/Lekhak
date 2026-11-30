@@ -15,7 +15,7 @@ const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const $ = (id) => document.getElementById(id);
 
-const freshState = () => ({ lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false });
+const freshState = () => ({ lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false, approved: false });
 let state = load();
 let updatedLines = new Set();
 let activeRec = null;
@@ -205,7 +205,7 @@ function go(name) {
 function speakAll(items) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const missing = items.filter((i) => !hasVoiceFor(i.lang)).map((i) => LANG_NAMES[i.lang]);
+  const missing = [...new Set(items.filter((i) => !hasVoiceFor(i.lang)).map((i) => LANG_NAMES[i.lang]))];
   if (missing.length) notice(t('noVoice', { lang: missing.join(', '), text: '' }).replace(/[:：]\s*$/u, '.'));
   for (const { text, lang } of items) {
     const u = new SpeechSynthesisUtterance(text);
@@ -229,7 +229,10 @@ const AUTO_READ = {
     sayLines([...pending, t('summaryIntro'), detailsSaid().join('. '), `${t('checkTitle')}. ${t('checkHint')}`]);
     pending = [];
   },
-  print: () => say(t('letterReady')),
+  print: () => {
+    const lines = currentLetter(state.lang).lines.map((l) => l.text.replaceAll(BLANK, '…'));
+    sayLines(state.approved ? [t('letterReady')] : [t('letterIntro'), ...lines, t('approveAsk')]);
+  },
 };
 
 const LOGO_GLYPHS = { te: 'లే', hi: 'ले', en: 'Le' };
@@ -689,6 +692,7 @@ function fixDetail(key, cardIds) {
     }
     const before = currentLetter();
     state.facts[parsed.key] = parsed.fact;
+    state.approved = false;
     state.answers.push(text);
     save();
     const facts = { ...state.facts, letter_date: state.facts.letter_date || letterDateFact() };
@@ -962,10 +966,22 @@ $('new-letter').addEventListener('click', () => {
   save();
   go('home');
 });
+function paintApproval() {
+  $('approve-box').hidden = Boolean(state.approved);
+  $('approved-note').hidden = !state.approved;
+}
+$('approve-yes').addEventListener('click', () => {
+  state.approved = true;
+  save();
+  paintApproval();
+  say(t('approvedSay'));
+});
+$('approve-no').addEventListener('click', () => go('review'));
 ENTER.print = () => {
   $('print-notice').hidden = true;
   paintOfficeLang();
   paintPaper();
+  paintApproval();
 };
 
 (async function init() {
