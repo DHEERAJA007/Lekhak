@@ -5,6 +5,7 @@ import { letterDateFact, hasValue, BLANK } from '/shared/facts.js';
 import { extractFacts, looksUnclear } from '/shared/extract.js';
 import { parseFix, valueFromAnswer } from '/shared/commands.js';
 import { DEMO_STORIES } from '/shared/demo.js';
+import { valueForLetter, scriptOf } from '/shared/translit.js';
 import { STRINGS, LANG_NAMES, translate, applyStatic } from '/js/i18n.js';
 
 const STORE = 'lekhak';
@@ -856,8 +857,49 @@ ENTER.review = () => {
   paintReview();
 };
 
-function paperText(line) {
-  return line.segments.map((s) => (s.type === 'blank' ? PAPER_BLANK : s.type === 'fact' ? s.value : s.text)).join('');
+const LANG_IN = {
+  en: { te: 'Telugu', hi: 'Hindi', en: 'English' },
+  te: { te: 'తెలుగు', hi: 'హిందీ', en: 'ఇంగ్లీష్' },
+  hi: { te: 'तेलुगु', hi: 'हिन्दी', en: 'अंग्रेज़ी' },
+};
+const translations = {};
+let translating = false;
+
+function factForLetter(key, value, lang) {
+  if (key !== 'details') return valueForLetter(value, lang);
+  const from = scriptOf(value);
+  if (from === lang || from === 'en') return value;
+  const done = translations[`${lang}|${value}`];
+  return done ? `${done} ${translate(lang, 'translatedNote', { lang: LANG_IN[lang][from] })}` : value;
+}
+
+function paperText(line, lang = state.lang) {
+  return line.segments
+    .map((s) => (s.type === 'blank' ? PAPER_BLANK : s.type === 'fact' ? factForLetter(s.key, s.value, lang) : s.text))
+    .join('');
+}
+
+async function translateDetails(lang) {
+  const details = state.facts.details;
+  if (!hasValue(details) || translating || !llmStatus || !llmStatus.enabled) return;
+  const from = scriptOf(details.value);
+  if (from === lang || from === 'en' || translations[`${lang}|${details.value}`]) return;
+  translating = true;
+  try {
+    const res = await fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: details.value, to: lang }),
+    });
+    if (res.ok) {
+      translations[`${lang}|${details.value}`] = (await res.json()).translation;
+      if (location.hash === '#print') paintPaper();
+    }
+  } catch {
+    return;
+  } finally {
+    translating = false;
+  }
 }
 const officeLang = () => state.officeLang || state.lang;
 
@@ -887,7 +929,7 @@ function paintOfficeLang() {
 function letterPage(lang, heading) {
   const letter = currentLetter(lang);
   const byId = Object.fromEntries(letter.lines.map((l) => [l.id, l]));
-  const p = (line, cls = 'font-body text-body-md text-on-surface') => line && el('p', cls, paperText(line));
+  const p = (line, cls = 'font-body text-body-md text-on-surface') => line && el('p', cls, paperText(line, lang));
   const body = letter.lines.filter((l) => l.kind === 'body');
 
   return [
@@ -916,11 +958,12 @@ function letterPage(lang, heading) {
 }
 
 function letterAsText(lang) {
-  return currentLetter(lang).lines.map(paperText).join('\n');
+  return currentLetter(lang).lines.map((line) => paperText(line, lang)).join('\n');
 }
 
 function paintPaper() {
   const office = officeLang();
+  translateDetails(office);
   $('paper').lang = office;
   $('paper').replaceChildren(...letterPage(office).filter(Boolean));
   const copy = $('paper-copy');

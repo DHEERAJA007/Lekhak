@@ -1,5 +1,6 @@
 import { LETTER_TYPES, fieldsFor } from '../shared/letters.js';
 import { fact } from '../shared/facts.js';
+import { numbersIn } from '../shared/text.js';
 
 const TIMEOUT_MS = 20000;
 
@@ -31,15 +32,15 @@ async function post(url, headers, body) {
 }
 
 const PROVIDERS = {
-  async claude({ apiKey, model }, user) {
+  async claude({ apiKey, model }, user, system = SYSTEM) {
     const data = await post(
       'https://api.anthropic.com/v1/messages',
       { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-      { model, max_tokens: 1024, system: SYSTEM, messages: [{ role: 'user', content: user }] },
+      { model, max_tokens: 1024, system, messages: [{ role: 'user', content: user }] },
     );
     return data.content.filter((c) => c.type === 'text').map((c) => c.text).join('');
   },
-  async openai({ apiKey, model }, user) {
+  async openai({ apiKey, model }, user, system = SYSTEM) {
     const data = await post(
       'https://api.openai.com/v1/chat/completions',
       { authorization: `Bearer ${apiKey}` },
@@ -47,19 +48,19 @@ const PROVIDERS = {
         model,
         response_format: { type: 'json_object' },
         messages: [
-          { role: 'system', content: SYSTEM },
+          { role: 'system', content: system },
           { role: 'user', content: user },
         ],
       },
     );
     return data.choices[0].message.content;
   },
-  async gemini({ apiKey, model }, user) {
+  async gemini({ apiKey, model }, user, system = SYSTEM) {
     const data = await post(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       { 'x-goog-api-key': apiKey },
       {
-        systemInstruction: { parts: [{ text: SYSTEM }] },
+        systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: user }] }],
         generationConfig: { responseMimeType: 'application/json', temperature: 0 },
       },
@@ -88,4 +89,31 @@ export async function extractWithLLM(llm, text, type) {
   const call = PROVIDERS[llm.provider];
   if (!call) throw new Error(`Unknown provider ${llm.provider}`);
   return parseFacts(await call(llm, buildPrompt(text, type)), type);
+}
+
+const LANGUAGE_NAMES = { en: 'English', te: 'Telugu', hi: 'Hindi' };
+
+const TRANSLATE_SYSTEM = `You translate a short sentence a person said, for a formal letter to a government office in India.
+Reply with JSON only: {"translation": "..."}
+Rules:
+- Translate the meaning faithfully. Do not add, explain, soften or complete anything.
+- Keep every name, place, number, date and amount exactly as said.
+- If a part cannot be translated, keep it as it is.`;
+
+export function checkTranslation(source, translation) {
+  const want = numbersIn(source).sort().join(',');
+  const got = numbersIn(translation).sort().join(',');
+  return Boolean(translation && translation.trim()) && want === got;
+}
+
+export async function translateWithLLM(llm, text, to) {
+  const call = PROVIDERS[llm.provider];
+  if (!call) throw new Error(`Unknown provider ${llm.provider}`);
+  const raw = await call(llm, `Translate into ${LANGUAGE_NAMES[to]}:\n"""\n${text}\n"""`, TRANSLATE_SYSTEM);
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end < start) throw new Error('AI reply was not JSON');
+  const translation = String(JSON.parse(raw.slice(start, end + 1)).translation || '').trim();
+  if (!checkTranslation(text, translation)) throw new Error('Translation changed the numbers');
+  return translation;
 }

@@ -36,7 +36,10 @@ npm start
    and say "change the date to 3rd March"; only the sentences that use the date change.
 5. **Print** – a clean letter with space for a signature or thumb impression, plus a list of
    documents to attach. Choose the language the office needs; if it differs from yours, a copy
-   in your own language is printed on the next page to keep.
+   in your own language is printed on the next page to keep. Names, places, offices, months and
+   numbers are converted to the office's script by fixed rules (లక్ష్మి దేవి → Lakshmi Devi,
+   ఎంపీడీవో ఆఫీసు → MPDO office). The "problem in my own words" sentence is translated only when an
+   AI key is set, is marked "(translated from Telugu)", and must keep every number unchanged.
 6. **Listen and share** – "Read full letter" reads it back (with a slower voice option), and
    "Share" sends it to WhatsApp or any app through the phone's share menu.
 

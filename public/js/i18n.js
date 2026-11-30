@@ -16,6 +16,7 @@ export const STRINGS = {
   changeLanguage: s('Change language', 'భాష మార్చండి', 'भाषा बदलें'),
   startAgain: s('Start again', 'మళ్ళీ మొదలుపెట్టండి', 'फिर से शुरू करें'),
   letterIntro: s('Here is your letter.', 'మీ లేఖ ఇది.', 'यह आपका पत्र है।'),
+  translatedNote: s('(translated from {lang})', '({lang} నుండి అనువాదం)', '({lang} से अनुवाद)'),
   approveQuestion: s('Is this letter correct?', 'ఈ లేఖ సరిగ్గా ఉందా?', 'क्या यह पत्र सही है?'),
   approveAsk: s(
     'Is this letter correct? If yes, tap "It is correct". To change anything, tap "Change something".',

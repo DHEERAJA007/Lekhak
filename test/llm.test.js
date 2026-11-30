@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFacts, buildPrompt } from '../server/llm.js';
+import { parseFacts, buildPrompt, checkTranslation } from '../server/llm.js';
 import { loadConfig, publicStatus } from '../server/config.js';
 import { groundFacts } from '../shared/validator.js';
 
@@ -15,6 +15,14 @@ test('an AI value that was never said is thrown out', () => {
   const said = 'naa peru Lakshmi Devi';
   const facts = parseFacts('{"facts": {"name": {"value": "Lakshmi Kumari", "quote": "naa peru Lakshmi Devi"}}}', 'pension');
   assert.equal(groundFacts(facts, said).facts.name, null);
+});
+
+test('a translation must keep every number exactly', () => {
+  const said = 'March 2025 నుండి నాకు 2016 రూపాయలు రావడం లేదు';
+  assert.ok(checkTranslation(said, 'I have not received 2016 rupees since March 2025'));
+  assert.ok(!checkTranslation(said, 'I have not received 2061 rupees since March 2025'));
+  assert.ok(!checkTranslation(said, 'I have not received my pension since March 2025'));
+  assert.ok(!checkTranslation(said, ''));
 });
 
 test('a reply that is not JSON is an error, not a guess', () => {

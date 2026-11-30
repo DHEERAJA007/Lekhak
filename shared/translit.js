@@ -1,0 +1,168 @@
+import { toAsciiDigits } from './text.js';
+
+const TELUGU = /[ఀ-౿]/u;
+const DEVANAGARI = /[ऀ-ॿ]/u;
+const SHIFT = 0x0300;
+
+export function scriptOf(text) {
+  if (TELUGU.test(text)) return 'te';
+  if (DEVANAGARI.test(text)) return 'hi';
+  return 'en';
+}
+
+const NUKTA_BASE = { 0x0958: 0x0915, 0x0959: 0x0916, 0x095a: 0x0917, 0x095b: 0x091c, 0x095c: 0x0921, 0x095d: 0x0922, 0x095e: 0x092b, 0x095f: 0x092f };
+
+const TO_HINDI_VOWEL = { 0x0c0e: 0x090f, 0x0c12: 0x0913, 0x0c46: 0x0947, 0x0c4a: 0x094b };
+
+export function teluguToDevanagari(text) {
+  return [...String(text)]
+    .map((ch) => {
+      const c = ch.codePointAt(0);
+      if (TO_HINDI_VOWEL[c]) return String.fromCodePoint(TO_HINDI_VOWEL[c]);
+      return c >= 0x0c00 && c <= 0x0c7f ? String.fromCodePoint(c - SHIFT) : ch;
+    })
+    .join('');
+}
+
+export function devanagariToTelugu(text) {
+  return [...String(text).normalize('NFC')]
+    .filter((ch) => ch !== '़')
+    .map((ch) => {
+      let c = ch.codePointAt(0);
+      if (NUKTA_BASE[c]) c = NUKTA_BASE[c];
+      return c >= 0x0900 && c <= 0x097f && c !== 0x0964 && c !== 0x0965 ? String.fromCodePoint(c + SHIFT) : ch;
+    })
+    .join('');
+}
+
+const VOWELS = {
+  0x05: 'a', 0x06: 'a', 0x07: 'i', 0x08: 'i', 0x09: 'u', 0x0a: 'u', 0x0b: 'ru', 0x0e: 'e', 0x0f: 'e', 0x10: 'ai', 0x11: 'o', 0x12: 'o', 0x13: 'o', 0x14: 'au',
+};
+const SIGNS = {
+  0x3e: 'a', 0x3f: 'i', 0x40: 'i', 0x41: 'u', 0x42: 'u', 0x43: 'ru', 0x46: 'e', 0x47: 'e', 0x48: 'ai', 0x49: 'o', 0x4a: 'o', 0x4b: 'o', 0x4c: 'au',
+};
+const CONSONANTS = {
+  0x15: 'k', 0x16: 'kh', 0x17: 'g', 0x18: 'gh', 0x19: 'n', 0x1a: 'ch', 0x1b: 'chh', 0x1c: 'j', 0x1d: 'jh', 0x1e: 'ny',
+  0x1f: 't', 0x20: 'th', 0x21: 'd', 0x22: 'dh', 0x23: 'n', 0x24: 't', 0x25: 'th', 0x26: 'd', 0x27: 'dh', 0x28: 'n',
+  0x2a: 'p', 0x2b: 'ph', 0x2c: 'b', 0x2d: 'bh', 0x2e: 'm', 0x2f: 'y', 0x30: 'r', 0x31: 'r', 0x32: 'l', 0x33: 'l',
+  0x35: 'v', 0x36: 'sh', 0x37: 'sh', 0x38: 's', 0x39: 'h',
+};
+const NUKTA_SOUND = { j: 'z', ph: 'f', k: 'q', d: 'r', dh: 'rh' };
+const VIRAMA = 0x4d;
+const LIPS = new Set(['p', 'ph', 'b', 'bh', 'm']);
+
+function wordToLatin(word, dropSchwa) {
+  const units = [];
+  const chars = [...teluguToDevanagari(word).normalize('NFC')].map((ch) => {
+    const c = ch.codePointAt(0);
+    if (NUKTA_BASE[c]) return [NUKTA_BASE[c], '़'];
+    return [c];
+  }).flat().map((c) => (typeof c === 'string' ? c.codePointAt(0) : c));
+
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars[i];
+    const off = c - 0x0900;
+    if (c < 0x0900 || c > 0x097f) {
+      units.push({ raw: String.fromCodePoint(c) });
+      continue;
+    }
+    if (CONSONANTS[off] !== undefined) {
+      let cons = CONSONANTS[off];
+      if (chars[i + 1] === 0x093c) {
+        cons = NUKTA_SOUND[cons] || cons;
+        i += 1;
+      }
+      const next = chars[i + 1] - 0x0900;
+      if (next === VIRAMA) {
+        units.push({ cons, vowel: '' });
+        i += 1;
+      } else if (SIGNS[next] !== undefined) {
+        units.push({ cons, vowel: SIGNS[next] });
+        i += 1;
+      } else {
+        units.push({ cons, vowel: 'a', schwa: true });
+      }
+    } else if (VOWELS[off] !== undefined) {
+      units.push({ vowel: VOWELS[off] });
+    } else if (off === 0x02 || off === 0x01) {
+      units.push({ nasal: true });
+    } else if (off === 0x03) {
+      units.push({ raw: 'h' });
+    }
+  }
+
+  if (dropSchwa) {
+    const last = [...units].reverse().find((u) => u.cons);
+    if (last && last.schwa && units.length > 1) last.vowel = '';
+    for (let i = 1; i < units.length - 1; i++) {
+      const u = units[i];
+      const prev = units[i - 1];
+      const next = units[i + 1];
+      if (u.schwa && u.vowel && prev.vowel && next.cons && next.vowel) u.vowel = '';
+    }
+  }
+
+  return units
+    .map((u, i) => {
+      if (u.raw) return u.raw;
+      if (u.nasal) {
+        const next = units[i + 1];
+        return next && LIPS.has(next.cons) ? 'm' : 'n';
+      }
+      return `${u.cons || ''}${u.vowel}`;
+    })
+    .join('');
+}
+
+export function toLatin(text) {
+  const source = scriptOf(text);
+  if (source === 'en') return text;
+  return String(text)
+    .split(/(\s+)/u)
+    .map((part) => (/\s/u.test(part) || !part ? part : wordToLatin(part, source === 'hi')))
+    .join('');
+}
+
+const WORDS = {
+  'ఎంపీడీఓ': 'MPDO', 'ఎంపీడీవో': 'MPDO', 'ఎంపిడిఓ': 'MPDO', 'ఎమ్మార్వో': 'MRO', 'ఎంఆర్ఓ': 'MRO', 'తహసీల్దార్': 'Tahsildar',
+  'కలెక్టర్': 'Collector', 'పంచాయతీ': 'Panchayat', 'విద్యుత్': 'Electricity', 'కరెంట్': 'Electricity',
+  'కార్యాలయం': 'office', 'కార్యాలయానికి': 'office', 'కార్యాలయంలో': 'office', 'ఆఫీసు': 'office', 'ఆఫీస్': 'office', 'ఆఫీసుకి': 'office',
+  'పాఠశాల': 'School', 'స్కూల్': 'School', 'ప్రభుత్వ': 'Government', 'ఉన్నత': 'High',
+  'बीडीओ': 'BDO', 'एमपीडीओ': 'MPDO', 'तहसीलदार': 'Tahsildar', 'तहसील': 'Tehsil', 'कलेक्टर': 'Collector', 'पंचायत': 'Panchayat',
+  'बिजली': 'Electricity', 'कार्यालय': 'office', 'दफ्तर': 'office', 'दफ़्तर': 'office', 'ऑफिस': 'office',
+  'विद्यालय': 'School', 'स्कूल': 'School', 'सरकारी': 'Government',
+  'జనవరి': 'January', 'ఫిబ్రవరి': 'February', 'మార్చి': 'March', 'ఏప్రిల్': 'April', 'మే': 'May', 'జూన్': 'June',
+  'జూలై': 'July', 'జులై': 'July', 'ఆగస్టు': 'August', 'ఆగస్ట్': 'August', 'సెప్టెంబర్': 'September', 'సెప్టెంబరు': 'September',
+  'అక్టోబర్': 'October', 'అక్టోబరు': 'October', 'నవంబర్': 'November', 'నవంబరు': 'November', 'డిసెంబర్': 'December', 'డిసెంబరు': 'December',
+  'जनवरी': 'January', 'फरवरी': 'February', 'फ़रवरी': 'February', 'मार्च': 'March', 'अप्रैल': 'April', 'मई': 'May', 'जून': 'June',
+  'जुलाई': 'July', 'अगस्त': 'August', 'सितंबर': 'September', 'सितम्बर': 'September', 'अक्टूबर': 'October', 'अक्तूबर': 'October',
+  'नवंबर': 'November', 'नवम्बर': 'November', 'दिसंबर': 'December', 'दिसम्बर': 'December',
+  'కి': '', 'కు': '', 'లో': '', 'కోసం': '', 'को': '', 'के': '', 'में': '', 'लिए': '',
+};
+const DICT = new Map(Object.entries(WORDS).map(([k, v]) => [k.normalize('NFC'), v]));
+
+const capitalize = (w) => (w ? w[0].toUpperCase() + w.slice(1) : w);
+
+export function toEnglishValue(value) {
+  return String(value)
+    .split(/(\s+)/u)
+    .map((part) => {
+      if (!part || /\s/u.test(part)) return part;
+      const word = part.normalize('NFC');
+      if (DICT.has(word)) return DICT.get(word);
+      const ascii = toAsciiDigits(word);
+      if (scriptOf(ascii) === 'en') return ascii;
+      return capitalize(toLatin(ascii));
+    })
+    .join('')
+    .replace(/\s{2,}/gu, ' ')
+    .trim();
+}
+
+export function valueForLetter(value, lang) {
+  const from = scriptOf(value);
+  if (from === lang || from === 'en') return lang === 'en' ? toAsciiDigits(value) : value;
+  if (lang === 'en') return toEnglishValue(value);
+  if (lang === 'hi') return teluguToDevanagari(value);
+  return devanagariToTelugu(value);
+}

@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { loadConfig, publicStatus } from './config.js';
-import { extractWithLLM } from './llm.js';
+import { extractWithLLM, translateWithLLM } from './llm.js';
 import { extractFacts } from '../shared/extract.js';
 import { groundFacts } from '../shared/validator.js';
 import { LETTER_TYPES } from '../shared/letters.js';
@@ -48,6 +48,21 @@ app.post('/api/extract', async (req, res) => {
   }
 
   res.json({ mode, notice, facts });
+});
+
+app.post('/api/translate', async (req, res) => {
+  const { text, to } = req.body || {};
+  if (typeof text !== 'string' || !text.trim() || !['en', 'te', 'hi'].includes(to)) {
+    return res.status(400).json({ error: 'Send the text and a language: en, te or hi.' });
+  }
+  if (text.length > 1000) return res.status(413).json({ error: 'That is too long. Please keep it shorter.' });
+  if (!config.llm.enabled) return res.status(503).json({ error: 'API key not set.' });
+  try {
+    res.json({ translation: await translateWithLLM(config.llm, text, to) });
+  } catch (err) {
+    console.error(`AI translation failed: ${err.message}`);
+    res.status(502).json({ error: 'Translation is not available right now.' });
+  }
 });
 
 app.get('/healthz', (req, res) => res.send('ok'));

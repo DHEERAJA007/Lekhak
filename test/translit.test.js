@@ -1,0 +1,48 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { valueForLetter, scriptOf, teluguToDevanagari, devanagariToTelugu } from '../shared/translit.js';
+
+test('Telugu names and places are written in English letters', () => {
+  assert.equal(valueForLetter('లక్ష్మి దేవి', 'en'), 'Lakshmi Devi');
+  assert.equal(valueForLetter('కొండాపూర్', 'en'), 'Kondapur');
+  assert.equal(valueForLetter('మెదక్', 'en'), 'Medak');
+  assert.equal(valueForLetter('సంగారెడ్డి', 'en'), 'Sangareddi');
+});
+
+test('Hindi names and places drop the silent a', () => {
+  assert.equal(valueForLetter('सुनीता देवी', 'en'), 'Sunita Devi');
+  assert.equal(valueForLetter('रामपुर', 'en'), 'Rampur');
+  assert.equal(valueForLetter('आगरा', 'en'), 'Agra');
+  assert.equal(valueForLetter('बिचपुरी', 'en'), 'Bichpuri');
+});
+
+test('office words and months use a fixed word list', () => {
+  assert.equal(valueForLetter('ఎంపీడీవో ఆఫీసు', 'en'), 'MPDO office');
+  assert.equal(valueForLetter('बीडीओ कार्यालय', 'en'), 'BDO office');
+  assert.equal(valueForLetter('3 మార్చి', 'en'), '3 March');
+  assert.equal(valueForLetter('मार्च 2025', 'en'), 'March 2025');
+});
+
+test('Telugu and Hindi digits become 0-9 in English letters', () => {
+  assert.equal(valueForLetter('౪౪౭౧ ౨౨౯౦', 'en'), '4471 2290');
+});
+
+test('English words are kept as they are', () => {
+  assert.equal(valueForLetter('MPDO office', 'en'), 'MPDO office');
+  assert.equal(valueForLetter('MPDO office', 'te'), 'MPDO office');
+  assert.equal(valueForLetter('MPDO office కి', 'en'), 'MPDO office');
+});
+
+test('Telugu and Hindi scripts convert into each other', () => {
+  assert.equal(scriptOf(teluguToDevanagari('లక్ష్మి')), 'hi');
+  assert.equal(valueForLetter('లక్ష్మి దేవి', 'hi'), 'लक्ष्मि देवि');
+  assert.equal(valueForLetter('మెదక్', 'hi'), 'मेदक्');
+  assert.equal(valueForLetter('కొండాపూర్', 'hi'), 'कोंडापूर्');
+  assert.equal(scriptOf(devanagariToTelugu('सुनीता')), 'te');
+  assert.equal(valueForLetter('सुनीता', 'te'), 'సునీతా');
+});
+
+test('a value already in the letter language is unchanged', () => {
+  assert.equal(valueForLetter('లక్ష్మి దేవి', 'te'), 'లక్ష్మి దేవి');
+  assert.equal(valueForLetter('सुनीता देवी', 'hi'), 'सुनीता देवी');
+});
