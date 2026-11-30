@@ -199,8 +199,10 @@ function findDetails(text, type) {
   let value = clause.replace(/[,]+$/u, '').trim();
   if (value.length > 90) {
     const words = value.split(/\s+/u);
-    const at = value.slice(0, hint.exec(value).index).split(/\s+/u).length - 1;
-    value = words.slice(Math.max(0, at - 5), at + 6).join(' ');
+    const m = hint.exec(value);
+    const at = value.slice(0, m.index).split(/\s+/u).length - 1;
+    const end = value.slice(0, m.index + m[0].length).split(/\s+/u).length - 1;
+    value = words.slice(Math.max(0, at - 6), end + 1).join(' ');
   }
   return { value, quote: value };
 }

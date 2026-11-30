@@ -5,7 +5,8 @@ import { loadConfig, publicStatus } from './config.js';
 import { extractWithLLM, translateWithLLM, spellWithLLM } from './llm.js';
 import { extractFacts } from '../shared/extract.js';
 import { groundFacts } from '../shared/validator.js';
-import { LETTER_TYPES } from '../shared/letters.js';
+import { toAsciiDigits } from '../shared/text.js';
+import { LETTER_TYPES, fieldsFor } from '../shared/letters.js';
 
 const config = loadConfig();
 const app = express();
@@ -44,6 +45,22 @@ app.post('/api/extract', async (req, res) => {
     } catch (err) {
       console.error(`AI extraction failed: ${err.message}`);
       notice = 'The AI service did not answer. Simple mode was used instead.';
+    }
+  }
+
+  for (const f of fieldsFor(type)) {
+    const found = facts[f.key];
+    if ((f.kind !== 'number' && f.kind !== 'amount') || !found) continue;
+    if (!/[0-9౦-౯०-९]/u.test(found.value)) {
+      facts[f.key] = null;
+      continue;
+    }
+    const digits = toAsciiDigits(found.value).replace(/\D/g, '');
+    const quote = toAsciiDigits(found.quote);
+    const spoken = (quote.match(/\d[\d ,-]*\d|\d/g) || []).find((m) => m.replace(/\D/g, '') === digits);
+    if (spoken) {
+      const at = quote.indexOf(spoken);
+      facts[f.key] = { ...found, value: found.quote.slice(at, at + spoken.length).trim() };
     }
   }
 

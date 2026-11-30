@@ -23,6 +23,8 @@ test('a translation must keep every number exactly', () => {
   assert.ok(!checkTranslation(said, 'I have not received 2061 rupees since March 2025'));
   assert.ok(!checkTranslation(said, 'I have not received my pension since March 2025'));
   assert.ok(!checkTranslation(said, ''));
+  assert.ok(checkTranslation('పదవ తరగతి సర్టిఫికేట్', '10th class certificate'));
+  assert.ok(!checkTranslation('పదవ తరగతి సర్టిఫికేట్', 'certificate for 2016 rupees'));
 });
 
 test('AI spellings pass only if they sound the same and keep numbers', () => {

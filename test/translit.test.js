@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { valueForLetter, scriptOf, teluguToDevanagari, devanagariToTelugu, soundsSame } from '../shared/translit.js';
+import { valueForLetter, scriptOf, teluguToDevanagari, devanagariToTelugu, soundsSame, tidyForLetter } from '../shared/translit.js';
 
 test('Telugu names and places are written in English letters', () => {
   assert.equal(valueForLetter('లక్ష్మి దేవి', 'en'), 'Lakshmi Devi');
@@ -51,6 +51,23 @@ test('AI spellings are accepted only when they sound the same', () => {
   assert.ok(!soundsSame('లక్ష్మి దేవి', 'Ramesh Kumar'));
   assert.ok(!soundsSame('నెల్లూరు', 'Guntur'));
   assert.ok(!soundsSame('కొండాపూర్', 'Hyderabad'));
+});
+
+test('office names lose "to" endings, amounts keep only the number', () => {
+  assert.equal(tidyForLetter('office', 'తహసీల్దార్ కార్యాలయానికి'), 'తహసీల్దార్ కార్యాలయం');
+  assert.equal(tidyForLetter('office', 'ఏఈ ఆఫీసుకి'), 'ఏఈ ఆఫీసు');
+  assert.equal(tidyForLetter('office', 'MPDO office కి'), 'MPDO office');
+  assert.equal(tidyForLetter('office', 'तहसीलदार कार्यालय को'), 'तहसीलदार कार्यालय');
+  assert.equal(tidyForLetter('amount', '8500 రూపాయలు'), '8500');
+  assert.equal(tidyForLetter('reference_number', 'నంబరు 1122 3344'), '1122 3344');
+  assert.equal(tidyForLetter('name', 'రమేష్'), 'రమేష్');
+});
+
+test('Telugu office and school words use real Hindi words', () => {
+  assert.equal(valueForLetter('ప్రభుత్వ ఉన్నత పాఠశాల', 'hi'), 'सरकारी उच्च विद्यालय');
+  assert.equal(valueForLetter('ఏఈ ఆఫీసు', 'hi'), 'एई कार्यालय');
+  assert.equal(valueForLetter('హర్ష', 'hi'), 'हर्षा');
+  assert.equal(valueForLetter('सरकारी विद्यालय', 'te'), 'ప్రభుత్వ పాఠశాల');
 });
 
 test('a value already in the letter language is unchanged', () => {

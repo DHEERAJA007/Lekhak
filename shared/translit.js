@@ -24,6 +24,11 @@ export function teluguToDevanagari(text) {
     .join('');
 }
 
+function teluguWordToHindi(word) {
+  const out = teluguToDevanagari(word);
+  return TELUGU.test(word) && /[क-ह]$/u.test(out) ? `${out}ा` : out;
+}
+
 export function devanagariToTelugu(text) {
   return [...String(text).normalize('NFC')]
     .filter((ch) => ch !== '़')
@@ -190,10 +195,71 @@ export function soundsSame(original, candidate) {
   return 1 - distance(a, b) / Math.max(a.length, b.length) >= 0.6;
 }
 
+const TE_HI = {
+  'ఎంపీడీవో': 'एमपीडीओ', 'ఎంపీడీఓ': 'एमपीडीओ', 'ఎంపిడిఓ': 'एमपीडीओ', 'ఎమ్మార్వో': 'एमआरओ', 'ఎంఆర్ఓ': 'एमआरओ',
+  'ఏఈ': 'एई', 'తహసీల్దార్': 'तहसीलदार', 'కలెక్టర్': 'कलेक्टर', 'పంచాయతీ': 'पंचायत',
+  'ప్రభుత్వ': 'सरकारी', 'ఉన్నత': 'उच्च', 'ప్రాథమిక': 'प्राथमिक', 'పాఠశాల': 'विद्यालय', 'స్కూల్': 'स्कूल',
+  'కార్యాలయం': 'कार्यालय', 'ఆఫీసు': 'कार्यालय', 'ఆఫీస్': 'कार्यालय', 'విద్యుత్': 'बिजली', 'కరెంట్': 'बिजली',
+  'జిల్లా': 'ज़िला', 'మండలం': 'मंडल', 'గ్రామం': 'ग्राम',
+  'జనవరి': 'जनवरी', 'ఫిబ్రవరి': 'फ़रवरी', 'మార్చి': 'मार्च', 'ఏప్రిల్': 'अप्रैल', 'మే': 'मई', 'జూన్': 'जून', 'జూలై': 'जुलाई',
+  'జులై': 'जुलाई', 'ఆగస్టు': 'अगस्त', 'ఆగస్ట్': 'अगस्त', 'సెప్టెంబర్': 'सितंबर', 'అక్టోబర్': 'अक्टूबर', 'నవంబర్': 'नवंबर',
+  'డిసెంబర్': 'दिसंबर', 'ఇంటర్': 'इंटर', 'పదవ': 'दसवीं', 'తరగతి': 'कक्षा',
+};
+const HI_TE = {
+  'सरकारी': 'ప్రభుత్వ', 'उच्च': 'ఉన్నత', 'प्राथमिक': 'ప్రాథమిక', 'विद्यालय': 'పాఠశాల', 'स्कूल': 'స్కూల్',
+  'कार्यालय': 'కార్యాలయం', 'दफ्तर': 'కార్యాలయం', 'दफ़्तर': 'కార్యాలయం', 'ऑफिस': 'ఆఫీసు', 'बिजली': 'విద్యుత్',
+  'जनवरी': 'జనవరి', 'फरवरी': 'ఫిబ్రవరి', 'फ़रवरी': 'ఫిబ్రవరి', 'मार्च': 'మార్చి', 'अप्रैल': 'ఏప్రిల్', 'मई': 'మే', 'जून': 'జూన్',
+  'जुलाई': 'జూలై', 'अगस्त': 'ఆగస్టు', 'सितंबर': 'సెప్టెంబర్', 'सितम्बर': 'సెప్టెంబర్', 'अक्टूबर': 'అక్టోబర్', 'नवंबर': 'నవంబర్',
+  'नवम्बर': 'నవంబర్', 'दिसंबर': 'డిసెంబర్', 'दिसम्बर': 'డిసెంబర్',
+};
+const toMap = (o) => new Map(Object.entries(o).map(([k, v]) => [k.normalize('NFC'), v]));
+const TE_HI_MAP = toMap(TE_HI);
+const HI_TE_MAP = toMap(HI_TE);
+
+function convertWords(value, dict, convert) {
+  return String(value)
+    .split(/(\s+)/u)
+    .map((part) => {
+      if (!part || /\s/u.test(part)) return part;
+      const word = part.normalize('NFC');
+      return dict.has(word) ? dict.get(word) : convert(word);
+    })
+    .join('');
+}
+
+const PARTICLES = new Set(['కి', 'కు', 'కోసం', 'को', 'के', 'लिए', 'में', 'to', 'ki', 'ku'].map((w) => w.normalize('NFC')));
+const OFFICE_ENDINGS = [
+  [/కార్యాలయా?ని?కి$|కార్యాలయానికీ$|కార్యాలయంకి$|కార్యాలయంలో$/u, 'కార్యాలయం'],
+  [/ఆఫీసు?(?:కి|కు|లో)$|ఆఫీస్(?:కి|కు|లో)$/u, 'ఆఫీసు'],
+];
+
+export function tidyForLetter(key, value) {
+  let v = String(value).trim();
+  if (key === 'amount' || key === 'reference_number') {
+    const m = /\d[\d ,-]*\d|\d/.exec(toAsciiDigits(v));
+    return m ? v.slice(m.index, m.index + m[0].length).replace(/[ ,-]+$/u, '') : v;
+  }
+  if (key === 'office') {
+    const words = v.normalize('NFC').split(/\s+/u);
+    while (words.length > 1 && PARTICLES.has(words[words.length - 1])) words.pop();
+    let last = words[words.length - 1];
+    for (const [re, to] of OFFICE_ENDINGS) last = last.replace(re, to);
+    words[words.length - 1] = last;
+    v = words.join(' ');
+  }
+  return v;
+}
+
+export function knownWords(value, lang) {
+  const dict = lang === 'en' ? DICT : lang === 'hi' ? TE_HI_MAP : HI_TE_MAP;
+  const words = String(value).normalize('NFC').split(/\s+/u).filter(Boolean);
+  return words.length > 0 && words.every((w) => dict.has(w) || scriptOf(w) === 'en' || scriptOf(w) === lang);
+}
+
 export function valueForLetter(value, lang) {
   const from = scriptOf(value);
   if (from === lang || from === 'en') return lang === 'en' ? toAsciiDigits(value) : value;
   if (lang === 'en') return toEnglishValue(value);
-  if (lang === 'hi') return teluguToDevanagari(value);
-  return devanagariToTelugu(value);
+  if (lang === 'hi') return convertWords(value, TE_HI_MAP, teluguWordToHindi);
+  return convertWords(value, HI_TE_MAP, devanagariToTelugu);
 }

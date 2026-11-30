@@ -5,7 +5,7 @@ import { letterDateFact, hasValue, BLANK } from '/shared/facts.js';
 import { extractFacts, looksUnclear } from '/shared/extract.js';
 import { parseFix, valueFromAnswer, isDontKnow } from '/shared/commands.js';
 import { DEMO_STORIES } from '/shared/demo.js';
-import { valueForLetter, scriptOf } from '/shared/translit.js';
+import { valueForLetter, scriptOf, tidyForLetter, knownWords } from '/shared/translit.js';
 import { STRINGS, LANG_NAMES, translate, applyStatic } from '/js/i18n.js';
 
 const STORE = 'lekhak';
@@ -231,7 +231,7 @@ const AUTO_READ = {
     pending = [];
   },
   print: () => {
-    const lines = currentLetter(state.lang).lines.map((l) => l.text.replaceAll(BLANK, '…'));
+    const lines = spokenLetter();
     sayLines(state.approved ? [t('letterReady')] : [t('letterIntro'), ...lines, t('approveAsk')]);
   },
   thanks: () => sayLines([t('thanksTitle'), t('thanksText')]),
@@ -292,8 +292,8 @@ document.addEventListener('click', (e) => {
 const LISTEN_TEXT = {
   home: howToText,
   speak: () => `${t('speakTitle')}. ${t('speakHint')}`,
-  review: () => currentLetter().lines.map((l) => l.text).join(' '),
-  print: () => currentLetter().lines.map((l) => l.text).join(' '),
+  review: () => spokenLetter().join(' '),
+  print: () => spokenLetter().join(' '),
 };
 for (const b of document.querySelectorAll('[data-listen]')) {
   b.addEventListener('click', () => {
@@ -731,7 +731,7 @@ function lineContent(line, cardIds) {
   return line.segments.map((seg) => {
     if (seg.type === 'text') return seg.text;
     if (seg.type === 'fact') {
-      return button(FACT_BTN, () => fixDetail(seg.key, cardIds), seg.value);
+      return button(FACT_BTN, () => fixDetail(seg.key, cardIds), factForLetter(seg.key, seg.value, state.lang));
     }
     const blank = button(BLANK_BTN, () => fixDetail(seg.key, cardIds), icon('mic', 'text-label-md'), el('span', '', BLANK));
     blank.setAttribute('aria-label', `${BLANK} ${seg.key ? labelFor(seg.key) : ''}`.trim());
@@ -846,7 +846,7 @@ function paintReview(view = {}) {
   );
 
   const cards = [
-    wordsCard({ ids: headIds, lines: headLines, body: headBody, readText: [...headLines, date].filter(Boolean).map((l) => l.text).join(' '), view }),
+    wordsCard({ ids: headIds, lines: headLines, body: headBody, readText: [...headLines, date].filter(Boolean).map(spoken).join(' '), view }),
   ];
   for (const line of letter.lines) {
     if (headIds.includes(line.id) || line.id === 'date') continue;
@@ -855,7 +855,7 @@ function paintReview(view = {}) {
       continue;
     }
     const body = el('p', 'font-body text-body-lg text-on-surface leading-relaxed', lineContent(line, [line.id]));
-    cards.push(wordsCard({ ids: [line.id], lines: [line], body, readText: line.text, view }));
+    cards.push(wordsCard({ ids: [line.id], lines: [line], body, readText: spoken(line), view }));
   }
   $('review-cards').replaceChildren(...cards);
 }
@@ -872,7 +872,7 @@ const LANG_IN = {
 const translations = {};
 let translating = false;
 
-const SPELL_KEYS = ['name', 'student_name', 'village', 'mandal', 'district', 'office'];
+const SPELL_KEYS = ['name', 'student_name', 'village', 'mandal', 'district', 'office', 'date'];
 const spellings = {};
 let spelling = false;
 
@@ -884,6 +884,7 @@ async function requestSpellings(lang) {
     if (!hasValue(f)) continue;
     const from = scriptOf(f.value);
     if (from === lang || (from === 'en' && lang === 'en') || `${lang}|${f.value}` in spellings) continue;
+    if (knownWords(tidyForLetter(key, f.value), lang)) continue;
     values[key] = f.value;
   }
   if (!Object.keys(values).length) return;
@@ -894,7 +895,8 @@ async function requestSpellings(lang) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ values, to: lang }),
     });
-    const found = res.ok ? (await res.json()).values : {};
+    if (!res.ok) return;
+    const found = (await res.json()).values;
     for (const [key, value] of Object.entries(values)) spellings[`${lang}|${value}`] = found[key] || null;
     if (location.hash === '#print') paintPaper();
   } catch {
@@ -905,7 +907,7 @@ async function requestSpellings(lang) {
 }
 
 function factForLetter(key, value, lang) {
-  if (key !== 'details') return spellings[`${lang}|${value}`] || valueForLetter(value, lang);
+  if (key !== 'details') return tidyForLetter(key, spellings[`${lang}|${value}`] || valueForLetter(tidyForLetter(key, value), lang));
   const from = scriptOf(value);
   if (from === lang || from === 'en') return value;
   const done = translations[`${lang}|${value}`];
@@ -996,6 +998,14 @@ function letterPage(lang, heading) {
   ];
 }
 
+function spoken(line) {
+  return paperText(line, state.lang).replaceAll(PAPER_BLANK, '…');
+}
+
+function spokenLetter() {
+  return currentLetter(state.lang).lines.map(spoken);
+}
+
 function letterAsText(lang) {
   return currentLetter(lang).lines.map((line) => paperText(line, lang)).join('\n');
 }
@@ -1030,7 +1040,7 @@ $('print-btn').addEventListener('click', () => {
   window.print();
   go('thanks');
 });
-$('read-full').addEventListener('click', () => say(letterAsText(state.lang)));
+$('read-full').addEventListener('click', () => sayLines(spokenLetter()));
 $('share-btn').addEventListener('click', async () => {
   const text = letterAsText(officeLang());
   try {
