@@ -63,6 +63,12 @@ test('speech without punctuation still splits name from village', () => {
   assert.equal(f.mandal, 'medak');
 });
 
+test('a village named before ఊరు is the village, not the next word', () => {
+  const f = values(extractFacts('మాది కొండాపూర్ ఊరు మెదక్ మండలం', 'pension'));
+  assert.equal(f.village, 'కొండాపూర్');
+  assert.equal(f.mandal, 'మెదక్');
+});
+
 test('school letters find the student and the school', () => {
   const f = values(
     extractFacts('My name is Anil. My son name is Kiran, he studied in Government High School until 2022. I need his transfer certificate.', 'school'),

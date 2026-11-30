@@ -36,7 +36,7 @@ const STUDENT_FILLERS = /^(?:'s|’s)?\s*(?:name\s+is|name|peru|పేరు|क
 
 const PLACES = {
   village: {
-    after: 'village|gramam|graamam|gaon|gaanv|గ్రామం|గ్రామ|गाँव|गांव|गाव',
+    after: 'village|gramam|graamam|ooru|gaon|gaanv|గ్రామం|గ్రామ|ఊరు|गाँव|गांव|गाव',
     before: 'village|ooru|ఊరు|ग्राम|गाँव|गांव',
   },
   mandal: {

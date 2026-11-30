@@ -54,7 +54,7 @@ All settings are optional. Copy `.env.example` to `.env` to use an AI provider f
 | Variable | Default | What it does |
 |---|---|---|
 | `LLM_PROVIDER` | `none` | `claude`, `openai`, `gemini` or `none` |
-| `LLM_MODEL` | per provider | Override the model (`claude-haiku-5-5`, `gpt-4o-mini`, `gemini-2.5-flash`) |
+| `LLM_MODEL` | per provider | Override the model (`claude-haiku-5-5`, `gpt-4o-mini`, `gemini-3.5-flash-lite`) |
 | `ANTHROPIC_API_KEY` | – | Key for `claude` |
 | `OPENAI_API_KEY` | – | Key for `openai` |
 | `GEMINI_API_KEY` | – | Key for `gemini` |

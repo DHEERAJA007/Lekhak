@@ -1,7 +1,7 @@
 const PROVIDERS = {
   claude: { keyVar: 'ANTHROPIC_API_KEY', defaultModel: 'claude-haiku-5-5' },
   openai: { keyVar: 'OPENAI_API_KEY', defaultModel: 'gpt-4o-mini' },
-  gemini: { keyVar: 'GEMINI_API_KEY', defaultModel: 'gemini-2.5-flash' },
+  gemini: { keyVar: 'GEMINI_API_KEY', defaultModel: 'gemini-3.5-flash-lite' },
 };
 
 function clean(value) {
