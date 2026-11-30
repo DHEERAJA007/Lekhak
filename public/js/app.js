@@ -16,7 +16,7 @@ const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const $ = (id) => document.getElementById(id);
 
-const freshState = () => ({ lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false, approved: false });
+const freshState = () => ({ lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false, approved: false, langChosen: false });
 let state = load();
 let updatedLines = new Set();
 let activeRec = null;
@@ -194,7 +194,7 @@ const NEEDS_LETTER = ['speak', 'questions', 'review', 'print'];
 const ENTER = {};
 
 const startScreen = () => (state.started ? 'home' : 'welcome');
-const prefs = () => ({ lang: state.lang, slow: state.slow, started: state.started, voice: state.voice });
+const prefs = () => ({ lang: state.lang, slow: state.slow, started: state.started, voice: state.voice, langChosen: state.langChosen });
 
 function go(name) {
   if ((location.hash.slice(1) || startScreen()) !== name) {
@@ -326,6 +326,10 @@ $('welcome-tap').addEventListener('click', () => {
   go('language');
 });
 $('lang-continue').addEventListener('click', () => {
+  if (!state.langChosen && !state.started) {
+    askLanguage();
+    return;
+  }
   state.started = true;
   save();
   go('home');
@@ -335,7 +339,7 @@ ENTER.language = () => paintLangPills();
 
 function paintLangPills() {
   for (const pill of document.querySelectorAll('.lang-pill')) {
-    const on = pill.dataset.lang === state.lang;
+    const on = Boolean(state.langChosen || state.started) && pill.dataset.lang === state.lang;
     pill.setAttribute('aria-pressed', String(on));
     pill.classList.toggle('bg-primary', on);
     pill.classList.toggle('text-on-primary', on);
@@ -346,6 +350,9 @@ function paintLangPills() {
     pill.classList.toggle('border-2', !on);
     pill.classList.toggle('border-outline', !on);
   }
+  const chosen = Boolean(state.langChosen || state.started);
+  $('lang-continue').classList.toggle('opacity-50', !chosen);
+  $('lang-continue').setAttribute('aria-disabled', String(!chosen));
 }
 function paintTypeCards() {
   const box = $('type-cards');
@@ -369,6 +376,7 @@ function startLetter(type) {
 for (const pill of document.querySelectorAll('.lang-pill')) {
   pill.addEventListener('click', () => {
     state.lang = pill.dataset.lang;
+    state.langChosen = true;
     save();
     applyStatic(state.lang);
     paintLangPills();
