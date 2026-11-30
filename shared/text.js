@@ -9,8 +9,32 @@ export function toAsciiDigits(input) {
   });
 }
 
+const DIGIT_WORDS = [
+  ['0', 'zero', 'sunna', 'సున్నా', 'శూన్యం', 'शून्य', 'जीरो', 'ज़ीरो'],
+  ['1', 'one', 'ek', 'okati', 'okka', 'ఒకటి', 'ఒక్కటి', 'ఒకట', 'एक'],
+  ['2', 'two', 'rendu', 'రెండు', 'दो'],
+  ['3', 'three', 'teen', 'moodu', 'mudu', 'మూడు', 'तीन'],
+  ['4', 'four', 'char', 'chaar', 'nalugu', 'నాలుగు', 'चार'],
+  ['5', 'five', 'panch', 'paanch', 'aidu', 'aydu', 'ఐదు', 'అయిదు', 'పాంచ్', 'पांच', 'पाँच'],
+  ['6', 'six', 'chhe', 'chhah', 'aaru', 'ఆరు', 'छह', 'छः', 'छे'],
+  ['7', 'seven', 'saat', 'yedu', 'ఏడు', 'सात'],
+  ['8', 'eight', 'aath', 'enimidi', 'ఎనిమిది', 'आठ'],
+  ['9', 'nine', 'nau', 'tommidi', 'తొమ్మిది', 'नौ'],
+];
+const WORD_TO_DIGIT = new Map(DIGIT_WORDS.flatMap(([d, ...words]) => words.map((w) => [w.normalize('NFC'), d])));
+
+export function spokenDigits(input) {
+  return String(input ?? '')
+    .split(/(\s+)/u)
+    .map((part) => {
+      const key = part.normalize('NFC').toLowerCase().replace(/[.,!?।]+$/u, '');
+      return WORD_TO_DIGIT.has(key) ? part.replace(part.trim().replace(/[.,!?।]+$/u, ''), WORD_TO_DIGIT.get(key)) : part;
+    })
+    .join('');
+}
+
 export function normalize(input) {
-  return toAsciiDigits(input)
+  return toAsciiDigits(spokenDigits(input))
     .normalize('NFC')
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')

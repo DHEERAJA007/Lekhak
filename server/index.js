@@ -5,7 +5,7 @@ import { loadConfig, publicStatus } from './config.js';
 import { extractWithLLM, translateWithLLM, spellWithLLM } from './llm.js';
 import { extractFacts } from '../shared/extract.js';
 import { groundFacts } from '../shared/validator.js';
-import { toAsciiDigits } from '../shared/text.js';
+import { toAsciiDigits, spokenDigits } from '../shared/text.js';
 import { LETTER_TYPES, fieldsFor } from '../shared/letters.js';
 
 const config = loadConfig();
@@ -52,7 +52,8 @@ app.post('/api/extract', async (req, res) => {
     const found = facts[f.key];
     if ((f.kind !== 'number' && f.kind !== 'amount') || !found) continue;
     if (!/[0-9౦-౯०-९]/u.test(found.value)) {
-      facts[f.key] = null;
+      const asDigits = toAsciiDigits(spokenDigits(found.value)).match(/\d[\d ]*\d|\d/);
+      facts[f.key] = asDigits ? { ...found, value: asDigits[0] } : null;
       continue;
     }
     const digits = toAsciiDigits(found.value).replace(/\D/g, '');

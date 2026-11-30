@@ -1,7 +1,7 @@
 import { fact, hasValue } from './facts.js';
 import { fieldsFor } from './letters.js';
 import { extractFacts } from './extract.js';
-import { toAsciiDigits } from './text.js';
+import { toAsciiDigits, spokenDigits } from './text.js';
 
 const FIELD_WORDS = {
   student_name: ['student name', 'student', 'son name', 'daughter name', 'విద్యార్థి పేరు', 'విద్యార్థి', 'विद्यार्थी का नाम', 'विद्यार्थी'],
@@ -70,12 +70,17 @@ function plainValue(key, said, type) {
   const extracted = extractFacts(said, type)[key];
   if (hasValue(extracted)) return extracted.value;
   const kind = (fieldsFor(type).find((f) => f.key === key) || {}).kind;
-  if (kind === 'number' || kind === 'amount') {
-    const m = /\d[\d ,-]*\d|\d/.exec(toAsciiDigits(said));
-    return m ? said.slice(m.index, m.index + m[0].length).replace(/[ ,-]+$/, '') : null;
-  }
-  if (kind === 'date') return /\d/.test(toAsciiDigits(said)) ? said : null;
+  if (kind === 'number' || kind === 'amount') return numberFrom(said);
+  if (kind === 'date') return /\d/.test(toAsciiDigits(spokenDigits(said))) ? said : null;
   return said;
+}
+
+function numberFrom(said) {
+  const plain = toAsciiDigits(said);
+  const direct = /\d[\d ,-]*\d|\d/.exec(plain);
+  if (direct && direct[0].replace(/\D/g, '').length >= 2) return said.slice(direct.index, direct.index + direct[0].length).replace(/[ ,-]+$/, '');
+  const m = /\d[\d ,-]*\d|\d/.exec(toAsciiDigits(spokenDigits(said)));
+  return m ? m[0].replace(/[ ,-]+$/, '') : null;
 }
 
 export function parseFix(text, { type, targetKey = null } = {}) {
@@ -95,6 +100,10 @@ export function parseFix(text, { type, targetKey = null } = {}) {
     if (key) found = { key, value: tidy(is[2]) };
   }
   if (!found && targetKey) found = { key: targetKey, value: plainValue(targetKey, said, type) };
+  if (found && found.value) {
+    const kind = (fieldsFor(type).find((f) => f.key === found.key) || {}).kind;
+    if (kind === 'number' || kind === 'amount') found.value = numberFrom(found.value);
+  }
   if (!found || !found.value) return null;
 
   return { key: found.key, fact: fact(found.value, said, 'voice-fix') };

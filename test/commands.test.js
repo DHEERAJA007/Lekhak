@@ -42,6 +42,18 @@ test('"I don\'t know" in any language is a skip, never a value', () => {
   assert.ok(!isDontKnow('my name is wrong in the card'));
 });
 
+test('numbers spoken as words become digits, in Hindi, Telugu and English', () => {
+  const said = 'मेरा पेंशन आईडी नंबर एक दो तीन';
+  const f = valueFromAnswer('reference_number', said, 'pension');
+  assert.equal(f.value, '1 2 3');
+  assert.ok(checkFact('reference_number', f, said).ok);
+  assert.equal(valueFromAnswer('reference_number', 'ఒకటి రెండు మూడు నాలుగు', 'pension').value, '1 2 3 4');
+  assert.equal(valueFromAnswer('reference_number', 'one two three', 'pension').value, '1 2 3');
+  assert.equal(valueFromAnswer('reference_number', 'मेरा पेंशन आईडी नंबर 1 2 3', 'pension').value, '1 2 3');
+  assert.equal(valueFromAnswer('reference_number', '4471 2290', 'pension').value, '4471 2290');
+  assert.deepEqual(fix('change the pension ID to four five six', undefined), ['reference_number', '4 5 6']);
+});
+
 test('unclear or unknown commands change nothing', () => {
   assert.equal(fix('hello there'), null);
   assert.equal(fix('change the colour to blue'), null);
