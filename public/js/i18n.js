@@ -14,6 +14,7 @@ export const STRINGS = {
   how3: s('Answer the questions we ask.', 'మేము అడిగే ప్రశ్నలకు జవాబు చెప్పండి.', 'हमारे सवालों के जवाब दीजिए।'),
   how4: s('Check the letter, then print or share it.', 'లేఖను సరిచూసి, ప్రింట్ చేయండి లేదా పంపండి.', 'पत्र जाँचें, फिर प्रिंट करें या भेजें।'),
   changeLanguage: s('Change language', 'భాష మార్చండి', 'भाषा बदलें'),
+  startAgain: s('Start again', 'మళ్ళీ మొదలుపెట్టండి', 'फिर से शुरू करें'),
   understood: s(
     'For your letter "{title}", I got these details: {list}.',
     'మీ "{title}" లేఖ కోసం నాకు దొరికిన వివరాలు: {list}.',

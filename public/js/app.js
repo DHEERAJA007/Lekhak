@@ -540,6 +540,21 @@ $('speak-mic').addEventListener('click', () => {
   });
   if (rec) setMic('listening');
 });
+$('start-again').addEventListener('click', () => {
+  stopListening();
+  state.speech = '';
+  state.typed = '';
+  state.answers = [];
+  state.facts = { letter_date: state.facts.letter_date || letterDateFact() };
+  updatedLines = new Set();
+  save();
+  $('manual-text').value = '';
+  $('speak-voice-error').hidden = true;
+  setMic('idle');
+  showTranscript('');
+  paintChips();
+  say(`${t('speakTitle')}. ${t('speakHint')}`);
+});
 $('type-instead').addEventListener('click', () => {
   const box = $('type-box');
   box.hidden = !box.hidden;
@@ -580,6 +595,13 @@ function nextQuestion(answer) {
   stopListening();
   const f = currentField();
   const found = answer ? valueFromAnswer(f.key, answer, state.type) : null;
+  if (answer && !found) {
+    $('answer-input').value = '';
+    $('answer-voice-error-text').textContent = voiceError('unclear');
+    $('answer-voice-error').hidden = false;
+    sayLines([voiceError('unclear'), f.question[state.lang]]);
+    return;
+  }
   if (found) {
     state.facts[f.key] = found;
     state.answers.push(answer);
