@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { valueForLetter, scriptOf, teluguToDevanagari, devanagariToTelugu } from '../shared/translit.js';
+import { valueForLetter, scriptOf, teluguToDevanagari, devanagariToTelugu, soundsSame } from '../shared/translit.js';
 
 test('Telugu names and places are written in English letters', () => {
   assert.equal(valueForLetter('లక్ష్మి దేవి', 'en'), 'Lakshmi Devi');
@@ -40,6 +40,17 @@ test('Telugu and Hindi scripts convert into each other', () => {
   assert.equal(valueForLetter('కొండాపూర్', 'hi'), 'कोंडापूर्');
   assert.equal(scriptOf(devanagariToTelugu('सुनीता')), 'te');
   assert.equal(valueForLetter('सुनीता', 'te'), 'సునీతా');
+});
+
+test('AI spellings are accepted only when they sound the same', () => {
+  assert.ok(soundsSame('నెల్లూరు', 'Nellore'));
+  assert.ok(soundsSame('సంగారెడ్డి', 'Sangareddy'));
+  assert.ok(soundsSame('లక్ష్మి దేవి', 'Lakshmi Devi'));
+  assert.ok(soundsSame('కొండాపూర్', 'Kondapur'));
+  assert.ok(soundsSame('सुनीता देवी', 'Sunita Devi'));
+  assert.ok(!soundsSame('లక్ష్మి దేవి', 'Ramesh Kumar'));
+  assert.ok(!soundsSame('నెల్లూరు', 'Guntur'));
+  assert.ok(!soundsSame('కొండాపూర్', 'Hyderabad'));
 });
 
 test('a value already in the letter language is unchanged', () => {

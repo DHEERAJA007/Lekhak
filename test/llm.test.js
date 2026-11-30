@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFacts, buildPrompt, checkTranslation } from '../server/llm.js';
+import { parseFacts, buildPrompt, checkTranslation, acceptSpelling } from '../server/llm.js';
 import { loadConfig, publicStatus } from '../server/config.js';
 import { groundFacts } from '../shared/validator.js';
 
@@ -23,6 +23,15 @@ test('a translation must keep every number exactly', () => {
   assert.ok(!checkTranslation(said, 'I have not received 2061 rupees since March 2025'));
   assert.ok(!checkTranslation(said, 'I have not received my pension since March 2025'));
   assert.ok(!checkTranslation(said, ''));
+});
+
+test('AI spellings pass only if they sound the same and keep numbers', () => {
+  assert.ok(acceptSpelling('నెల్లూరు', 'Nellore', 'en'));
+  assert.ok(acceptSpelling('ఎంపీడీవో ఆఫీసు', 'MPDO office', 'en'));
+  assert.ok(acceptSpelling('లక్ష్మి దేవి', 'लक्ष्मी देवी', 'hi'));
+  assert.ok(!acceptSpelling('లక్ష్మి దేవి', 'Ramesh Kumar', 'en'));
+  assert.ok(!acceptSpelling('వార్డు 12', 'Ward 21', 'en'));
+  assert.ok(!acceptSpelling('నెల్లూరు', '', 'en'));
 });
 
 test('a reply that is not JSON is an error, not a guess', () => {

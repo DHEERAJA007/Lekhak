@@ -3,7 +3,7 @@ import { buildLetter, rebuildForFact } from '/shared/filler.js';
 import { validateLetter, groundFacts } from '/shared/validator.js';
 import { letterDateFact, hasValue, BLANK } from '/shared/facts.js';
 import { extractFacts, looksUnclear } from '/shared/extract.js';
-import { parseFix, valueFromAnswer } from '/shared/commands.js';
+import { parseFix, valueFromAnswer, isDontKnow } from '/shared/commands.js';
 import { DEMO_STORIES } from '/shared/demo.js';
 import { valueForLetter, scriptOf } from '/shared/translit.js';
 import { STRINGS, LANG_NAMES, translate, applyStatic } from '/js/i18n.js';
@@ -227,7 +227,7 @@ const AUTO_READ = {
   home: () => say(howToText()),
   speak: () => say(`${t('speakTitle')}. ${t('speakHint')}`),
   review: () => {
-    sayLines([...pending, t('checkTitle')]);
+    sayLines([t('summaryIntro'), detailsSaid().join('. '), t('checkTitle')]);
     pending = [];
   },
   print: () => {
@@ -494,7 +494,7 @@ async function runFindDetails({ spoken = '' } = {}) {
     if (state.voice) say(voiceError('unclear'));
     return;
   }
-  if (state.voice) sayLines(storyLines());
+  if (state.voice) say(t('gotIt'));
 }
 
 async function playDemo() {
@@ -578,7 +578,7 @@ $('speak-continue').addEventListener('click', async () => {
   state.queue = missingRequired(state.type, state.facts);
   state.qi = 0;
   save();
-  pending = readNow && state.voice ? storyLines() : [];
+  pending = [];
   echo = '';
   go(state.queue.length ? 'questions' : 'review');
 });
@@ -604,6 +604,7 @@ function setAnswerMic(listening) {
 function nextQuestion(answer) {
   stopListening();
   const f = currentField();
+  if (isDontKnow(answer)) answer = '';
   const found = answer ? valueFromAnswer(f.key, answer, state.type) : null;
   if (answer && !found) {
     $('answer-input').value = '';
@@ -871,8 +872,40 @@ const LANG_IN = {
 const translations = {};
 let translating = false;
 
+const SPELL_KEYS = ['name', 'student_name', 'village', 'mandal', 'district', 'office'];
+const spellings = {};
+let spelling = false;
+
+async function requestSpellings(lang) {
+  if (spelling || !llmStatus || !llmStatus.enabled) return;
+  const values = {};
+  for (const key of SPELL_KEYS) {
+    const f = state.facts[key];
+    if (!hasValue(f)) continue;
+    const from = scriptOf(f.value);
+    if (from === lang || (from === 'en' && lang === 'en') || `${lang}|${f.value}` in spellings) continue;
+    values[key] = f.value;
+  }
+  if (!Object.keys(values).length) return;
+  spelling = true;
+  try {
+    const res = await fetch('/api/spell', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ values, to: lang }),
+    });
+    const found = res.ok ? (await res.json()).values : {};
+    for (const [key, value] of Object.entries(values)) spellings[`${lang}|${value}`] = found[key] || null;
+    if (location.hash === '#print') paintPaper();
+  } catch {
+    return;
+  } finally {
+    spelling = false;
+  }
+}
+
 function factForLetter(key, value, lang) {
-  if (key !== 'details') return valueForLetter(value, lang);
+  if (key !== 'details') return spellings[`${lang}|${value}`] || valueForLetter(value, lang);
   const from = scriptOf(value);
   if (from === lang || from === 'en') return value;
   const done = translations[`${lang}|${value}`];
@@ -970,6 +1003,7 @@ function letterAsText(lang) {
 function paintPaper() {
   const office = officeLang();
   translateDetails(office);
+  requestSpellings(office);
   $('paper').lang = office;
   $('paper').replaceChildren(...letterPage(office).filter(Boolean));
   const copy = $('paper-copy');

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFix, valueFromAnswer } from '../shared/commands.js';
+import { parseFix, valueFromAnswer, isDontKnow } from '../shared/commands.js';
 import { checkFact } from '../shared/validator.js';
 
 const fix = (text, targetKey) => {
@@ -32,6 +32,14 @@ test('a number or date detail only accepts numbers or dates', () => {
   assert.equal(fix('I do not know', 'date'), null);
   assert.deepEqual(fix('it is 4471 2290', 'reference_number'), ['reference_number', '4471 2290']);
   assert.equal(valueFromAnswer('reference_number', "I don't know", 'pension'), null);
+});
+
+test('"I don\'t know" in any language is a skip, never a value', () => {
+  for (const said of ['నాకు తెలియదు', 'తెలీదు', 'గుర్తు లేదు', 'मुझे नहीं पता', 'पता नहीं', "I don't know", 'naaku teliyadu']) {
+    assert.ok(isDontKnow(said), said);
+    assert.equal(valueFromAnswer('details', said, 'ration'), null, said);
+  }
+  assert.ok(!isDontKnow('my name is wrong in the card'));
 });
 
 test('unclear or unknown commands change nothing', () => {

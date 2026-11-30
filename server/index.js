@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { loadConfig, publicStatus } from './config.js';
-import { extractWithLLM, translateWithLLM } from './llm.js';
+import { extractWithLLM, translateWithLLM, spellWithLLM } from './llm.js';
 import { extractFacts } from '../shared/extract.js';
 import { groundFacts } from '../shared/validator.js';
 import { LETTER_TYPES } from '../shared/letters.js';
@@ -62,6 +62,21 @@ app.post('/api/translate', async (req, res) => {
   } catch (err) {
     console.error(`AI translation failed: ${err.message}`);
     res.status(502).json({ error: 'Translation is not available right now.' });
+  }
+});
+
+app.post('/api/spell', async (req, res) => {
+  const { values, to } = req.body || {};
+  const ok =
+    values && typeof values === 'object' && ['en', 'te', 'hi'].includes(to) &&
+    Object.values(values).every((v) => typeof v === 'string' && v.length <= 120);
+  if (!ok || Object.keys(values).length > 10) return res.status(400).json({ error: 'Send up to 10 short values and a language.' });
+  if (!config.llm.enabled) return res.status(503).json({ error: 'API key not set.' });
+  try {
+    res.json({ values: await spellWithLLM(config.llm, values, to) });
+  } catch (err) {
+    console.error(`AI spelling failed: ${err.message}`);
+    res.status(502).json({ error: 'Spelling is not available right now.' });
   }
 });
 

@@ -50,6 +50,11 @@ export const STRINGS = {
     'లేఖ రాయడానికి కావలసిన వివరాలన్నీ దొరికాయి.',
     'पत्र लिखने के लिए सारी ज़रूरी जानकारी मिल गई।',
   ),
+  gotIt: s(
+    'Thank you. Tap Continue when you are done.',
+    'ధన్యవాదాలు. అయిపోతే "ముందుకు" నొక్కండి.',
+    'धन्यवाद। हो जाए तो "आगे बढ़ें" दबाएँ।',
+  ),
   stillNeeded: s('Still needed: {list}.', 'ఇంకా కావలసినవి: {list}.', 'अभी चाहिए: {list}।'),
   youAnswered: s('You said: {answer}.', 'మీరు చెప్పింది: {answer}.', 'आपने कहा: {answer}।'),
   summaryIntro: s('Here is everything you told us.', 'మీరు చెప్పిన వివరాలు ఇవి.', 'आपने जो बताया, वह यह है।'),

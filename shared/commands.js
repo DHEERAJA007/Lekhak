@@ -100,9 +100,17 @@ export function parseFix(text, { type, targetKey = null } = {}) {
   return { key: found.key, fact: fact(found.value, said, 'voice-fix') };
 }
 
+const DONT_KNOW =
+  /(?:i\s+)?(?:do\s*n[o']?t|dont)\s+know|no\s+idea|not\s+sure|don'?t\s+remember|teliyadu|teledu|teleedu|gurthu\s+ledu|pata\s+nahi|nahi\s+pata|తెలియదు|తెలీదు|తెలియడం\s*లేదు|గుర్తు\s*లేదు|పతా\s*లేదు|पता\s*नहीं|नहीं\s*पता|मालूम\s*नहीं|याद\s*नहीं/iu;
+
+export function isDontKnow(text) {
+  const said = tidy(text);
+  return Boolean(said) && said.length < 60 && DONT_KNOW.test(said);
+}
+
 export function valueFromAnswer(key, text, type) {
   const said = tidy(text);
-  if (!said) return null;
+  if (!said || isDontKnow(said)) return null;
   const parsed = parseFix(said, { type, targetKey: key });
   if (parsed && parsed.key === key) return fact(parsed.fact.value, said, 'answer');
   const value = plainValue(key, said, type);

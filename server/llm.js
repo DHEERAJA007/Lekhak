@@ -1,6 +1,7 @@
 import { LETTER_TYPES, fieldsFor } from '../shared/letters.js';
 import { fact } from '../shared/facts.js';
 import { numbersIn } from '../shared/text.js';
+import { soundsSame, valueForLetter } from '../shared/translit.js';
 
 const TIMEOUT_MS = 20000;
 
@@ -116,4 +117,34 @@ export async function translateWithLLM(llm, text, to) {
   const translation = String(JSON.parse(raw.slice(start, end + 1)).translation || '').trim();
   if (!checkTranslation(text, translation)) throw new Error('Translation changed the numbers');
   return translation;
+}
+
+const SPELL_SYSTEM = `You write names of people, villages, mandals, districts and offices from India in another script, for a formal letter.
+Reply with JSON only: {"values": {"<key>": "..."}}
+Rules:
+- Use the standard spelling used on government records (for example నెల్లూరు is "Nellore" in English, సంగారెడ్డి is "Sangareddy").
+- Only change the script and spelling. Never replace a name with a different one.
+- Words like office, కార్యాలయం, ఆఫీసు, कार्यालय become the word for office in the target language. Keep acronyms like MPDO, BDO.
+- Keep every number exactly.`;
+
+export function acceptSpelling(original, candidate, to) {
+  if (typeof candidate !== 'string' || !candidate.trim()) return false;
+  if (numbersIn(original).join(',') !== numbersIn(candidate).join(',')) return false;
+  return soundsSame(original, candidate) || soundsSame(valueForLetter(original, to), candidate);
+}
+
+export async function spellWithLLM(llm, values, to) {
+  const call = PROVIDERS[llm.provider];
+  if (!call) throw new Error(`Unknown provider ${llm.provider}`);
+  const raw = await call(llm, `Target language: ${LANGUAGE_NAMES[to]}\nValues:\n${JSON.stringify(values)}`, SPELL_SYSTEM);
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end < start) throw new Error('AI reply was not JSON');
+  const found = JSON.parse(raw.slice(start, end + 1)).values || {};
+  const out = {};
+  for (const [key, original] of Object.entries(values)) {
+    const candidate = String(found[key] || '').trim();
+    if (acceptSpelling(original, candidate, to)) out[key] = candidate;
+  }
+  return out;
 }

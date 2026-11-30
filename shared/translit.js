@@ -159,6 +159,37 @@ export function toEnglishValue(value) {
     .trim();
 }
 
+export function skeleton(text) {
+  return toLatin(toAsciiDigits(String(text)))
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .replace(/[aeiouyhw]/g, '')
+    .replace(/(.)\1+/g, '$1');
+}
+
+function distance(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const temp = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = temp;
+    }
+  }
+  return row[b.length];
+}
+
+export function soundsSame(original, candidate) {
+  const a = skeleton(original);
+  const b = skeleton(candidate);
+  if (!a || !b) return false;
+  if (a.length < 3 || b.length < 3) return a === b;
+  return 1 - distance(a, b) / Math.max(a.length, b.length) >= 0.6;
+}
+
 export function valueForLetter(value, lang) {
   const from = scriptOf(value);
   if (from === lang || from === 'en') return lang === 'en' ? toAsciiDigits(value) : value;
