@@ -15,7 +15,7 @@ const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const $ = (id) => document.getElementById(id);
 
-const freshState = () => ({ lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null });
+const freshState = () => ({ lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false });
 let state = load();
 let updatedLines = new Set();
 let activeRec = null;
@@ -188,25 +188,82 @@ async function findDetails(text) {
   }
 }
 
-const SCREENS = ['home', 'speak', 'questions', 'review', 'print'];
+const SCREENS = ['welcome', 'language', 'home', 'speak', 'questions', 'review', 'print'];
+const NEEDS_LETTER = ['speak', 'questions', 'review', 'print'];
 const ENTER = {};
 
+const startScreen = () => (state.started ? 'home' : 'welcome');
+const prefs = () => ({ lang: state.lang, slow: state.slow, started: state.started, voice: state.voice });
+
 function go(name) {
-  if ((location.hash.slice(1) || 'home') !== name) {
-    history.pushState(null, '', name === 'home' ? location.pathname : `#${name}`);
+  if ((location.hash.slice(1) || startScreen()) !== name) {
+    history.pushState(null, '', name === startScreen() ? location.pathname : `#${name}`);
   }
   render();
 }
+
+function speakAll(items) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const missing = items.filter((i) => !hasVoiceFor(i.lang)).map((i) => LANG_NAMES[i.lang]);
+  if (missing.length) notice(t('noVoice', { lang: missing.join(', '), text: '' }).replace(/[:：]\s*$/u, '.'));
+  for (const { text, lang } of items) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = SPEECH_LANG[lang];
+    u.rate = state.slow ? 0.75 : 1;
+    speechSynthesis.speak(u);
+  }
+}
+
+function askLanguage() {
+  speakAll(['te', 'hi', 'en'].map((lang) => ({ lang, text: translate(lang, 'langQuestion') })));
+}
+
+const howToText = () => `${t('howTo')}. ${[t('how1'), t('how2'), t('how3'), t('how4')].join(' ')}`;
+
+const AUTO_READ = {
+  language: askLanguage,
+  home: () => say(howToText()),
+  speak: () => say(`${t('speakTitle')}. ${t('speakHint')}`),
+  review: () => say(`${t('checkTitle')}. ${t('checkHint')}`),
+  print: () => say(t('letterReady')),
+};
+
+const LOGO_GLYPHS = { te: 'లే', hi: 'ले', en: 'Le' };
+let logoTimer = null;
+
+function paintLogo(lang) {
+  for (const glyph of document.querySelectorAll('[data-logo-glyph]')) {
+    glyph.textContent = LOGO_GLYPHS[lang];
+    glyph.setAttribute('font-size', lang === 'en' ? '25' : '27');
+  }
+}
+
+function cycleLogo(on) {
+  clearInterval(logoTimer);
+  logoTimer = null;
+  if (!on) {
+    paintLogo(state.lang);
+    return;
+  }
+  const order = ['te', 'hi', 'en'];
+  let i = 0;
+  paintLogo(order[i]);
+  logoTimer = setInterval(() => paintLogo(order[(i = (i + 1) % order.length)]), 1000);
+}
+
 function render() {
   applyStatic(state.lang);
   paintSlow();
-  let name = location.hash.slice(1) || 'home';
-  if (!SCREENS.includes(name) || (name !== 'home' && !state.type)) name = 'home';
+  let name = location.hash.slice(1) || startScreen();
+  if (!SCREENS.includes(name) || (NEEDS_LETTER.includes(name) && !state.type)) name = startScreen();
   stopListening();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   for (const s of document.querySelectorAll('[data-screen]')) s.hidden = s.dataset.screen !== name;
   window.scrollTo(0, 0);
+  cycleLogo(name === 'welcome');
   ENTER[name]();
+  if (state.voice && AUTO_READ[name]) AUTO_READ[name]();
 }
 window.addEventListener('popstate', render);
 
@@ -224,14 +281,48 @@ document.addEventListener('click', (e) => {
 });
 
 const LISTEN_TEXT = {
-  home: () => t('homeListen'),
+  home: howToText,
   speak: () => `${t('speakTitle')}. ${t('speakHint')}`,
   review: () => currentLetter().lines.map((l) => l.text).join(' '),
   print: () => currentLetter().lines.map((l) => l.text).join(' '),
 };
 for (const b of document.querySelectorAll('[data-listen]')) {
-  b.addEventListener('click', () => say(LISTEN_TEXT[b.dataset.listen]()));
+  b.addEventListener('click', () => {
+    if (b.dataset.listen === 'language') askLanguage();
+    else say(LISTEN_TEXT[b.dataset.listen]());
+  });
 }
+
+function paintVoiceToggle() {
+  const b = $('voice-toggle');
+  b.setAttribute('aria-pressed', String(state.voice));
+  b.classList.toggle('bg-primary', state.voice);
+  b.classList.toggle('text-on-primary', state.voice);
+  b.classList.toggle('border-primary', state.voice);
+  b.classList.toggle('bg-surface', !state.voice);
+  b.classList.toggle('text-on-surface', !state.voice);
+  b.classList.toggle('border-outline', !state.voice);
+}
+$('voice-toggle').addEventListener('click', () => {
+  state.voice = !state.voice;
+  save();
+  paintVoiceToggle();
+  if (state.voice) say(howToText());
+  else if ('speechSynthesis' in window) speechSynthesis.cancel();
+});
+
+$('welcome-tap').addEventListener('click', () => {
+  state.voice = true;
+  save();
+  go('language');
+});
+$('lang-continue').addEventListener('click', () => {
+  state.started = true;
+  save();
+  go('home');
+});
+ENTER.welcome = () => {};
+ENTER.language = () => paintLangPills();
 
 function paintLangPills() {
   for (const pill of document.querySelectorAll('.lang-pill')) {
@@ -261,7 +352,7 @@ function paintTypeCards() {
   );
 }
 function startLetter(type) {
-  state = { ...freshState(), lang: state.lang, slow: state.slow, type, facts: { letter_date: letterDateFact() } };
+  state = { ...freshState(), ...prefs(), type, facts: { letter_date: letterDateFact() } };
   updatedLines = new Set();
   save();
   go('speak');
@@ -273,15 +364,27 @@ for (const pill of document.querySelectorAll('.lang-pill')) {
     applyStatic(state.lang);
     paintLangPills();
     paintTypeCards();
+    paintLogo(state.lang);
+    say(LANG_NAMES[state.lang]);
   });
 }
 $('try-demo').addEventListener('click', () => {
   startLetter('pension');
   playDemo();
 });
+let llmStatus = null;
+function paintStatus() {
+  if (!llmStatus) return;
+  $('llm-status').textContent = llmStatus.down
+    ? t('serverDown')
+    : llmStatus.enabled
+      ? t('aiMode', { provider: llmStatus.provider })
+      : t('simpleMode');
+}
 ENTER.home = () => {
-  paintLangPills();
   paintTypeCards();
+  paintVoiceToggle();
+  paintStatus();
 };
 
 const MIC = {
@@ -792,7 +895,7 @@ $('share-btn').addEventListener('click', async () => {
   }
 });
 $('new-letter').addEventListener('click', () => {
-  state = { ...freshState(), lang: state.lang, slow: state.slow };
+  state = { ...freshState(), ...prefs() };
   save();
   go('home');
 });
@@ -803,12 +906,13 @@ ENTER.print = () => {
 };
 
 (async function init() {
-  const status = $('llm-status');
   try {
     const res = await fetch('/api/status');
-    status.textContent = (await res.json()).llm.message;
+    llmStatus = (await res.json()).llm;
   } catch {
-    status.textContent = t('serverDown');
+    llmStatus = { down: true };
   }
+  paintStatus();
 })();
 render();
+setTimeout(() => ($('loading').hidden = true), 700);

@@ -25,6 +25,9 @@ npm start
 
 ## How it works
 
+0. **Touch the screen** – one tap anywhere. From then on the app reads every screen aloud, so
+   people who cannot read can follow it. It asks "which language?" in Telugu, Hindi and English,
+   then explains in four spoken steps how to use it.
 1. **Speak** – the person tells their story. The browser turns speech into text.
 2. **Find the facts** – name, village, mandal, district, office, ID number, date, amount and the
    problem. Each fact stores its value **and the exact words it came from**. Anything not said stays empty.
@@ -65,12 +68,13 @@ full demo still works. If the AI service fails, the app falls back to the rules 
 | Browser | Speaking | Reading aloud |
 |---|---|---|
 | **Chrome (Android, Windows, Mac)** – recommended | Yes (te-IN, hi-IN, en-IN) | Yes, if the device has the voice |
-| Edge | Yes | Yes, if the device has the voice |
+| **Edge (Windows)** – best for Telugu on a laptop | Yes | Yes – includes Telugu and Hindi online voices |
 | Firefox, Safari | Type instead (text box appears) | Depends on installed voices |
 
 Speech recognition in Chrome uses Google's online service, so speaking needs internet; typing
-always works. If a phone has no Telugu or Hindi voice, the app says so and shows the text instead.
-Android phones with Google Text-to-Speech usually have both.
+always works. If a device has no Telugu or Hindi voice, the app says so and shows the text instead.
+Android phones with Google Text-to-Speech usually have both. On Windows, Chrome has no Telugu
+voice but Edge does.
 
 ## Privacy
 

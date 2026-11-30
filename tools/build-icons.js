@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 const ICONS = [
   'account_balance_wallet', 'add_circle', 'arrow_back', 'arrow_forward', 'badge', 'bolt',
-  'check_circle', 'edit_document', 'error', 'folder_open', 'graphic_eq', 'help',
+  'check_circle', 'description', 'error', 'folder_open', 'graphic_eq', 'help',
   'hourglass_top', 'keyboard', 'language', 'mic', 'play_circle', 'print', 'progress_activity',
-  'school', 'share', 'speed', 'stop_circle', 'subtitles', 'translate', 'volume_up',
+  'school', 'share', 'speed', 'stop_circle', 'subtitles', 'touch_app', 'translate', 'volume_up',
 ];
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
