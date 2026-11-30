@@ -16,6 +16,15 @@ export const STRINGS = {
   changeLanguage: s('Change language', 'భాష మార్చండి', 'भाषा बदलें'),
   startAgain: s('Start again', 'మళ్ళీ మొదలుపెట్టండి', 'फिर से शुरू करें'),
   letterIntro: s('Here is your letter.', 'మీ లేఖ ఇది.', 'यह आपका पत्र है।'),
+  thanksTitle: s('Thank you for using Lekhak', 'లేఖక్ వాడినందుకు ధన్యవాదాలు', 'लेखक इस्तेमाल करने के लिए धन्यवाद'),
+  thanksText: s(
+    'Your letter is ready. Sign it or put your thumb impression, and take it to the office with the documents.',
+    'మీ లేఖ సిద్ధంగా ఉంది. సంతకం లేదా వేలిముద్ర వేసి, పత్రాలతో పాటు కార్యాలయానికి తీసుకెళ్ళండి.',
+    'आपका पत्र तैयार है। हस्ताक्षर या अँगूठा लगाकर, दस्तावेज़ों के साथ कार्यालय ले जाएँ।',
+  ),
+  goHome: s('Go to home', 'హోమ్‌కు వెళ్ళండి', 'होम पर जाएँ'),
+  backToLetter: s('Back to my letter', 'నా లేఖకు తిరిగి వెళ్ళండి', 'मेरे पत्र पर वापस जाएँ'),
+  goingHome: s('Going to home in {n}…', '{n} సెకన్లలో హోమ్‌కు వెళ్తాం…', '{n} सेकंड में होम पर जाएँगे…'),
   translatedNote: s('(translated from {lang})', '({lang} నుండి అనువాదం)', '({lang} से अनुवाद)'),
   approveQuestion: s('Is this letter correct?', 'ఈ లేఖ సరిగ్గా ఉందా?', 'क्या यह पत्र सही है?'),
   approveAsk: s(

@@ -189,7 +189,7 @@ async function findDetails(text) {
   }
 }
 
-const SCREENS = ['welcome', 'language', 'home', 'speak', 'questions', 'review', 'print'];
+const SCREENS = ['welcome', 'language', 'home', 'speak', 'questions', 'review', 'print', 'thanks'];
 const NEEDS_LETTER = ['speak', 'questions', 'review', 'print'];
 const ENTER = {};
 
@@ -227,13 +227,14 @@ const AUTO_READ = {
   home: () => say(howToText()),
   speak: () => say(`${t('speakTitle')}. ${t('speakHint')}`),
   review: () => {
-    sayLines([...pending, t('summaryIntro'), detailsSaid().join('. '), `${t('checkTitle')}. ${t('checkHint')}`]);
+    sayLines([...pending, t('checkTitle')]);
     pending = [];
   },
   print: () => {
     const lines = currentLetter(state.lang).lines.map((l) => l.text.replaceAll(BLANK, '…'));
     sayLines(state.approved ? [t('letterReady')] : [t('letterIntro'), ...lines, t('approveAsk')]);
   },
+  thanks: () => sayLines([t('thanksTitle'), t('thanksText')]),
 };
 
 const LOGO_GLYPHS = { te: 'లే', hi: 'ले', en: 'Le' };
@@ -269,6 +270,7 @@ function render() {
   for (const s of document.querySelectorAll('[data-screen]')) s.hidden = s.dataset.screen !== name;
   window.scrollTo(0, 0);
   cycleLogo(name === 'welcome');
+  clearInterval(thanksTimer);
   ENTER[name]();
   if (state.voice && AUTO_READ[name]) AUTO_READ[name]();
 }
@@ -445,6 +447,7 @@ function paintChips() {
 const KEEP_SOURCES = ['answer', 'voice-fix'];
 
 let pending = [];
+let echo = '';
 
 function detailsSaid() {
   return fieldsFor(state.type)
@@ -566,14 +569,17 @@ $('type-instead').addEventListener('click', () => {
 });
 $('speak-continue').addEventListener('click', async () => {
   const typed = $('manual-text').value.trim();
+  let readNow = false;
   if (typed !== state.typed) {
     state.typed = typed;
     await runFindDetails();
+    readNow = true;
   }
   state.queue = missingRequired(state.type, state.facts);
   state.qi = 0;
   save();
-  pending = state.queue.length ? storyLines() : [];
+  pending = readNow && state.voice ? storyLines() : [];
+  echo = '';
   go(state.queue.length ? 'questions' : 'review');
 });
 ENTER.speak = () => {
@@ -610,7 +616,7 @@ function nextQuestion(answer) {
     state.facts[f.key] = found;
     state.answers.push(answer);
   }
-  pending = found ? [t('youAnswered', { answer: found.value })] : [];
+  echo = found ? t('youAnswered', { answer: found.value }) : '';
   state.qi += 1;
   save();
   if (state.qi >= state.queue.length) go('review');
@@ -665,8 +671,8 @@ ENTER.questions = () => {
   $('type-answer-box').hidden = true;
   $('answer-voice-error').hidden = true;
   setAnswerMic(false);
-  $('answer-echo').textContent = pending.join(' ');
-  $('answer-echo').hidden = !pending.length;
+  $('answer-echo').textContent = echo;
+  $('answer-echo').hidden = !echo;
   sayLines([...pending, f.question[state.lang]]);
   pending = [];
 };
@@ -988,6 +994,7 @@ function paintPaper() {
 $('print-btn').addEventListener('click', () => {
   $('print-notice').hidden = false;
   window.print();
+  go('thanks');
 });
 $('read-full').addEventListener('click', () => say(letterAsText(state.lang)));
 $('share-btn').addEventListener('click', async () => {
@@ -995,10 +1002,12 @@ $('share-btn').addEventListener('click', async () => {
   try {
     if (navigator.share) {
       await navigator.share({ title: 'Lekhak', text });
+      go('thanks');
       return;
     }
     await navigator.clipboard.writeText(text);
     notice(t('copied'));
+    go('thanks');
   } catch (err) {
     if (err && err.name === 'AbortError') return;
     notice(t('shareFailed'));
@@ -1025,6 +1034,28 @@ ENTER.print = () => {
   paintOfficeLang();
   paintPaper();
   paintApproval();
+};
+
+let thanksTimer = null;
+
+function finishLetter() {
+  clearInterval(thanksTimer);
+  state = { ...freshState(), ...prefs() };
+  save();
+  go('home');
+}
+$('thanks-home').addEventListener('click', finishLetter);
+ENTER.thanks = () => {
+  const logo = document.querySelector('#loading svg.logo');
+  if (logo && !$('thanks-logo').firstChild) $('thanks-logo').append(logo.cloneNode(true));
+  paintLogo(state.lang);
+  let left = 15;
+  $('thanks-count').textContent = t('goingHome', { n: left });
+  thanksTimer = setInterval(() => {
+    left -= 1;
+    if (left <= 0) finishLetter();
+    else $('thanks-count').textContent = t('goingHome', { n: left });
+  }, 1000);
 };
 
 (async function init() {

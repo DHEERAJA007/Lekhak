@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const ICONS = [
   'account_balance_wallet', 'add_circle', 'arrow_back', 'arrow_forward', 'badge', 'bolt',
-  'check_circle', 'description', 'error', 'folder_open', 'graphic_eq', 'help',
+  'check_circle', 'description', 'error', 'folder_open', 'graphic_eq', 'help', 'home',
   'hourglass_top', 'keyboard', 'language', 'mic', 'play_circle', 'print', 'progress_activity', 'refresh',
   'school', 'share', 'speed', 'stop_circle', 'subtitles', 'touch_app', 'translate', 'volume_up',
 ];
