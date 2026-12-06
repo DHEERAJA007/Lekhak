@@ -4,6 +4,7 @@ import express from 'express';
 import { loadConfig, publicStatus } from './config.js';
 import { translateWithLLM, spellWithLLM, readNoticeWithLLM } from './llm.js';
 import { findFacts } from './pipeline.js';
+import { impact } from './impact.js';
 import { LETTER_TYPES } from '../shared/letters.js';
 
 const config = loadConfig();
@@ -31,7 +32,8 @@ app.post('/api/extract', async (req, res) => {
   }
   if (text.length > 5000) return res.status(413).json({ error: 'That is too long. Please keep it shorter.' });
 
-  const { mode, notice, facts } = await findFacts(config.llm, text, type);
+  const { mode, notice, facts, blocked } = await findFacts(config.llm, text, type);
+  impact.blocked(blocked.length);
   res.json({ mode, notice, facts });
 });
 
@@ -75,11 +77,24 @@ app.post('/api/read', async (req, res) => {
   }
   if (!config.llm.enabled) return res.status(503).json({ error: 'Reading needs an AI key.' });
   try {
-    res.json(await readNoticeWithLLM(config.llm, { mime: photo[1], data: photo[2] }, lang));
+    const reading = await readNoticeWithLLM(config.llm, { mime: photo[1], data: photo[2] }, lang);
+    if (reading.readable) impact.read(lang);
+    res.json(reading);
   } catch (err) {
     console.error(`AI reading failed: ${err.message}`);
     res.status(502).json({ error: 'Reading is not available right now.' });
   }
+});
+
+app.get('/api/impact', (req, res) => res.json(impact.summary()));
+
+app.post('/api/impact/letter', (req, res) => {
+  const { type, lang, facts } = req.body || {};
+  if (!LETTER_TYPES[type] || !['en', 'te', 'hi'].includes(lang) || !Number.isInteger(facts) || facts < 0 || facts > 30) {
+    return res.status(400).json({ error: 'Send a letter type, a language and a fact count.' });
+  }
+  impact.letter(type, lang, facts);
+  res.json({ ok: true });
 });
 
 app.get('/healthz', (req, res) => res.send('ok'));

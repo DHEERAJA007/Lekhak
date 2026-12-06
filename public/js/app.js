@@ -188,7 +188,7 @@ async function findDetails(text) {
   }
 }
 
-const SCREENS = ['welcome', 'language', 'home', 'speak', 'questions', 'review', 'print', 'thanks', 'read'];
+const SCREENS = ['welcome', 'language', 'home', 'speak', 'questions', 'review', 'print', 'thanks', 'read', 'impact'];
 const NEEDS_LETTER = ['speak', 'questions', 'review', 'print'];
 const ENTER = {};
 
@@ -1075,6 +1075,14 @@ function paintApproval() {
   $('approved-note').hidden = !state.approved;
 }
 $('approve-yes').addEventListener('click', () => {
+  if (!state.approved) {
+    const facts = Object.values(state.facts).filter((f) => f && f.source !== 'system').length;
+    fetch('/api/impact/letter', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ type: state.type, lang: state.lang, facts }),
+    }).catch(() => {});
+  }
   state.approved = true;
   save();
   paintApproval();
@@ -1218,6 +1226,67 @@ async function readPhoto(file) {
 
 $('read-take').addEventListener('click', () => $('read-photo').click());
 $('read-photo').addEventListener('change', (e) => readPhoto(e.target.files[0]));
+
+const LANG_LABEL = { te: 'తెలుగు', hi: 'हिन्दी', en: 'English' };
+
+function impactTile(value, label, note) {
+  return el(
+    'div',
+    'bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col gap-gutter-xs',
+    el('span', 'font-display text-headline-lg text-primary tabular-nums', value),
+    el('span', 'font-label text-label-md text-on-surface', label),
+    ...(note ? [el('span', 'font-label text-label-sm text-on-surface opacity-75', note)] : []),
+  );
+}
+
+function impactBars(box, bag, names) {
+  const rows = Object.entries(bag).sort((a, b) => b[1] - a[1]);
+  const top = Math.max(1, ...rows.map(([, n]) => n));
+  box.replaceChildren(
+    ...(rows.length
+      ? rows.map(([key, n]) => {
+          const bar = el('div', 'h-3 rounded-full bg-primary');
+          bar.style.width = `${Math.max(4, (n / top) * 100)}%`;
+          return el(
+            'div',
+            'flex flex-col gap-gutter-xs',
+            el('div', 'flex justify-between gap-gutter-sm font-body text-body-md text-on-surface', el('span', '', names(key)), el('span', 'tabular-nums', String(n))),
+            el('div', 'w-full h-3 rounded-full bg-surface-muted', bar),
+          );
+        })
+      : [el('p', 'font-body text-body-md text-on-surface', t('impactNone'))]),
+  );
+}
+
+const fmt = (n) => new Intl.NumberFormat('en-IN').format(n);
+
+ENTER.impact = async () => {
+  const [counts, test] = await Promise.all([
+    fetch('/api/impact').then((r) => r.json()).catch(() => null),
+    fetch('/benchmark.json').then((r) => r.json()).catch(() => null),
+  ]);
+  if (counts) {
+    $('impact-tiles').replaceChildren(
+      impactTile(fmt(counts.letters), t('impactLetters')),
+      impactTile(fmt(counts.papersRead), t('impactReads')),
+      impactTile(fmt(counts.factsFromSpeech), t('impactFacts')),
+      impactTile(fmt(counts.aiBlocked), t('impactBlocked')),
+      impactTile(`₹${fmt(counts.rupeesSaved)}`, t('impactRupees'), t('impactRupeesNote', { n: counts.rupeesPerLetter })),
+    );
+    impactBars($('impact-langs'), counts.byLang, (k) => LANG_LABEL[k] || k);
+    impactBars($('impact-forms'), counts.byForm, (k) => (LETTER_TYPES[k] ? LETTER_TYPES[k].title[state.lang] : k));
+    $('impact-since').textContent = t('impactSince', { date: new Date(counts.since).toLocaleDateString('en-IN') });
+  }
+  const ai = test && test['holdout-ai'];
+  const rules = test && test['holdout-rules'];
+  const tuning = test && test['tuning-ai'];
+  const lines = [];
+  if (ai && rules) lines.push(t('impactTestFound', { n: ai.stories, ai: ai.percent, rules: rules.percent }));
+  if (test) lines.push(t('impactTestInvented', { n: Math.max(...Object.values(test).map((r) => r.invented)) }));
+  if (tuning) lines.push(t('impactTestBlocked', { n: tuning.blocked + (ai ? ai.blocked : 0) }));
+  $('impact-test').replaceChildren(...lines.map((line) => el('p', '', line)));
+  $('impact-test').closest('section').hidden = !lines.length;
+};
 
 render();
 setTimeout(() => ($('loading').hidden = true), 700);

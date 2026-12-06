@@ -1,0 +1,30 @@
+{
+  "holdout-ai": {
+    "stories": 16,
+    "percent": 98.4,
+    "invented": 0,
+    "blocked": 0,
+    "date": "2026-12-06T11:42:52.959Z"
+  },
+  "holdout-rules": {
+    "stories": 16,
+    "percent": 95.9,
+    "invented": 0,
+    "blocked": 0,
+    "date": "2026-12-06T12:00:15.550Z"
+  },
+  "tuning-ai": {
+    "stories": 50,
+    "percent": 100,
+    "invented": 0,
+    "blocked": 8,
+    "date": "2026-12-06T11:41:23.161Z"
+  },
+  "tuning-rules": {
+    "stories": 50,
+    "percent": 99.2,
+    "invented": 0,
+    "blocked": 0,
+    "date": "2026-12-06T12:00:12.225Z"
+  }
+}

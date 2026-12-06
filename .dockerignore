@@ -6,3 +6,4 @@ docs
 test
 *.log
 bench
+data

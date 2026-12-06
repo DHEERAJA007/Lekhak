@@ -8,3 +8,4 @@ docs/
 Thumbs.db
 .claude/
 bench/results-*.json
+data/

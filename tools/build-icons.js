@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { FORMS } from '../shared/forms/index.js';
 
 const UI_ICONS = [
-  'add_circle', 'arrow_back', 'arrow_forward',
+  'add_circle', 'arrow_back', 'arrow_forward', 'bar_chart',
   'check_circle', 'description', 'error', 'folder_open', 'graphic_eq', 'help', 'home',
   'hourglass_top', 'keyboard', 'language', 'mic', 'photo_camera', 'play_circle', 'print', 'progress_activity', 'refresh',
   'share', 'speed', 'stop_circle', 'subtitles', 'touch_app', 'translate', 'volume_up',

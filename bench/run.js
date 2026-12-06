@@ -102,3 +102,12 @@ fs.writeFileSync(
     2,
   ),
 );
+
+const dir = path.dirname(out);
+const summary = {};
+for (const file of fs.readdirSync(dir).filter((f) => /^results-(tuning|holdout)-(ai|rules)\.json$/.test(f))) {
+  const [, s, m] = /^results-(\w+)-(\w+)\.json$/.exec(file);
+  const r = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+  summary[`${s}-${m}`] = { stories: r.stories, percent: r.total.percent, invented: r.inventedInLetters, blocked: r.blockedByValidator, date: r.date };
+}
+fs.writeFileSync(path.join(dir, '..', 'public', 'benchmark.json'), JSON.stringify(summary, null, 2));
