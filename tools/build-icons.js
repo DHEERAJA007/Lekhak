@@ -6,7 +6,7 @@ import { FORMS } from '../shared/forms/index.js';
 const UI_ICONS = [
   'add_circle', 'arrow_back', 'arrow_forward',
   'check_circle', 'description', 'error', 'folder_open', 'graphic_eq', 'help', 'home',
-  'hourglass_top', 'keyboard', 'language', 'mic', 'play_circle', 'print', 'progress_activity', 'refresh',
+  'hourglass_top', 'keyboard', 'language', 'mic', 'photo_camera', 'play_circle', 'print', 'progress_activity', 'refresh',
   'share', 'speed', 'stop_circle', 'subtitles', 'touch_app', 'translate', 'volume_up',
 ];
 const ICONS = [...new Set([...UI_ICONS, ...FORMS.map((f) => f.icon)])].sort();

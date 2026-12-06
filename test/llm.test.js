@@ -53,3 +53,11 @@ test('no key means simple mode with a clear message', () => {
   const placeholder = loadConfig({ LLM_PROVIDER: 'claude', ANTHROPIC_API_KEY: 'your-anthropic-key-here' });
   assert.equal(placeholder.llm.enabled, false);
 });
+
+test('reading: numbers in the explanation must be on the paper', async () => {
+  const { checkReading } = await import('../server/llm.js');
+  const ok = checkReading({ text: 'Pay Rs. 1,500 before 15/01/2026', summary: 'Pay 1,500 rupees by 15/01/2026.', action: null, from: null });
+  assert.deepEqual(ok.unchecked, []);
+  const bad = checkReading({ text: 'Pay Rs. 1,500 before 15/01/2026', summary: 'Pay 1,800 rupees by 15/01/2026.', action: null, from: null });
+  assert.deepEqual(bad.unchecked, ['1800']);
+});

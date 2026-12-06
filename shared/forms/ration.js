@@ -37,7 +37,7 @@ export default {
     ),
   ],
   hints: {
-    details: /wrong|mistake|incorrect|spelling|galat|tappu|తప్పు|తప్పుగా|गलत|गलती/iu,
+    details: /wrong|mistake|incorrect|spelling|missing|galat|tappu|తప్పు|తప్పుగా|गलत|गलती/iu,
   },
   letter: {
     en: {

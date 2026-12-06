@@ -62,6 +62,7 @@ export function supportedBy(value, quote) {
   const quoteWords = q.split(' ');
   return v.split(' ').every((token) => {
     if (/^[0-9]+$/.test(token)) return quoteDigits.includes(token);
-    return quoteWords.some((word) => word === token || word.startsWith(token));
+    const stem = token.length > 3 && token.endsWith('ం') ? token.slice(0, -1) : token;
+    return quoteWords.some((word) => word === token || word.startsWith(token) || word.startsWith(stem));
   });
 }

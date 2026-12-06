@@ -1,0 +1,57 @@
+import { extractWithLLM } from './llm.js';
+import { extractFacts } from '../shared/extract.js';
+import { groundFacts } from '../shared/validator.js';
+import { toAsciiDigits, spokenDigits, normalize } from '../shared/text.js';
+import { fieldsFor } from '../shared/letters.js';
+import { tidyForLetter } from '../shared/translit.js';
+
+function tidyNumbers(facts, type) {
+  for (const f of fieldsFor(type)) {
+    const found = facts[f.key];
+    if ((f.kind !== 'number' && f.kind !== 'amount') || !found) continue;
+    if (!/[0-9౦-౯०-९]/u.test(found.value)) {
+      const asDigits = toAsciiDigits(spokenDigits(found.value)).match(/\d[\d ]*\d|\d/);
+      facts[f.key] = asDigits ? { ...found, value: asDigits[0] } : null;
+      continue;
+    }
+    const digits = toAsciiDigits(found.value).replace(/\D/g, '');
+    const quote = toAsciiDigits(found.quote);
+    const spoken = (quote.match(/\d[\d ,-]*\d|\d/g) || []).find((m) => m.replace(/\D/g, '') === digits);
+    if (spoken) {
+      const at = quote.indexOf(spoken);
+      facts[f.key] = { ...found, value: found.quote.slice(at, at + spoken.length).trim() };
+    }
+  }
+  return facts;
+}
+
+export async function findFacts(llm, text, type) {
+  const rules = groundFacts(extractFacts(text, type), text).facts;
+  let facts = { ...rules };
+  let mode = 'rules';
+  let notice = null;
+  let blocked = [];
+
+  if (llm.enabled) {
+    try {
+      const checked = groundFacts(await extractWithLLM(llm, text, type), text);
+      blocked = checked.rejected;
+      for (const [key, f] of Object.entries(checked.facts)) {
+        if (!f) continue;
+        const mine = rules[key];
+        const fuller = mine && mine.value.length > f.value.length && normalize(mine.value).startsWith(normalize(f.value));
+        if (!fuller) facts[key] = f;
+      }
+      mode = 'llm';
+    } catch (err) {
+      console.error(`AI extraction failed: ${err.message}`);
+      notice = 'The AI service did not answer. Simple mode was used instead.';
+      facts = { ...rules };
+    }
+  }
+
+  for (const key of ['office', 'date']) {
+    if (facts[key]) facts[key] = { ...facts[key], value: tidyForLetter(key, facts[key].value) };
+  }
+  return { mode, notice, facts: tidyNumbers(facts, type), blocked };
+}

@@ -26,13 +26,13 @@ export function buildPrompt(text, type) {
 const BUSY = new Set([429, 500, 503]);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function post(url, headers, body) {
+async function post(url, headers, body, timeout = TIMEOUT_MS) {
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...headers },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeout),
     });
     if (res.ok) return res.json();
     if (!BUSY.has(res.status) || attempt === 2) {
@@ -47,15 +47,22 @@ async function post(url, headers, body) {
 const GEMINI_BACKUPS = ['gemini-flash-lite-latest', 'gemini-3.1-flash-lite'];
 
 const PROVIDERS = {
-  async claude({ apiKey, model }, user, system = SYSTEM) {
+  async claude({ apiKey, model }, user, system = SYSTEM, timeout) {
+    const content = typeof user === 'string'
+      ? user
+      : [{ type: 'image', source: { type: 'base64', media_type: user.image.mime, data: user.image.data } }, { type: 'text', text: user.text }];
     const data = await post(
       'https://api.anthropic.com/v1/messages',
       { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-      { model, max_tokens: 1024, system, messages: [{ role: 'user', content: user }] },
+      { model, max_tokens: 2048, system, messages: [{ role: 'user', content }] },
+      timeout,
     );
     return data.content.filter((c) => c.type === 'text').map((c) => c.text).join('');
   },
-  async openai({ apiKey, model }, user, system = SYSTEM) {
+  async openai({ apiKey, model }, user, system = SYSTEM, timeout) {
+    const content = typeof user === 'string'
+      ? user
+      : [{ type: 'image_url', image_url: { url: `data:${user.image.mime};base64,${user.image.data}` } }, { type: 'text', text: user.text }];
     const data = await post(
       'https://api.openai.com/v1/chat/completions',
       { authorization: `Bearer ${apiKey}` },
@@ -64,13 +71,17 @@ const PROVIDERS = {
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: system },
-          { role: 'user', content: user },
+          { role: 'user', content },
         ],
       },
+      timeout,
     );
     return data.choices[0].message.content;
   },
-  async gemini({ apiKey, model }, user, system = SYSTEM) {
+  async gemini({ apiKey, model }, user, system = SYSTEM, timeout) {
+    const parts = typeof user === 'string'
+      ? [{ text: user }]
+      : [{ inline_data: { mime_type: user.image.mime, data: user.image.data } }, { text: user.text }];
     const models = [model, ...GEMINI_BACKUPS.filter((m) => m !== model)];
     for (const m of models) {
       try {
@@ -79,9 +90,10 @@ const PROVIDERS = {
           { 'x-goog-api-key': apiKey },
           {
             systemInstruction: { parts: [{ text: system }] },
-            contents: [{ role: 'user', parts: [{ text: user }] }],
+            contents: [{ role: 'user', parts }],
             generationConfig: { responseMimeType: 'application/json', temperature: 0 },
           },
+          timeout,
         );
         return data.candidates[0].content.parts.map((p) => p.text).join('');
       } catch (err) {
@@ -111,7 +123,12 @@ export function parseFacts(raw, type) {
 export async function extractWithLLM(llm, text, type) {
   const call = PROVIDERS[llm.provider];
   if (!call) throw new Error(`Unknown provider ${llm.provider}`);
-  return parseFacts(await call(llm, buildPrompt(text, type)), type);
+  try {
+    return parseFacts(await call(llm, buildPrompt(text, type)), type);
+  } catch (err) {
+    if (!(err instanceof SyntaxError)) throw err;
+    return parseFacts(await call(llm, buildPrompt(text, type)), type);
+  }
 }
 
 const LANGUAGE_NAMES = { en: 'English', te: 'Telugu', hi: 'Hindi' };
@@ -185,4 +202,44 @@ export async function spellWithLLM(llm, values, to) {
     if (acceptSpelling(original, candidate, to, key)) out[key] = candidate;
   }
   return out;
+}
+
+const READ_SYSTEM = `You help a person in India who cannot read. They took a photo of a paper: a letter, notice, bill, receipt or form from a government office, bank, school or hospital.
+Reply with JSON only, no other text:
+{"readable": true or false, "text": "...", "from": "..." or null, "summary": "...", "action": "..." or null}
+Rules:
+- "text": every word you can read on the paper, copied exactly as printed, in its own script.
+- "from": who sent the paper (office and place), in LANGUAGE. null if the paper does not say.
+- "summary": 2 to 4 short, simple sentences in LANGUAGE, as you would say them aloud to the person. What is this paper and what does it say?
+- "action": 1 or 2 short sentences in LANGUAGE: what the person must do, by when, and where. null if the paper asks nothing.
+- Use only what is on the paper. Never guess or add anything. Copy every number, date and amount exactly as printed.
+- If a part cannot be read, say so in the summary.
+- If the photo is not a paper with writing, set "readable" to false.`;
+
+const wholeNumbers = (s) => numbersIn(String(s).replace(/(\d),(?=\d)/g, '$1'));
+
+export function checkReading(reading) {
+  const onPaper = new Set(wholeNumbers(reading.text || ''));
+  const said = [reading.from, reading.summary, reading.action].filter(Boolean).join(' ');
+  const unchecked = [...new Set(wholeNumbers(said).filter((n) => !onPaper.has(n)))];
+  return { ...reading, unchecked };
+}
+
+export async function readNoticeWithLLM(llm, image, lang) {
+  const call = PROVIDERS[llm.provider];
+  if (!call) throw new Error(`Unknown provider ${llm.provider}`);
+  const system = READ_SYSTEM.replaceAll('LANGUAGE', LANGUAGE_NAMES[lang]);
+  const raw = await call(llm, { image, text: 'Read this paper for me.' }, system, 45000);
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end < start) throw new Error('AI reply was not JSON');
+  const r = JSON.parse(raw.slice(start, end + 1));
+  const str = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+  return checkReading({
+    readable: r.readable !== false && Boolean(str(r.summary)),
+    text: str(r.text) || '',
+    from: str(r.from),
+    summary: str(r.summary),
+    action: str(r.action),
+  });
 }

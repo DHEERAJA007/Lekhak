@@ -12,7 +12,7 @@ const STOP_WORDS = new Set(
   [
     'from', 'and', 'i', 'im', 'am', 'my', 'our', 'of', 'in', 'at', 'the', 'a', 'is', 'to', 'this', 'resident',
     'village', 'mandal', 'district', 'hai', 'he', 'hoon', 'hu', 'maadi', 'madi', 'naaku', 'naku', 'nenu', 'garu',
-    'నేను', 'మాది', 'నాకు', 'గారు', 'మా', 'మేము', 'मैं', 'मेरा', 'मेरी', 'हमारा', 'से', 'का', 'की', 'को', 'है', 'हूँ', 'हूं',
+    'నేను', 'మాది', 'నాకు', 'గారు', 'మా', 'నా', 'మేము', 'मैं', 'मेरा', 'मेरी', 'मेरे', 'हमारा', 'हमारे', 'हमारी', 'अपने', 'से', 'का', 'की', 'को', 'है', 'हूँ', 'हूं',
   ].map((w) => w.normalize('NFC')),
 );
 
@@ -28,16 +28,18 @@ const YEAR_HINTS = /since|from|until|till|year|nundi|varaku|నుండి|న�
 const ID_HINTS = /\bid\b|number|\bno\b|card|connection|admission|నంబరు|నంబర్|నెంబరు|నెంబర్|ఐడి|संख्या|नंबर|आईडी|क्रमांक/iu;
 
 const NAME_TRIGGERS = ['my name is', 'myself', 'naa peru', 'na peru', 'naa peeru', 'నా పేరు', 'mera naam', 'मेरा नाम'];
+const WEAK_NAME_TRIGGERS = ['i am', "i'm", 'this is'];
 const STUDENT_TRIGGERS = [
   'student name is', "student's name is", 'my son', 'my daughter', 'my child', 'naa koduku', 'naa kuthuru',
-  'నా కొడుకు', 'నా కూతురు', 'మా అబ్బాయి', 'మా అమ్మాయి', 'విద్యార్థి పేరు', 'मेरा बेटा', 'मेरी बेटी', 'विद्यार्थी का नाम',
+  'maa abbayi', 'maa ammayi', 'naa abbayi', 'naa ammayi',
+  'నా కొడుకు', 'నా కూతురు', 'మా అబ్బాయి', 'మా అమ్మాయి', 'విద్యార్థి పేరు', 'मेरा बेटा', 'मेरी बेटी', 'मेरे बेटे', 'विद्यार्थी का नाम',
 ];
 const STUDENT_FILLERS = /^(?:'s|’s)?\s*(?:name\s+is|name|peru|పేరు|का\s+नाम|नाम|is)?\s*/iu;
 
 const PLACES = {
   village: {
     after: 'village|gramam|graamam|ooru|gaon|gaanv|గ్రామం|గ్రామ|ఊరు|गाँव|गांव|गाव',
-    before: 'village|ooru|ఊరు|ग्राम|गाँव|गांव',
+    before: 'village|ooru|ఊరు|గ్రామం|ग्राम|गाँव|गांव',
   },
   mandal: {
     after: 'mandal|mandalam|block|tehsil|tahsil|taluk|taluka|మండలం|మండల|मंडल|ब्लॉक|तहसील',
@@ -54,7 +56,18 @@ const OFFICE_NAMES =
   'Civil Supplies|Electricity|Revenue|Sub ?station|ఎంపీడీఓ|ఎమ్మార్వో|తహసీల్దార్|కలెక్టర్|పంచాయతీ|విద్యుత్|' +
   'बीडीओ|तहसीलदार|तहसील|कलेक्टर|पंचायत|बिजली';
 const OFFICE_WORDS = 'office|officer|karyalayam|karyalay|కార్యాలయం|ఆఫీసు|ఆఫీస్|कार्यालय|दफ़्तर|दफ्तर|ऑफिस';
+const OFFICE_WORDS_TE = 'కార్యాలయానికి|కార్యాలయంలో|కార్యాలయంకి|ఆఫీసుకి|ఆఫీసుకు|ఆఫీస్‌కి';
+const OFFICE_RANKS = 'AE|AEE|ADE|DE|SE';
 
+const QUALIFIERS = new Set(
+  [
+    'ప్రభుత్వ', 'జిల్లా', 'పరిషత్', 'మండల', 'ప్రాథమిక', 'ఉన్నత', 'గ్రామ', 'ఏరియా', 'సామాజిక', 'ఎస్‌బీఐ', 'ఎస్బీఐ',
+    'सरकारी', 'ज़िला', 'जिला', 'प्राथमिक', 'उच्च', 'सामुदायिक', 'समाज', 'ग्राम', 'पंजाब', 'नेशनल', 'एसबीआई', 'भारतीय', 'स्टेट',
+  ].map((w) => w.normalize('NFC')),
+);
+const PLACE_WORDS = new Set(
+  Object.values(PLACES).flatMap(({ after, before }) => `${after}|${before}`.split('|')).map((w) => w.normalize('NFC').toLowerCase()),
+);
 
 function firstMatch(text, source, flags) {
   const ascii = toAsciiDigits(text);
@@ -65,8 +78,33 @@ function firstMatch(text, source, flags) {
     value: text.slice(s, e).trim(),
     quote: text.slice(m.indices[0][0], m.indices[0][1]).trim(),
     start: m.indices[0][0],
+    from: s,
+    to: e,
+    end: m.indices[0][1],
   };
 }
+
+function widenLeft(text, hit, accept) {
+  let { from } = hit;
+  for (let n = 0; n < 3; n++) {
+    const before = text.slice(0, from);
+    const m = /(\S+)\s+$/u.exec(before);
+    if (!m || /[,.!?।:;]$/u.test(m[1]) || !accept(m[1])) break;
+    from = m.index;
+  }
+  if (from === hit.from) return hit;
+  const start = Math.min(from, hit.start);
+  return { ...hit, value: text.slice(from, hit.to).trim(), quote: text.slice(start, Math.max(hit.end, hit.to)).trim(), from, start };
+}
+
+function widenRight(text, hit) {
+  const m = /^\s+([\p{L}\p{M}]+)(?=[,.!?।]|$)/u.exec(text.slice(hit.to));
+  if (!m || STOP_WORDS.has(m[1].toLowerCase()) || PLACE_WORDS.has(m[1].toLowerCase())) return hit;
+  const to = hit.to + m[0].length;
+  return { ...hit, value: text.slice(hit.from, to).trim(), quote: text.slice(hit.start, to).trim(), to, end: to };
+}
+
+const capitalWord = (w) => /^\p{Lu}[\p{Ll}]+$/u.test(w) && !STOP_WORDS.has(w.toLowerCase()) && !PLACE_WORDS.has(w.toLowerCase());
 
 function cleanWord(w) {
   return w.replace(/[^\p{L}\p{M}.'’-]/gu, '').replace(/[.]+$/u, '');
@@ -103,26 +141,47 @@ function afterTrigger(text, triggers, fillers) {
   return { value, quote: text.slice(best.i, end).trim() };
 }
 
+const PLACE_WORD = "[\\p{L}\\p{M}](?:[\\p{L}\\p{M}.'’-]*[\\p{L}\\p{M}])?";
+const usable = (v) => v && !/[.,!?।:;]$/u.test(v) && !STOP_WORDS.has(v.toLowerCase());
+
 function findPlace(text, { after, before }) {
-  const hit = firstMatch(text, `${START}(${WORD})\\s+(?:${after})`);
-  if (hit && !STOP_WORDS.has(hit.value.toLowerCase())) return hit;
-  const next = firstMatch(text, `${START}(?:${before})(?:\\s+(?:is|name is|peru|పేరు|का नाम))?\\s+(${WORD})`);
-  if (next && !STOP_WORDS.has(next.value.toLowerCase())) return next;
+  const hit = firstMatch(text, `${START}(${PLACE_WORD})\\s+(?:${after})(?:లో|లోని|కి|కు|ం)?${END}`);
+  if (hit && usable(hit.value)) return /^\p{Lu}/u.test(hit.value) ? widenLeft(text, hit, capitalWord) : hit;
+  const next = firstMatch(text, `${START}(?:${before})(?:\\s+(?:is|name is|peru|పేరు|का नाम))?\\s+(${PLACE_WORD})`);
+  if (next && usable(next.value)) return widenRight(text, next);
   return null;
 }
 
 function findOffice(text, hints) {
-  if (hints.office) {
-    return (
-      firstMatch(text, `((?:[\\p{Lu}][\\p{L}.]*\\s+){1,4}(?:${hints.office.latin}))`, 'u') ||
-      firstMatch(text, `${START}(${WORD}\\s+(?:${hints.office.native}))`)
-    );
+  const qualified = (hit) => hit && widenLeft(text, hit, (w) => QUALIFIERS.has(w.normalize('NFC')));
+  const own = hints.office;
+  if (own) {
+    const hit =
+      firstMatch(text, `((?:[\\p{Lu}][\\p{L}.]*\\s+){1,4}(?:${own.latin}))`, 'u') ||
+      qualified(firstMatch(text, `${START}(${WORD}\\s+(?:${own.native}))`)) ||
+      (own.names && qualified(firstMatch(text, `${START}((?:[\\p{Lu}][\\p{L}]*\\s+)?(?:${own.names})(?:\\s+[\\p{Lu}][\\p{L}]*)?)${END}`, 'u')));
+    if (hit || !own.names) return hit;
   }
-  const named = firstMatch(text, `${START}((?:${OFFICE_NAMES})(?:\\s+(?:${OFFICE_WORDS}))?)${END}`);
-  if (named) return named;
+  const name = `(?:${OFFICE_NAMES})(?:\\s+(?:${OFFICE_RANKS}))?`;
+  const withWord = firstMatch(text, `${START}(${name}\\s+(?:${OFFICE_WORDS}))${END}`);
+  if (withWord) return qualified(withWord);
+  const teWord = firstMatch(text, `${START}(${name})\\s+(${OFFICE_WORDS_TE})${END}`);
+  if (teWord) {
+    const base = teWord.quote.includes('కార్యాలయ') ? 'కార్యాలయం' : 'ఆఫీసు';
+    return qualified({ ...teWord, value: `${teWord.value} ${base}` });
+  }
+  const named = firstMatch(text, `${START}(${name})${END}`);
+  if (named) return qualified(named);
   const te = firstMatch(text, `${START}(${WORD})\\s+(?:కార్యాలయ|ఆఫీసు|ఆఫీస్)`);
   if (te && !STOP_WORDS.has(te.value.toLowerCase())) return te;
-  return firstMatch(text, `${START}(${WORD}\\s+(?:कार्यालय|दफ़्तर|दफ्तर|ऑफिस))`);
+  return qualified(firstMatch(text, `${START}(${WORD}\\s+(?:कार्यालय|दफ़्तर|दफ्तर|ऑफिस))`));
+}
+
+function findAge(text) {
+  return (
+    firstMatch(text, `${START}(?:age|vayasu|vayassu|umar|umr|వయసు|వయస్సు|उम्र|आयु)\\s*(?:is|:|-)?\\s*(\\d{1,3})${END}`) ||
+    firstMatch(text, `(\\d{1,3})\\s*(?:years old|yrs old|ఏళ్ల వయసు|साल का|साल की|वर्ष का|वर्ष की)`)
+  );
 }
 
 function findAmount(text) {
@@ -139,6 +198,8 @@ function findDate(text, hints) {
     firstMatch(text, '(\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4})');
   if (named || !hints.yearDates) return named;
   return (
+    firstMatch(text, '(\\d{4}\\s*(?:to|-|నుండి|nundi|से|se)\\s*\\d{4})') ||
+    firstMatch(text, `(\\d{4})\\s*(?:lo|లో|में|mein)${END}`) ||
     firstMatch(text, '(?:until|till|upto|up to|varaku|tak)\\s+(\\d{4})') ||
     firstMatch(text, '(\\d{4})\\s*(?:varaku|వరకు|तक)') ||
     firstMatch(text, '(?:in|year)\\s+(\\d{4})')
@@ -174,7 +235,9 @@ function findReference(text) {
     const score = (ID_HINTS.test(near) ? 2 : 0) + (digits.length >= 6 ? 1 : 0) - (isYear ? 2 : 0);
     candidates.push({ s, e, score });
   }
-  if (!candidates.length) return null;
+  if (!candidates.length) {
+    return firstMatch(text, `${START}(?:number|no\\.?|నంబరు|నంబర్|संख्या|नंबर)\\s*(?:is|:)?\\s*(\\d{2,3})(?!\\d)`);
+  }
   const best = candidates.sort((a, b) => b.score - a.score || a.s - b.s)[0];
   return { value: text.slice(best.s, best.e), quote: text.slice(wordsBefore(text, best.s, 3), best.e).trim() };
 }
@@ -215,11 +278,18 @@ export function extractFacts(text, type) {
   if (!source.trim()) return out;
 
   put('student_name', afterTrigger(source, STUDENT_TRIGGERS, STUDENT_FILLERS));
-  put('name', afterTrigger(source, NAME_TRIGGERS));
+  const weak = afterTrigger(source, WEAK_NAME_TRIGGERS);
+  put('name', afterTrigger(source, NAME_TRIGGERS) || (weak && /^\p{Lu}/u.test(weak.value) ? weak : null));
   for (const [key, words] of Object.entries(PLACES)) put(key, findPlace(source, words));
   put('office', findOffice(source, hints));
+  for (const person of [out.student_name, out.name]) {
+    if (out.office && person && out.office.value.startsWith(`${person.value} `)) {
+      out.office = { ...out.office, value: out.office.value.slice(person.value.length + 1) };
+    }
+  }
   put('date', findDate(source, hints));
   put('amount', findAmount(source));
+  put('age', findAge(source));
   put('reference_number', findReference(source));
   put('details', findDetails(source, hints));
   return out;

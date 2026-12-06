@@ -188,7 +188,7 @@ async function findDetails(text) {
   }
 }
 
-const SCREENS = ['welcome', 'language', 'home', 'speak', 'questions', 'review', 'print', 'thanks'];
+const SCREENS = ['welcome', 'language', 'home', 'speak', 'questions', 'review', 'print', 'thanks', 'read'];
 const NEEDS_LETTER = ['speak', 'questions', 'review', 'print'];
 const ENTER = {};
 
@@ -234,6 +234,7 @@ const AUTO_READ = {
     sayLines(state.approved ? [t('letterReady')] : [t('letterIntro'), ...lines, t('approveAsk')]);
   },
   thanks: () => sayLines([t('thanksTitle'), t('thanksText')]),
+  read: () => say(`${t('readTitle')}. ${t('readHint')}`),
 };
 
 const LOGO_GLYPHS = { te: 'లే', hi: 'ले', en: 'Le' };
@@ -1118,5 +1119,105 @@ ENTER.thanks = () => {
   }
   paintStatus();
 })();
+
+const READ_PRIMARY =
+  'w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent';
+const READ_SECONDARY =
+  'w-full min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary';
+let reading = false;
+
+function resetRead() {
+  $('read-preview').hidden = true;
+  $('read-preview').removeAttribute('src');
+  $('read-status').hidden = true;
+  $('read-result').hidden = true;
+  $('read-result').replaceChildren();
+  $('read-photo').value = '';
+}
+
+ENTER.read = () => {
+  if (!reading) resetRead();
+};
+
+async function shrinkPhoto(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
+
+function readStatus(text, busy = false) {
+  $('read-status').hidden = !text;
+  $('read-status').replaceChildren(...(busy ? [icon('progress_activity', 'text-title-lg text-accent animate-spin')] : []), text || '');
+}
+
+const checkNumbers = (r) => (r.unchecked.length ? t('readCheckNumbers', { nums: r.unchecked.join(', ') }) : '');
+const readingText = (r) => [r.summary, r.action, checkNumbers(r), t('readAiNote')].filter(Boolean).join(' ');
+
+function paintReading(r) {
+  const block = (label, text) =>
+    el('div', 'flex flex-col gap-gutter-xs', el('h2', 'font-label text-label-lg text-primary', label), el('p', 'font-body text-body-lg text-on-surface text-pretty', text));
+  const parts = [];
+  if (r.from) parts.push(block(t('readFrom'), r.from));
+  parts.push(block(t('readSays'), r.summary));
+  if (r.action) parts.push(block(t('readToDo'), r.action));
+  if (r.unchecked.length) {
+    parts.push(el('p', 'bg-info-banner border-2 border-blank-border rounded-md p-gutter-sm font-body text-body-md text-on-surface', checkNumbers(r)));
+  }
+  parts.push(el('p', 'font-label text-label-sm text-on-surface', t('readAiNote')));
+  parts.push(
+    el(
+      'div',
+      'grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm',
+      button(READ_SECONDARY, () => say(readingText(r)), icon('volume_up'), el('span', '', t('listen'))),
+      button(READ_SECONDARY, () => $('read-photo').click(), icon('photo_camera'), el('span', '', t('readAgain'))),
+    ),
+  );
+  parts.push(button(READ_PRIMARY, () => go('home'), icon('description'), el('span', '', t('readReply'))));
+  $('read-result').replaceChildren(...parts);
+  $('read-result').hidden = false;
+}
+
+async function readPhoto(file) {
+  if (!file || reading) return;
+  reading = true;
+  $('read-result').hidden = true;
+  try {
+    const image = await shrinkPhoto(file);
+    $('read-preview').src = image;
+    $('read-preview').hidden = false;
+    readStatus(t('reading'), true);
+    const res = await fetch('/api/read', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ image, lang: state.lang }),
+    });
+    if (!res.ok) {
+      readStatus(t(res.status === 503 ? 'readNoAI' : 'readFailed'));
+      return;
+    }
+    const r = await res.json();
+    if (!r.readable) {
+      readStatus(t('readUnclear'));
+      say(t('readUnclear'));
+      return;
+    }
+    readStatus('');
+    paintReading(r);
+    say(readingText(r));
+  } catch {
+    readStatus(t('readFailed'));
+  } finally {
+    reading = false;
+    $('read-photo').value = '';
+  }
+}
+
+$('read-take').addEventListener('click', () => $('read-photo').click());
+$('read-photo').addEventListener('change', (e) => readPhoto(e.target.files[0]));
+
 render();
 setTimeout(() => ($('loading').hidden = true), 700);

@@ -11,7 +11,9 @@
     "test": "node --test",
     "build:icons": "node tools/build-icons.js",
     "build:css": "tailwindcss -c tools/tailwind.config.js -i tools/styles.css -o public/css/app.css --minify",
-    "build": "npm run build:icons && npm run build:css"
+    "build": "npm run build:icons && npm run build:css",
+    "bench": "node bench/run.js && node bench/run.js --holdout",
+    "bench:ai": "node --env-file=.env bench/run.js --ai && node --env-file=.env bench/run.js --ai --holdout"
   },
   "engines": {
     "node": ">=20"

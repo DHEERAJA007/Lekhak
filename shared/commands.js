@@ -15,7 +15,8 @@ const FIELD_WORDS = {
   village: ['village', 'gramam', 'ooru', 'గ్రామం', 'ఊరు', 'gaon', 'गाँव', 'गांव', 'ग्राम'],
   mandal: ['mandal', 'block', 'tehsil', 'మండలం', 'मंडल', 'ब्लॉक', 'तहसील'],
   district: ['district', 'jilla', 'జిల్లా', 'ज़िला', 'जिला'],
-  office: ['office', 'school name', 'school', 'కార్యాలయం', 'ఆఫీసు', 'పాఠశాల', 'कार्यालय', 'ऑफिस', 'विद्यालय', 'स्कूल'],
+  age: ['age', 'vayasu', 'umar', 'వయసు', 'వయస్సు', 'उम्र', 'आयु'],
+  office: ['office', 'school name', 'school', 'hospital', 'bank', 'branch', 'ఆసుపత్రి', 'బ్యాంకు', 'अस्पताल', 'बैंक', 'शाखा', 'కార్యాలయం', 'ఆఫీసు', 'పాఠశాల', 'कार्यालय', 'ऑफिस', 'विद्यालय', 'स्कूल'],
   details: ['problem', 'details', 'mistake', 'certificate', 'సమస్య', 'తప్పు', 'సర్టిఫికేట్', 'समस्या', 'गलती', 'प्रमाणपत्र'],
 };
 
@@ -38,7 +39,8 @@ function fieldFor(phrase, type, loose = true) {
   const allowed = new Set(fieldsFor(type).map((f) => f.key));
   const p = tidy(phrase).toLowerCase().replace(LEADING, '').normalize('NFC');
   if (!p) return null;
-  const pairs = Object.entries(FIELD_WORDS)
+  const labels = fieldsFor(type).map((f) => [f.key, Object.values(f.label).map((w) => w.toLowerCase())]);
+  const pairs = [...Object.entries(FIELD_WORDS), ...labels]
     .flatMap(([key, words]) => words.map((w) => [key, w.normalize('NFC')]))
     .filter(([key]) => allowed.has(key))
     .sort((a, b) => b[1].length - a[1].length);

@@ -3,8 +3,12 @@ import pension from './pension.js';
 import ration from './ration.js';
 import electricity from './electricity.js';
 import school from './school.js';
+import hospital from './hospital.js';
+import rti from './rti.js';
+import mgnrega from './mgnrega.js';
+import bank from './bank.js';
 
-export const FORMS = [pension, ration, electricity, school];
+export const FORMS = [pension, ration, electricity, school, hospital, rti, mgnrega, bank];
 
 export const LANGUAGES = ['te', 'hi', 'en'];
 

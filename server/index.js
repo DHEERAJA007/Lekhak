@@ -2,18 +2,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { loadConfig, publicStatus } from './config.js';
-import { extractWithLLM, translateWithLLM, spellWithLLM } from './llm.js';
-import { extractFacts } from '../shared/extract.js';
-import { groundFacts } from '../shared/validator.js';
-import { toAsciiDigits, spokenDigits } from '../shared/text.js';
-import { LETTER_TYPES, fieldsFor } from '../shared/letters.js';
+import { translateWithLLM, spellWithLLM, readNoticeWithLLM } from './llm.js';
+import { findFacts } from './pipeline.js';
+import { LETTER_TYPES } from '../shared/letters.js';
 
 const config = loadConfig();
 const app = express();
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '64kb' }));
+const smallJson = express.json({ limit: '64kb' });
+const photoJson = express.json({ limit: '6mb' });
+app.use((req, res, next) => (req.path === '/api/read' ? photoJson : smallJson)(req, res, next));
 
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
@@ -31,40 +31,7 @@ app.post('/api/extract', async (req, res) => {
   }
   if (text.length > 5000) return res.status(413).json({ error: 'That is too long. Please keep it shorter.' });
 
-  const rules = groundFacts(extractFacts(text, type), text).facts;
-  let facts = rules;
-  let mode = 'rules';
-  let notice = null;
-
-  if (config.llm.enabled) {
-    try {
-      const fromAI = groundFacts(await extractWithLLM(config.llm, text, type), text).facts;
-      facts = { ...rules };
-      for (const [key, f] of Object.entries(fromAI)) if (f) facts[key] = f;
-      mode = 'llm';
-    } catch (err) {
-      console.error(`AI extraction failed: ${err.message}`);
-      notice = 'The AI service did not answer. Simple mode was used instead.';
-    }
-  }
-
-  for (const f of fieldsFor(type)) {
-    const found = facts[f.key];
-    if ((f.kind !== 'number' && f.kind !== 'amount') || !found) continue;
-    if (!/[0-9౦-౯०-९]/u.test(found.value)) {
-      const asDigits = toAsciiDigits(spokenDigits(found.value)).match(/\d[\d ]*\d|\d/);
-      facts[f.key] = asDigits ? { ...found, value: asDigits[0] } : null;
-      continue;
-    }
-    const digits = toAsciiDigits(found.value).replace(/\D/g, '');
-    const quote = toAsciiDigits(found.quote);
-    const spoken = (quote.match(/\d[\d ,-]*\d|\d/g) || []).find((m) => m.replace(/\D/g, '') === digits);
-    if (spoken) {
-      const at = quote.indexOf(spoken);
-      facts[f.key] = { ...found, value: found.quote.slice(at, at + spoken.length).trim() };
-    }
-  }
-
+  const { mode, notice, facts } = await findFacts(config.llm, text, type);
   res.json({ mode, notice, facts });
 });
 
@@ -95,6 +62,23 @@ app.post('/api/spell', async (req, res) => {
   } catch (err) {
     console.error(`AI spelling failed: ${err.message}`);
     res.status(502).json({ error: 'Spelling is not available right now.' });
+  }
+});
+
+const PHOTO = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/;
+
+app.post('/api/read', async (req, res) => {
+  const { image, lang } = req.body || {};
+  const photo = typeof image === 'string' && PHOTO.exec(image);
+  if (!photo || !['en', 'te', 'hi'].includes(lang)) {
+    return res.status(400).json({ error: 'Send a photo (JPEG, PNG or WebP) and a language: en, te or hi.' });
+  }
+  if (!config.llm.enabled) return res.status(503).json({ error: 'Reading needs an AI key.' });
+  try {
+    res.json(await readNoticeWithLLM(config.llm, { mime: photo[1], data: photo[2] }, lang));
+  } catch (err) {
+    console.error(`AI reading failed: ${err.message}`);
+    res.status(502).json({ error: 'Reading is not available right now.' });
   }
 });
 
