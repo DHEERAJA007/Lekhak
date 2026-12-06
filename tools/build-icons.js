@@ -1,13 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FORMS } from '../shared/forms/index.js';
 
-const ICONS = [
-  'account_balance_wallet', 'add_circle', 'arrow_back', 'arrow_forward', 'badge', 'bolt',
+const UI_ICONS = [
+  'add_circle', 'arrow_back', 'arrow_forward',
   'check_circle', 'description', 'error', 'folder_open', 'graphic_eq', 'help', 'home',
   'hourglass_top', 'keyboard', 'language', 'mic', 'play_circle', 'print', 'progress_activity', 'refresh',
-  'school', 'share', 'speed', 'stop_circle', 'subtitles', 'touch_app', 'translate', 'volume_up',
+  'share', 'speed', 'stop_circle', 'subtitles', 'touch_app', 'translate', 'volume_up',
 ];
+const ICONS = [...new Set([...UI_ICONS, ...FORMS.map((f) => f.icon)])].sort();
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const iconDir = path.join(root, 'node_modules', '@material-symbols', 'svg-400', 'outlined');

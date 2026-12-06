@@ -1,5 +1,5 @@
 import { fact } from './facts.js';
-import { fieldsFor } from './letters.js';
+import { LETTER_TYPES } from './letters.js';
 import { toAsciiDigits, normalize } from './text.js';
 
 const WORD = "[\\p{L}\\p{M}][\\p{L}\\p{M}.'’-]*";
@@ -55,12 +55,6 @@ const OFFICE_NAMES =
   'बीडीओ|तहसीलदार|तहसील|कलेक्टर|पंचायत|बिजली';
 const OFFICE_WORDS = 'office|officer|karyalayam|karyalay|కార్యాలయం|ఆఫీసు|ఆఫీస్|कार्यालय|दफ़्तर|दफ्तर|ऑफिस';
 
-const DETAIL_HINTS = {
-  ration: /wrong|mistake|incorrect|spelling|galat|tappu|తప్పు|తప్పుగా|गलत|गलती/iu,
-  electricity: /bill|high|extra|too much|ఎక్కువ|బిల్లు|बिल|ज़्यादा|ज्यादा/iu,
-  school: /certificate|\btc\b|transfer|bonafide|study|సర్టిఫికేట్|సర్టిఫికెట్|ధ్రువ|प्रमाणपत्र|सर्टिफिकेट/iu,
-  pension: /problem|issue|stopped|not received|not coming|raavatledu|ravatledu|aagipoyindi|ఆగిపోయింది|రావడం లేదు|बंद|नहीं मिल/iu,
-};
 
 function firstMatch(text, source, flags) {
   const ascii = toAsciiDigits(text);
@@ -117,11 +111,11 @@ function findPlace(text, { after, before }) {
   return null;
 }
 
-function findOffice(text, type) {
-  if (type === 'school') {
+function findOffice(text, hints) {
+  if (hints.office) {
     return (
-      firstMatch(text, '((?:[\\p{Lu}][\\p{L}.]*\\s+){1,4}(?:School|Vidyalaya|Vidyalayam))', 'u') ||
-      firstMatch(text, `${START}(${WORD}\\s+(?:పాఠశాల|స్కూల్|स्कूल|विद्यालय))`)
+      firstMatch(text, `((?:[\\p{Lu}][\\p{L}.]*\\s+){1,4}(?:${hints.office.latin}))`, 'u') ||
+      firstMatch(text, `${START}(${WORD}\\s+(?:${hints.office.native}))`)
     );
   }
   const named = firstMatch(text, `${START}((?:${OFFICE_NAMES})(?:\\s+(?:${OFFICE_WORDS}))?)${END}`);
@@ -138,12 +132,12 @@ function findAmount(text) {
   );
 }
 
-function findDate(text, type) {
+function findDate(text, hints) {
   const named =
     firstMatch(text, `${START}((?:${DAY}\\s+)?${MONTH}(?:\\s+${DAY}(?!\\d))?(?:,?\\s+\\d{4})?)`) ||
     firstMatch(text, `${START}((?:may|మే)\\s+\\d{4})`) ||
     firstMatch(text, '(\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4})');
-  if (named || type !== 'school') return named;
+  if (named || !hints.yearDates) return named;
   return (
     firstMatch(text, '(?:until|till|upto|up to|varaku|tak)\\s+(\\d{4})') ||
     firstMatch(text, '(\\d{4})\\s*(?:varaku|వరకు|तक)') ||
@@ -192,8 +186,9 @@ function clauses(text) {
     .filter(Boolean);
 }
 
-function findDetails(text, type) {
-  const hint = DETAIL_HINTS[type];
+function findDetails(text, hints) {
+  const hint = hints.details;
+  if (!hint) return null;
   const clause = clauses(text).find((c) => hint.test(c));
   if (!clause) return null;
   let value = clause.replace(/[,]+$/u, '').trim();
@@ -208,7 +203,10 @@ function findDetails(text, type) {
 }
 
 export function extractFacts(text, type) {
-  const keys = new Set(fieldsFor(type).map((f) => f.key));
+  const form = LETTER_TYPES[type];
+  if (!form) throw new Error(`Unknown letter type: ${type}`);
+  const hints = form.hints || {};
+  const keys = new Set(form.fields.map((f) => f.key));
   const source = String(text || '').normalize('NFC');
   const out = {};
   const put = (key, hit) => {
@@ -219,11 +217,11 @@ export function extractFacts(text, type) {
   put('student_name', afterTrigger(source, STUDENT_TRIGGERS, STUDENT_FILLERS));
   put('name', afterTrigger(source, NAME_TRIGGERS));
   for (const [key, words] of Object.entries(PLACES)) put(key, findPlace(source, words));
-  put('office', findOffice(source, type));
-  put('date', findDate(source, type));
+  put('office', findOffice(source, hints));
+  put('date', findDate(source, hints));
   put('amount', findAmount(source));
   put('reference_number', findReference(source));
-  put('details', findDetails(source, type));
+  put('details', findDetails(source, hints));
   return out;
 }
 

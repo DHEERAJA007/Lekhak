@@ -10,7 +10,6 @@ import { STRINGS, LANG_NAMES, translate, applyStatic } from '/js/i18n.js';
 
 const STORE = 'lekhak';
 const SPEECH_LANG = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN' };
-const TYPE_ICONS = { pension: 'account_balance_wallet', ration: 'badge', electricity: 'bolt', school: 'school' };
 const PAPER_BLANK = '__________';
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -361,7 +360,7 @@ function paintTypeCards() {
       button(
         'w-full min-h-14 bg-surface text-on-surface border-2 border-outline rounded-md p-gutter-md flex items-center gap-gutter-md text-left active:border-4 active:border-primary active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary',
         () => startLetter(type),
-        icon(TYPE_ICONS[type], 'text-headline-md text-primary'),
+        icon(LETTER_TYPES[type].icon, 'text-headline-md text-primary'),
         el('span', 'font-title text-title-lg text-on-surface', LETTER_TYPES[type].title[state.lang]),
       ),
     ),

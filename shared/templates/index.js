@@ -1,19 +1,18 @@
-import en from './en.js';
-import te from './te.js';
-import hi from './hi.js';
+import { FORMS, LANGUAGES } from '../forms/index.js';
+import { LETTER_PARTS } from '../forms/common.js';
 
-const BY_LANG = { en, te, hi };
+export { LANGUAGES };
 
-export const LANGUAGES = ['te', 'hi', 'en'];
+const BY_ID = Object.fromEntries(FORMS.map((f) => [f.id, f]));
 
 const asLine = (entry) => (typeof entry === 'string' ? { text: entry, optional: false } : entry);
 
 export function templateLines(type, lang) {
-  const pack = BY_LANG[lang];
-  if (!pack) throw new Error(`Unknown language: ${lang}`);
-  const letter = pack.types[type];
-  if (!letter) throw new Error(`Unknown letter type: ${type}`);
-  const c = pack.common;
+  const c = LETTER_PARTS[lang];
+  if (!c) throw new Error(`Unknown language: ${lang}`);
+  const form = BY_ID[type];
+  if (!form) throw new Error(`Unknown letter type: ${type}`);
+  const letter = form.letter[lang];
 
   return [
     { id: 'from', kind: 'from', text: c.from },
