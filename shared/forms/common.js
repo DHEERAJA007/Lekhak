@@ -45,7 +45,7 @@ export const ADDRESS_FIELDS = [field('name', true), field('village', true), fiel
 export const RESIDENT = t(
   'I, {name}, am a resident of {village} village in {mandal} mandal.',
   'నేను, {name}, {mandal} మండలం, {village} గ్రామ నివాసిని.',
-  'मैं, {name}, मंडल {mandal} के ग्राम {village} का/की निवासी हूँ।',
+  'मेरा नाम {name} है। मेरा निवास ग्राम {village}, मंडल {mandal} में है।',
 );
 
 export const LETTER_PARTS = {
@@ -76,7 +76,7 @@ export const LETTER_PARTS = {
     date: 'दिनांक: {letter_date}',
     salutation: 'महोदय/महोदया,',
     closing: 'धन्यवाद सहित,',
-    signoff: 'भवदीय/भवदीया,',
+    signoff: 'सादर,',
     signature: '{name}',
   },
 };

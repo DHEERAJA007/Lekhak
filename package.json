@@ -11,15 +11,19 @@
     "test": "node --test",
     "build:icons": "node tools/build-icons.js",
     "build:css": "tailwindcss -c tools/tailwind.config.js -i tools/styles.css -o public/css/app.css --minify",
-    "build": "npm run build:icons && npm run build:css",
+    "build:preload": "node tools/build-preload.js",
+    "build": "npm run build:icons && npm run build:preload && npm run build:css",
     "bench": "node bench/run.js && node bench/run.js --holdout",
-    "bench:ai": "node --env-file=.env bench/run.js --ai && node --env-file=.env bench/run.js --ai --holdout"
+    "bench:ai": "node --env-file=.env bench/run.js --ai && node --env-file=.env bench/run.js --ai --holdout",
+    "bench:hard": "node bench/run.js --hard && node --env-file=.env bench/run.js --hard --ai",
+    "build:fonts": "python tools/build-fonts.py"
   },
   "engines": {
     "node": ">=20"
   },
   "license": "MIT",
   "dependencies": {
+    "compression": "1.8.2",
     "express": "4.22.3"
   },
   "devDependencies": {

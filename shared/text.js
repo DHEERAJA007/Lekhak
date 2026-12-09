@@ -33,8 +33,77 @@ export function spokenDigits(input) {
     .join('');
 }
 
+const VALUE_WORDS = [
+  [10, 'ten', 'పది', 'दस'], [11, 'eleven', 'పదకొండు', 'ग्यारह'], [12, 'twelve', 'పన్నెండు', 'बारह'],
+  [13, 'thirteen', 'పదమూడు', 'तेरह'], [14, 'fourteen', 'పద్నాలుగు', 'चौदह'], [15, 'fifteen', 'పదిహేను', 'पंद्रह'],
+  [16, 'sixteen', 'పదహారు', 'సోలహ', 'सोलह'], [17, 'seventeen', 'పదిహేడు', 'सत्रह'], [18, 'eighteen', 'పద్దెనిమిది', 'अठारह'],
+  [19, 'nineteen', 'పందొమ్మిది', 'उन्नीस'], [20, 'twenty', 'ఇరవై', 'बीस'], [25, 'पच्चीस'], [30, 'thirty', 'ముప్పై', 'तीस'],
+  [40, 'forty', 'నలభై', 'चालीस'], [50, 'fifty', 'యాభై', 'पचास'], [60, 'sixty', 'అరవై', 'साठ'],
+  [70, 'seventy', 'డెబ్బై', 'सत्तर'], [80, 'eighty', 'ఎనభై', 'अस्सी'], [90, 'ninety', 'తొంభై', 'नब्बे'],
+];
+const SCALE_WORDS = [
+  [100, 'hundred', 'వంద', 'వందల', 'వందలు', 'నూరు', 'सौ'],
+  [1000, 'thousand', 'వెయ్యి', 'వేల', 'వేలు', 'हज़ार', 'हजार'],
+  [100000, 'lakh', 'lakhs', 'lac', 'లక్ష', 'లక్షల', 'लाख'],
+  [10000000, 'crore', 'crores', 'కోటి', 'కోట్ల', 'करोड़'],
+];
+const VALUE_OF = new Map([
+  ...DIGIT_WORDS.flatMap(([d, ...words]) => words.map((w) => [w.normalize('NFC'), Number(d)])),
+  ['ఒక', 1],
+  ...VALUE_WORDS.flatMap(([n, ...words]) => words.map((w) => [w.normalize('NFC'), n])),
+]);
+const SCALE_OF = new Map(SCALE_WORDS.flatMap(([n, ...words]) => words.map((w) => [w.normalize('NFC'), n])));
+const TRAIL = /[.,!?।]+$/u;
+const bare = (w) => w.normalize('NFC').toLowerCase().replace(TRAIL, '');
+
+function runValue(words) {
+  let total = 0;
+  let current = 0;
+  for (const w of words) {
+    const scale = SCALE_OF.get(w);
+    if (scale === 100) current = (current || 1) * 100;
+    else if (scale) {
+      total += (current || 1) * scale;
+      current = 0;
+    } else current += /^[0-9]+$/.test(w) ? Number(w) : VALUE_OF.get(w);
+  }
+  return total + current;
+}
+
+export function spokenNumbers(input) {
+  const parts = String(input ?? '').split(/(\s+)/u);
+  const out = [];
+  let i = 0;
+  while (i < parts.length) {
+    const run = [];
+    let j = i;
+    while (j < parts.length) {
+      const w = bare(parts[j]);
+      const known = VALUE_OF.has(w) || SCALE_OF.has(w) || (/^[0-9]{1,3}$/.test(w) && SCALE_OF.has(bare(parts[j + 2] || '')));
+      if (!known) break;
+      run.push(j);
+      if (TRAIL.test(parts[j])) break;
+      j += 2;
+    }
+    const words = run.map((k) => bare(parts[k]));
+    const hasScale = words.some((w) => SCALE_OF.has(w));
+    const digitsOnly = words.every((w) => DIGIT_WORDS.some(([d, ...ws]) => ws.includes(w)));
+    const replace = run.length && (hasScale || (digitsOnly && run.length >= 4) || (!digitsOnly && run.length >= 2));
+    if (!replace) {
+      out.push(parts[i]);
+      i += 1;
+      continue;
+    }
+    const last = parts[run[run.length - 1]];
+    const value = digitsOnly && !hasScale ? words.map((w) => VALUE_OF.get(w)).join('') : String(runValue(words));
+    out.push(value + (last.match(TRAIL) || [''])[0]);
+    i = run[run.length - 1] + 1;
+  }
+  return out.join('');
+}
+
 export function normalize(input) {
-  return toAsciiDigits(spokenDigits(input))
+  return toAsciiDigits(spokenDigits(spokenNumbers(input)))
     .normalize('NFC')
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
@@ -52,17 +121,65 @@ export function contains(haystack, needle) {
   return n.length > 0 && ` ${normalize(haystack)} `.includes(` ${n} `);
 }
 
-export function supportedBy(value, quote) {
+export function supportedBy(value, quote, { wholeId = false } = {}) {
   const v = normalize(value);
   const q = normalize(quote);
   if (!v || !q) return false;
+
+  const tokens = v.split(' ');
+  const quoteWords = q.split(' ');
+  const digits = tokens.filter((t) => /^[0-9]+$/.test(t)).join('');
+  if (wholeId && digits && !numberRuns(quoteWords).includes(digits)) return false;
   if (contains(q, v)) return true;
 
-  const quoteDigits = q.replace(/[^0-9]/g, '');
-  const quoteWords = q.split(' ');
-  return v.split(' ').every((token) => {
-    if (/^[0-9]+$/.test(token)) return quoteDigits.includes(token);
-    const stem = token.length > 3 && token.endsWith('ం') ? token.slice(0, -1) : token;
-    return quoteWords.some((word) => word === token || word.startsWith(token) || word.startsWith(stem));
-  });
+  const quoteNumbers = quoteWords.filter((w) => /^[0-9]+$/.test(w));
+  if (digits && !wholeNumbersInOrder(digits, quoteNumbers)) return false;
+
+  let at = 0;
+  for (const token of tokens) {
+    if (/^[0-9]+$/.test(token)) continue;
+    const i = quoteWords.findIndex((word, n) => n >= at && sameWord(token, word));
+    if (i < 0) return false;
+    at = i + 1;
+  }
+  return true;
+}
+
+const ENDINGS = new Set(
+  ['లో', 'లోని', 'కి', 'కు', 'కీ', 'ని', 'ను', 'తో', 'గా', 'ది', 'వారికి', 'నుండి', 'నుంచి', 'లు', 's', "'s"].map((e) => e.normalize('NFC')),
+);
+const STEM_ENDINGS = new Set(['ానికి', 'ానికీ', 'ాన్ని', 'ంలో', 'ంకి', 'ంకు', 'ంతో', 'ంలోని'].map((e) => e.normalize('NFC')));
+
+function sameWord(token, word) {
+  if (word === token) return true;
+  if (word.startsWith(token) && ENDINGS.has(word.slice(token.length))) return true;
+  if (token.length > 3 && token.endsWith('ం')) {
+    const stem = token.slice(0, -1);
+    return word.startsWith(stem) && STEM_ENDINGS.has(word.slice(stem.length));
+  }
+  return false;
+}
+
+function numberRuns(words) {
+  const runs = [];
+  let run = '';
+  for (const w of [...words, '']) {
+    if (/^[0-9]+$/.test(w)) run += w;
+    else if (run) {
+      runs.push(run);
+      run = '';
+    }
+  }
+  return runs;
+}
+
+function wholeNumbersInOrder(digits, quoteNumbers) {
+  for (let start = 0; start < quoteNumbers.length; start++) {
+    let joined = '';
+    for (let end = start; end < quoteNumbers.length && joined.length < digits.length; end++) {
+      joined += quoteNumbers[end];
+      if (joined === digits) return true;
+    }
+  }
+  return false;
 }

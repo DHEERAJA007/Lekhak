@@ -45,9 +45,23 @@ export function fillLine(line, facts) {
   return finishLine(base, segments, facts);
 }
 
+const UNITS = [
+  { said: /block|ब्लॉक|బ్లాక్/iu, en: 'block', te: 'బ్లాక్', hi: 'ब्लॉक' },
+  { said: /tehsil|tahsil|तहसील|తహసీల్/iu, en: 'tehsil', te: 'తహసీల్', hi: 'तहसील' },
+  { said: /taluka?|तालुका|తాలూకా/iu, en: 'taluk', te: 'తాలూకా', hi: 'तालुका' },
+];
+const MANDAL_WORD = { en: /(?<!\{)\bmandal\b(?!\})/g, te: /మండలం/gu, hi: /मंडल/gu };
+
+export function unitFor(facts) {
+  const quote = facts.mandal && facts.mandal.quote;
+  return (quote && UNITS.find((u) => u.said.test(quote))) || null;
+}
+
 export function buildLetter(type, lang, facts) {
+  const unit = unitFor(facts);
   const lines = templateLines(type, lang)
     .filter((tl) => !tl.optional || placeholders(tl.text).every((k) => hasValue(facts[k])))
+    .map((tl) => (unit ? { ...tl, text: tl.text.replace(MANDAL_WORD[lang], unit[lang]) } : tl))
     .map((tl) => fillLine(tl, facts));
 
   return { type, lang, lines, missing: unique(lines.flatMap((l) => l.missing)) };

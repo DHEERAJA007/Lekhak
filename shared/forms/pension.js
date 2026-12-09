@@ -40,6 +40,7 @@ export default {
     t('Copy of bank passbook first page', 'బ్యాంకు పాస్‌బుక్ మొదటి పేజీ కాపీ', 'बैंक पासबुक के पहले पन्ने की प्रति'),
   ],
   hints: {
+    topic: /pension|pinchan|pinchanu|పింఛను|పింఛన్|పెన్షన్|पेंशन/iu,
     details: /problem|issue|stopped|not received|not coming|not come|has not|hasn't|raavatledu|ravatledu|aagipoyindi|ఆగిపోయింది|రావడం లేదు|बंद|नहीं मिल/iu,
   },
   letter: {

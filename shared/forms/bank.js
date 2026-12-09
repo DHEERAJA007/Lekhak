@@ -43,6 +43,7 @@ export default {
     ),
   ],
   hints: {
+    topic: /\bbank\b|account|\batm\b|\bkyc\b|బ్యాంకు|బ్యాంక్|ఖాతా|बैंक|खाता/iu,
     details:
       /blocked|frozen|freeze|kyc|not credited|deducted|\batm\b|passbook|cut|ఆగిపోయింది|బ్లాక్|కట్|జమ కాలేదు|రాలేదు|बंद|ब्लॉक|कट|जमा नहीं|नहीं आया/iu,
     office: {

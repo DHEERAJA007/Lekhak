@@ -2,7 +2,7 @@ import { LETTER_TYPES, TYPE_KEYS, fieldsFor, missingRequired, progress, CHECKLIS
 import { buildLetter, rebuildForFact } from '/shared/filler.js';
 import { validateLetter, groundFacts } from '/shared/validator.js';
 import { letterDateFact, hasValue, BLANK } from '/shared/facts.js';
-import { extractFacts, looksUnclear } from '/shared/extract.js';
+import { extractFacts, looksUnclear, suggestForm } from '/shared/extract.js';
 import { parseFix, valueFromAnswer, isDontKnow } from '/shared/commands.js';
 import { DEMO_STORIES } from '/shared/demo.js';
 import { valueForLetter, scriptOf, tidyForLetter, knownWords } from '/shared/translit.js';
@@ -15,7 +15,7 @@ const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const $ = (id) => document.getElementById(id);
 
-const freshState = () => ({ lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false, approved: false, langChosen: false });
+const freshState = () => ({ lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false, approved: false, counted: false, formChecked: false, langChosen: false });
 let state = load();
 let updatedLines = new Set();
 let activeRec = null;
@@ -59,8 +59,8 @@ function button(className, onClick, ...children) {
 const BTN_READ = 'min-h-14 px-gutter-sm bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent';
 const BTN_FIX = 'min-h-14 px-gutter-sm bg-surface text-on-surface border-2 border-outline rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs active:border-4 active:border-primary active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary';
 const BTN_LISTENING = 'min-h-14 px-gutter-sm bg-accent text-on-accent border-4 border-on-accent rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary';
-const BLANK_BTN = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs mx-gutter-xs bg-blank-fill text-on-blank-fill border-2 border-dashed border-blank-border rounded-sm font-label text-label-sm align-middle active:border-4 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary';
-const FACT_BTN = 'underline decoration-2 decoration-primary underline-offset-4 rounded-sm text-left focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary';
+const BLANK_BTN = 'min-h-11 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs mx-gutter-xs bg-blank-fill text-on-blank-fill border-2 border-dashed border-blank-border rounded-sm font-label text-label-sm align-middle active:border-4 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary';
+const FACT_BTN = 'inline-block min-h-11 py-gutter-xs underline decoration-2 decoration-primary underline-offset-4 rounded-sm text-left focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary';
 
 const t = (key, vars) => translate(state.lang, key, vars);
 let noticeTimer = null;
@@ -91,6 +91,8 @@ function hasVoiceFor(lang) {
   return !voices.length || voices.some((v) => v.lang.toLowerCase().startsWith(lang));
 }
 
+const warnedVoice = new Set();
+
 function say(text, lang = state.lang) {
   if (!text) return;
   if (!('speechSynthesis' in window)) {
@@ -98,9 +100,9 @@ function say(text, lang = state.lang) {
     return;
   }
   speechSynthesis.cancel();
-  if (!hasVoiceFor(lang)) {
-    const shown = text.length > 120 ? '' : text.replaceAll(BLANK, '…');
-    notice(t('noVoice', { lang: LANG_NAMES[lang], text: shown }).replace(/[:：]\s*$/u, '.'));
+  if (!hasVoiceFor(lang) && !warnedVoice.has(lang)) {
+    warnedVoice.add(lang);
+    notice(t('noVoice', { lang: LANG_NAMES[lang], text: '' }).replace(/[:：]\s*$/u, '.'));
   }
   const u = new SpeechSynthesisUtterance(text.replaceAll(BLANK, '…'));
   u.lang = SPEECH_LANG[lang];
@@ -188,7 +190,7 @@ async function findDetails(text) {
   }
 }
 
-const SCREENS = ['welcome', 'language', 'home', 'speak', 'questions', 'review', 'print', 'thanks', 'read', 'impact'];
+const SCREENS = ['welcome', 'language', 'home', 'speak', 'questions', 'review', 'print', 'thanks', 'read', 'impact', 'privacy'];
 const NEEDS_LETTER = ['speak', 'questions', 'review', 'print'];
 const ENTER = {};
 
@@ -205,7 +207,9 @@ function go(name) {
 function speakAll(items) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const missing = [...new Set(items.filter((i) => !hasVoiceFor(i.lang)).map((i) => LANG_NAMES[i.lang]))];
+  const missingLangs = [...new Set(items.filter((i) => !hasVoiceFor(i.lang) && !warnedVoice.has(i.lang)).map((i) => i.lang))];
+  missingLangs.forEach((l) => warnedVoice.add(l));
+  const missing = missingLangs.map((l) => LANG_NAMES[l]);
   if (missing.length) notice(t('noVoice', { lang: missing.join(', '), text: '' }).replace(/[:：]\s*$/u, '.'));
   for (const { text, lang } of items) {
     const u = new SpeechSynthesisUtterance(text);
@@ -231,7 +235,8 @@ const AUTO_READ = {
   },
   print: () => {
     const lines = spokenLetter();
-    sayLines(state.approved ? [t('letterReady')] : [t('letterIntro'), ...lines, t('approveAsk')]);
+    const warn = missingText();
+    sayLines(state.approved ? [t('letterReady'), warn] : [t('letterIntro'), ...lines, warn, t('approveAsk')]);
   },
   thanks: () => sayLines([t('thanksTitle'), t('thanksText')]),
   read: () => say(`${t('readTitle')}. ${t('readHint')}`),
@@ -271,6 +276,7 @@ function render() {
   window.scrollTo(0, 0);
   cycleLogo(name === 'welcome');
   clearInterval(thanksTimer);
+  paintPrivacy();
   ENTER[name]();
   if (state.voice && AUTO_READ[name]) AUTO_READ[name]();
 }
@@ -447,7 +453,7 @@ function paintChips() {
       return el(
         'span',
         'min-h-10 px-gutter-md py-gutter-xs bg-blank-fill text-on-blank-fill border-2 border-dashed border-blank-border rounded-sm font-label text-label-sm inline-flex items-center gap-gutter-xs',
-        el('span', '', `${BLANK} ${label}${f.required ? '' : ` ${t('optional')}`}`),
+        el('span', '', `${t('blankWord')}: ${label}${f.required ? '' : ` ${t('optional')}`}`),
       );
     }),
   );
@@ -493,16 +499,19 @@ async function runFindDetails({ spoken = '' } = {}) {
     if (!current || current.value !== f.value) added += 1;
     state.facts[key] = f;
   }
+  state.facts = groundFacts(state.facts, heardText()).facts;
   save();
   setMic('idle');
   paintChips();
   if (message) notice(t('aiFailed'));
-  if (spoken && !added && looksUnclear(spoken)) {
+  const understood = Object.values(facts).some(hasValue);
+  if ((spoken || state.typed) && !understood) {
     showSpeakError('unclear');
-    if (state.voice) say(voiceError('unclear'));
-    return;
+    say(voiceError('unclear'));
+    return false;
   }
   if (state.voice) say(t('gotIt'));
+  return true;
 }
 
 async function playDemo() {
@@ -580,9 +589,16 @@ $('speak-continue').addEventListener('click', async () => {
   let readNow = false;
   if (typed !== state.typed) {
     state.typed = typed;
-    await runFindDetails();
+    const ok = await runFindDetails();
     readNow = true;
+    if (!ok && !state.speech) return;
   }
+  const other = !state.formChecked && suggestForm(heardText(), state.type);
+  if (other) {
+    showFormSwitch(other);
+    return;
+  }
+  $('form-switch').hidden = true;
   state.queue = missingRequired(state.type, state.facts);
   state.qi = 0;
   save();
@@ -590,7 +606,31 @@ $('speak-continue').addEventListener('click', async () => {
   echo = '';
   go(state.queue.length ? 'questions' : 'review');
 });
+function showFormSwitch(other) {
+  const title = (id) => LETTER_TYPES[id].title[state.lang];
+  $('form-switch-text').textContent = t('formSwitch', { title: title(other) });
+  $('form-switch-yes').textContent = t('formSwitchYes');
+  $('form-switch-no').textContent = t('formSwitchNo', { title: title(state.type) });
+  $('form-switch').hidden = false;
+  $('form-switch').dataset.other = other;
+  say(t('formSwitch', { title: title(other) }));
+}
+$('form-switch-yes').addEventListener('click', async () => {
+  state.type = $('form-switch').dataset.other;
+  state.facts = {};
+  state.formChecked = true;
+  $('form-switch').hidden = true;
+  paintStatus();
+  await runFindDetails();
+  $('speak-continue').click();
+});
+$('form-switch-no').addEventListener('click', () => {
+  state.formChecked = true;
+  $('form-switch').hidden = true;
+  $('speak-continue').click();
+});
 ENTER.speak = () => {
+  $('form-switch').hidden = true;
   setMic('idle');
   $('speak-voice-error').hidden = true;
   $('manual-text').value = state.typed;
@@ -680,6 +720,7 @@ ENTER.questions = () => {
   $('type-answer-box').hidden = true;
   $('answer-voice-error').hidden = true;
   setAnswerMic(false);
+  resetPhotoAnswer();
   $('answer-echo').textContent = echo;
   $('answer-echo').hidden = !echo;
   sayLines([...pending, f.question[state.lang]]);
@@ -741,27 +782,29 @@ function lineContent(line, cardIds) {
     if (seg.type === 'fact') {
       return button(FACT_BTN, () => fixDetail(seg.key, cardIds), factForLetter(seg.key, seg.value, state.lang));
     }
-    const blank = button(BLANK_BTN, () => fixDetail(seg.key, cardIds), icon('mic', 'text-label-md'), el('span', '', BLANK));
-    blank.setAttribute('aria-label', `${BLANK} ${seg.key ? labelFor(seg.key) : ''}`.trim());
+    const blank = button(BLANK_BTN, () => fixDetail(seg.key, cardIds), icon('mic', 'text-label-md'), el('span', '', t('blankWord')));
+    blank.setAttribute('aria-label', `${t('blankWord')} ${seg.key ? labelFor(seg.key) : ''}`.trim());
     if (!seg.key) blank.disabled = true;
     return blank;
   });
 }
 
 function quoteBox(sources, listening) {
-  const quotes = [...new Set(sources.map((s) => s.quote))];
+  const all = [...new Set(sources.map((s) => s.quote.trim()))];
+  const quotes = all.filter((q) => !all.some((o) => o !== q && o.includes(q)));
   if (!quotes.length && !listening) return null;
   return el(
     'div',
     `${listening ? 'bg-surface' : 'bg-surface-muted'} border-2 border-outline rounded-sm p-gutter-sm flex flex-col gap-gutter-xs`,
-    quotes.map((q) =>
-      el(
+    quotes.map((q) => {
+      const photo = q.startsWith('📷');
+      return el(
         'div',
         'flex items-start gap-gutter-xs',
-        icon('mic', 'text-title-lg text-primary'),
-        el('p', 'font-body text-label-md text-on-surface', t('youSaid', { q })),
-      ),
-    ),
+        icon(photo ? 'photo_camera' : 'mic', 'text-title-lg text-primary'),
+        el('p', 'font-body text-label-md text-on-surface', photo ? t('fromPhoto', { q: q.replace('📷', '').trim() }) : t('youSaid', { q })),
+      );
+    }),
     listening && el('p', 'font-label text-label-sm text-outline-strong', t('sayCorrect')),
   );
 }
@@ -919,13 +962,14 @@ function factForLetter(key, value, lang) {
   const from = scriptOf(value);
   if (from === lang || from === 'en') return value;
   const done = translations[`${lang}|${value}`];
-  return done ? `${done} ${translate(lang, 'translatedNote', { lang: LANG_IN[lang][from] })}` : value;
+  return done ? `${done} ${translate(lang, 'translatedNote', { lang: LANG_IN[lang][from], original: value })}` : value;
 }
 
 function paperText(line, lang = state.lang) {
   return line.segments
     .map((s) => (s.type === 'blank' ? PAPER_BLANK : s.type === 'fact' ? factForLetter(s.key, s.value, lang) : s.text))
-    .join('');
+    .join('')
+    .replace(/\s(\([^()]*\))(["”])/u, '$2 $1');
 }
 
 async function translateDetails(lang) {
@@ -1021,7 +1065,7 @@ function letterAsText(lang) {
 function paintPaper() {
   const office = officeLang();
   translateDetails(office);
-  requestSpellings(office);
+  requestSpellings(office).then(() => office !== state.lang && requestSpellings(state.lang));
   $('paper').lang = office;
   $('paper').replaceChildren(...letterPage(office).filter(Boolean));
   const copy = $('paper-copy');
@@ -1043,7 +1087,20 @@ function paintPaper() {
   );
   $('checklist-note').textContent = CHECKLIST_NOTE[state.lang];
 }
+function countLetter() {
+  if (state.counted || !state.type) return;
+  state.counted = true;
+  save();
+  const facts = Object.values(state.facts).filter((f) => f && f.source !== 'system').length;
+  fetch('/api/impact/letter', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ type: state.type, lang: state.lang, facts }),
+  }).catch(() => {});
+}
+
 $('print-btn').addEventListener('click', () => {
+  countLetter();
   $('print-notice').hidden = false;
   window.print();
   go('thanks');
@@ -1054,11 +1111,13 @@ $('share-btn').addEventListener('click', async () => {
   try {
     if (navigator.share) {
       await navigator.share({ title: 'Lekhak', text });
+      countLetter();
       go('thanks');
       return;
     }
     await navigator.clipboard.writeText(text);
     notice(t('copied'));
+    countLetter();
     go('thanks');
   } catch (err) {
     if (err && err.name === 'AbortError') return;
@@ -1066,6 +1125,7 @@ $('share-btn').addEventListener('click', async () => {
   }
 });
 $('new-letter').addEventListener('click', () => {
+  if (!state.counted && Object.values(state.facts).some(hasValue) && !window.confirm(t('confirmNew'))) return;
   state = { ...freshState(), ...prefs() };
   save();
   go('home');
@@ -1075,25 +1135,36 @@ function paintApproval() {
   $('approved-note').hidden = !state.approved;
 }
 $('approve-yes').addEventListener('click', () => {
-  if (!state.approved) {
-    const facts = Object.values(state.facts).filter((f) => f && f.source !== 'system').length;
-    fetch('/api/impact/letter', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ type: state.type, lang: state.lang, facts }),
-    }).catch(() => {});
-  }
+  countLetter();
   state.approved = true;
   save();
   paintApproval();
   say(t('approvedSay'));
 });
 $('approve-no').addEventListener('click', () => go('review'));
+function missingText() {
+  const missing = currentLetter().missing.filter(Boolean);
+  return missing.length ? t('missingWarn', { n: missing.length, list: missing.map(labelFor).join(', ') }) : '';
+}
+function paintMissing() {
+  const text = missingText();
+  $('missing-box').hidden = !text;
+  $('missing-text').textContent = text;
+}
+$('missing-add').addEventListener('click', () => {
+  state.queue = currentLetter().missing.filter(Boolean);
+  state.qi = 0;
+  state.approved = false;
+  save();
+  echo = '';
+  go('questions');
+});
 ENTER.print = () => {
   $('print-notice').hidden = true;
   paintOfficeLang();
   paintPaper();
   paintApproval();
+  paintMissing();
 };
 
 let thanksTimer = null;
@@ -1126,6 +1197,8 @@ ENTER.thanks = () => {
     llmStatus = { down: true };
   }
   paintStatus();
+  paintPrivacy();
+  if (location.hash === '#questions') resetPhotoAnswer();
 })();
 
 const READ_PRIMARY =
@@ -1287,6 +1360,101 @@ ENTER.impact = async () => {
   $('impact-test').replaceChildren(...lines.map((line) => el('p', '', line)));
   $('impact-test').closest('section').hidden = !lines.length;
 };
+
+let photoNumber = null;
+
+function photoStatus(text, busy = false) {
+  $('answer-photo-status').hidden = !text;
+  $('answer-photo-status').replaceChildren(...(busy ? [icon('progress_activity', 'text-title-lg text-accent animate-spin')] : []), text || '');
+}
+
+function resetPhotoAnswer() {
+  photoNumber = null;
+  photoStatus('');
+  $('photo-confirm').hidden = true;
+  $('answer-photo-input').value = '';
+  const f = currentField();
+  $('answer-photo').hidden = !f || f.kind !== 'number' || !(llmStatus && llmStatus.enabled);
+  $('privacy-photo').hidden = $('answer-photo').hidden;
+}
+
+async function readCardNumber(file) {
+  const f = currentField();
+  if (!file || !f) return;
+  $('photo-confirm').hidden = true;
+  photoStatus(t('photoReading'), true);
+  try {
+    const image = await shrinkPhoto(file);
+    const res = await fetch('/api/read-id', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ image, type: state.type, key: f.key }),
+    });
+    const r = res.ok ? await res.json() : null;
+    if (!r || !r.found) {
+      photoStatus(t(res.status === 503 ? 'readNoAI' : 'photoNotFound'));
+      say(t(res.status === 503 ? 'readNoAI' : 'photoNotFound'));
+      return;
+    }
+    photoNumber = r.number;
+    photoStatus('');
+    $('photo-confirm-text').textContent = t('photoSees', { number: r.number });
+    $('photo-confirm').hidden = false;
+    say(t('photoSees', { number: r.number.split('').join(' ') }));
+  } catch {
+    photoStatus(t('photoNotFound'));
+  } finally {
+    $('answer-photo-input').value = '';
+  }
+}
+
+$('answer-photo').addEventListener('click', () => $('answer-photo-input').click());
+$('answer-photo-input').addEventListener('change', (e) => readCardNumber(e.target.files[0]));
+$('photo-yes').addEventListener('click', () => {
+  if (photoNumber) nextQuestion(`📷 ${photoNumber}`);
+});
+$('photo-no').addEventListener('click', () => {
+  resetPhotoAnswer();
+  $('type-answer-box').hidden = false;
+  $('answer-input').focus();
+});
+
+const PROVIDER_NAMES = { gemini: 'Google Gemini', claude: 'Anthropic Claude', openai: 'OpenAI' };
+const aiOn = () => Boolean(llmStatus && llmStatus.enabled);
+const providerName = () => PROVIDER_NAMES[llmStatus && llmStatus.provider] || 'the AI service';
+
+function paintPrivacy() {
+  const provider = providerName();
+  $('privacy-speak').textContent = [t('privacyVoice'), aiOn() ? t('privacyAIShort', { provider }) : ''].filter(Boolean).join(' ');
+  $('privacy-read').textContent = aiOn() ? t('privacyPhoto', { provider }) : '';
+  $('privacy-photo').textContent = t('privacyPhoto', { provider });
+}
+
+const privacyPoints = () => [
+  t('privacyP1'),
+  aiOn() ? t('privacyP2On', { provider: providerName() }) : t('privacyP2Off'),
+  ...(aiOn() && !llmStatus.paid ? [t('privacyFreeTier', { provider: providerName() })] : []),
+  t('privacyP3'),
+  t('privacyP4'),
+  t('privacyP5'),
+  t('privacyP6'),
+];
+
+ENTER.privacy = () => {
+  $('privacy-list').replaceChildren(
+    ...privacyPoints().map((text) =>
+      el(
+        'li',
+        'bg-surface border-2 border-outline rounded-md p-gutter-md flex items-start gap-gutter-sm',
+        icon('check_circle', 'text-title-lg text-primary shrink-0'),
+        el('p', 'font-body text-body-lg text-on-surface text-pretty', text),
+      ),
+    ),
+  );
+};
+AUTO_READ.privacy = () => sayLines([t('privacyTitle'), ...privacyPoints()]);
+$('privacy-listen').addEventListener('click', () => sayLines([t('privacyTitle'), ...privacyPoints()]));
+$('privacy-back').addEventListener('click', () => (history.length > 1 ? history.back() : go('home')));
 
 render();
 setTimeout(() => ($('loading').hidden = true), 700);

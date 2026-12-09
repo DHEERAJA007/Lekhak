@@ -66,3 +66,11 @@ test('a fix can name a field by its label in that form', () => {
   assert.equal(parseFix('age is 58', { type: 'hospital' }).key, 'age');
   assert.equal(parseFix('ఖాతా నంబరు 5566 మార్చండి', { type: 'bank' }).key, 'reference_number');
 });
+
+test('suggests the right form when the story is about something else', async () => {
+  const { suggestForm } = await import('../shared/extract.js');
+  assert.equal(suggestForm('राशन कार्ड में मेरे पति का नाम गलत लिखा है।', 'pension'), 'ration');
+  assert.equal(suggestForm('నా ఖాతా బ్లాక్ అయింది, బ్యాంకు వాళ్ళు కేవైసీ అంటున్నారు', 'pension'), 'bank');
+  assert.equal(suggestForm('Pension money is not credited to my bank account', 'pension'), null);
+  assert.equal(suggestForm('My name is Ravi. Kondapur village.', 'pension'), null);
+});

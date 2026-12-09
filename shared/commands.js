@@ -1,7 +1,7 @@
 import { fact, hasValue } from './facts.js';
 import { fieldsFor } from './letters.js';
 import { extractFacts } from './extract.js';
-import { toAsciiDigits, spokenDigits } from './text.js';
+import { toAsciiDigits, spokenDigits, spokenNumbers } from './text.js';
 
 const FIELD_WORDS = {
   student_name: ['student name', 'student', 'son name', 'daughter name', 'విద్యార్థి పేరు', 'విద్యార్థి', 'विद्यार्थी का नाम', 'विद्यार्थी'],
@@ -73,7 +73,7 @@ function plainValue(key, said, type) {
   if (hasValue(extracted)) return extracted.value;
   const kind = (fieldsFor(type).find((f) => f.key === key) || {}).kind;
   if (kind === 'number' || kind === 'amount') return numberFrom(said);
-  if (kind === 'date') return /\d/.test(toAsciiDigits(spokenDigits(said))) ? said : null;
+  if (kind === 'date') return /\d/.test(toAsciiDigits(spokenDigits(spokenNumbers(said)))) ? said : null;
   return said;
 }
 
@@ -81,7 +81,7 @@ function numberFrom(said) {
   const plain = toAsciiDigits(said);
   const direct = /\d[\d ,-]*\d|\d/.exec(plain);
   if (direct && direct[0].replace(/\D/g, '').length >= 2) return said.slice(direct.index, direct.index + direct[0].length).replace(/[ ,-]+$/, '');
-  const m = /\d[\d ,-]*\d|\d/.exec(toAsciiDigits(spokenDigits(said)));
+  const m = /\d[\d ,-]*\d|\d/.exec(toAsciiDigits(spokenDigits(spokenNumbers(said))));
   return m ? m[0].replace(/[ ,-]+$/, '') : null;
 }
 

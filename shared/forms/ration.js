@@ -37,6 +37,7 @@ export default {
     ),
   ],
   hints: {
+    topic: /ration|రేషన్|राशन/iu,
     details: /wrong|mistake|incorrect|spelling|missing|galat|tappu|తప్పు|తప్పుగా|गलत|गलती/iu,
   },
   letter: {

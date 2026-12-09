@@ -27,9 +27,11 @@ test('Telugu and Hindi digits become 0-9 in English letters', () => {
   assert.equal(valueForLetter('౪౪౭౧ ౨౨౯౦', 'en'), '4471 2290');
 });
 
-test('English words are kept as they are', () => {
+test('English office words become Telugu or Hindi; names wait for spelling', () => {
   assert.equal(valueForLetter('MPDO office', 'en'), 'MPDO office');
-  assert.equal(valueForLetter('MPDO office', 'te'), 'MPDO office');
+  assert.equal(valueForLetter('MPDO office', 'te'), 'ఎంపీడీఓ కార్యాలయం');
+  assert.equal(valueForLetter('March 2025', 'hi'), 'मार्च 2025');
+  assert.equal(valueForLetter('Ravi', 'hi'), 'Ravi');
   assert.equal(valueForLetter('MPDO office కి', 'en'), 'MPDO office');
 });
 

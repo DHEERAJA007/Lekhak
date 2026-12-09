@@ -22,12 +22,14 @@ function loadConfig(env = process.env) {
     model: info ? clean(env.LLM_MODEL) || info.defaultModel : null,
   };
   llm.enabled = Boolean(llm.apiKey);
+  llm.paid = ['1', 'true', 'yes'].includes(clean(env.LLM_PAID).toLowerCase());
 
-  return { port, llm };
+  const trustProxy = ['1', 'true', 'yes'].includes(clean(env.TRUST_PROXY).toLowerCase());
+  return { port, llm, trustProxy };
 }
 
 function publicStatus(config) {
-  const { provider, enabled, keyVar, model } = config.llm;
+  const { provider, enabled, keyVar, model, paid = false } = config.llm;
   let message;
   if (enabled) {
     message = `Using ${provider} (${model}) to find details.`;
@@ -36,7 +38,7 @@ function publicStatus(config) {
   } else {
     message = `API key not set (${keyVar}). Using simple mode to find details.`;
   }
-  return { llm: { provider, enabled, model: enabled ? model : null, message } };
+  return { llm: { provider, enabled, paid: enabled && paid, model: enabled ? model : null, message } };
 }
 
 export { loadConfig, publicStatus, PROVIDERS };

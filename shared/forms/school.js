@@ -47,6 +47,7 @@ export default {
     t("Copy of parent's Aadhaar card", 'తల్లిదండ్రుల ఆధార్ కార్డు కాపీ', 'माता-पिता के आधार कार्ड की प्रति'),
   ],
   hints: {
+    topic: /school|certificate|\btc\b|పాఠశాల|స్కూల్|సర్టిఫికేట్|టీసీ|स्कूल|विद्यालय|प्रमाणपत्र|टीसी/iu,
     details: /certificate|\btc\b|టీసీ|टीसी|transfer|bonafide|study|సర్టిఫికేట్|సర్టిఫికెట్|ధ్రువ|प्रमाणपत्र|सर्टिफिकेट/iu,
     office: { latin: 'School|Vidyalaya|Vidyalayam', native: 'పాఠశాల|స్కూల్|स्कूल|विद्यालय' },
     yearDates: true,

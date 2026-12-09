@@ -42,6 +42,7 @@ export default {
     t('Copy of Aadhaar card', 'ఆధార్ కార్డు కాపీ', 'आधार कार्ड की प्रति'),
   ],
   hints: {
+    topic: /electricity|current bill|meter|కరెంట్|విద్యుత్|మీటర్|बिजली|मीटर/iu,
     details: /bill|high|extra|too much|ఎక్కువ|బిల్లు|बिल|ज़्यादा|ज्यादा/iu,
   },
   letter: {

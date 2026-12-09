@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STORIES as TUNING } from './stories.js';
 import { HOLDOUT } from './holdout.js';
+import { HARD } from './hard.js';
 import { loadConfig } from '../server/config.js';
 import { findFacts } from '../server/pipeline.js';
 import { fieldsFor } from '../shared/letters.js';
@@ -13,8 +14,9 @@ import { normalize, toAsciiDigits } from '../shared/text.js';
 
 const useAI = process.argv.includes('--ai');
 const verbose = process.argv.includes('--verbose');
-const set = process.argv.includes('--holdout') ? 'holdout' : 'tuning';
-const STORIES = set === 'holdout' ? HOLDOUT : TUNING;
+const set = process.argv.includes('--hard') ? 'hard' : process.argv.includes('--holdout') ? 'holdout' : 'tuning';
+const STORIES = { tuning: TUNING, holdout: HOLDOUT, hard: HARD }[set];
+const SET_NAMES = { tuning: 'tuning set', holdout: 'new stories, never tuned on', hard: 'hard cases, never tuned on' };
 const llm = loadConfig().llm;
 if (useAI && !llm.enabled) {
   console.error('No AI key found. Run with: node --env-file=.env bench/run.js --ai');
@@ -78,7 +80,7 @@ const pct = (s) => {
 };
 const row = (name, s) => `${name.padEnd(18)} ${String(pct(s)).padStart(5)}%   found ${String(s.correct).padStart(3)} / ${s.correct + s.missed + s.wrong}   missed ${String(s.missed).padStart(3)}   wrong ${String(s.wrong).padStart(2)}   extra ${s.extra}`;
 
-console.log(`\nLekhak benchmark (${set === 'holdout' ? 'new stories, never tuned on' : 'tuning set'}): ${STORIES.length} stories, mode: ${useAI ? `AI (${llm.provider} ${llm.model}) + rules` : 'rules only (no AI)'}\n`);
+console.log(`\nLekhak benchmark (${SET_NAMES[set]}): ${STORIES.length} stories, mode: ${useAI ? `AI (${llm.provider} ${llm.model}) + rules` : 'rules only (no AI)'}\n`);
 console.log(row('ALL', total));
 console.log('\nBy language');
 for (const [k, s] of Object.entries(byLang)) console.log(row(k, s));
@@ -105,7 +107,7 @@ fs.writeFileSync(
 
 const dir = path.dirname(out);
 const summary = {};
-for (const file of fs.readdirSync(dir).filter((f) => /^results-(tuning|holdout)-(ai|rules)\.json$/.test(f))) {
+for (const file of fs.readdirSync(dir).filter((f) => /^results-(tuning|holdout|hard)-(ai|rules)\.json$/.test(f))) {
   const [, s, m] = /^results-(\w+)-(\w+)\.json$/.exec(file);
   const r = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
   summary[`${s}-${m}`] = { stories: r.stories, percent: r.total.percent, invented: r.inventedInLetters, blocked: r.blockedByValidator, date: r.date };

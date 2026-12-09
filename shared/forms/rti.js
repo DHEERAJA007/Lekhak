@@ -45,6 +45,7 @@ export default {
     t('Copy of any ID card', 'ఏదైనా గుర్తింపు కార్డు కాపీ', 'किसी पहचान पत्र की प्रति'),
   ],
   hints: {
+    topic: /\brti\b|right to information|ఆర్టీఐ|సమాచార హక్కు|आरटीआई|सूचना का अधिकार/iu,
     details:
       /information|details|copy|copies|status|list|records|samacharam|jankari|సమాచారం|వివరాలు|కాపీ|జాబితా|स्थिति|जानकारी|सूचना|प्रति|सूची|ब्योरा/iu,
     yearDates: true,

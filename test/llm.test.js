@@ -61,3 +61,27 @@ test('reading: numbers in the explanation must be on the paper', async () => {
   const bad = checkReading({ text: 'Pay Rs. 1,500 before 15/01/2026', summary: 'Pay 1,800 rupees by 15/01/2026.', action: null, from: null });
   assert.deepEqual(bad.unchecked, ['1800']);
 });
+
+test('photo ID: the number must be printed on the card', async () => {
+  const { checkIdNumber } = await import('../server/llm.js');
+  assert.deepEqual(checkIdNumber({ text: 'PENSION ID 4471 2290 Name Lakshmi', number: '4471 2290' }), { found: true, number: '4471 2290' });
+  assert.deepEqual(checkIdNumber({ text: 'PENSION ID 4471 2290', number: '4471 2299' }), { found: false, number: null });
+  assert.deepEqual(checkIdNumber({ text: 'no number here', number: null }), { found: false, number: null });
+});
+
+test('limits: a device is stopped after the limit and allowed again later', async () => {
+  const { makeLimiter } = await import('../server/limits.js');
+  const allowed = makeLimiter({ limit: 30, windowMs: 60 * 60 * 1000 });
+  const now = Date.now();
+  let ok = 0;
+  for (let i = 0; i < 40; i++) if (allowed('test-device', now)) ok++;
+  assert.equal(ok, 30);
+  assert.equal(allowed('other-device', now), true);
+  assert.equal(allowed('test-device', now + 61 * 60 * 1000), true);
+});
+
+test('status says whether the AI key is on a paid plan', () => {
+  assert.equal(publicStatus(loadConfig({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'k' })).llm.paid, false);
+  assert.equal(publicStatus(loadConfig({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'k', LLM_PAID: '1' })).llm.paid, true);
+  assert.equal(publicStatus(loadConfig({ LLM_PROVIDER: 'gemini', LLM_PAID: '1' })).llm.paid, false);
+});

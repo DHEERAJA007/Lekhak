@@ -112,3 +112,14 @@ test('templates only use known facts and contain no numbers of their own', () =>
     }
   }
 });
+
+test('the letter uses block, tehsil or taluk when the person said it', async () => {
+  const { buildLetter, letterText } = await import('../shared/filler.js');
+  const { fact } = await import('../shared/facts.js');
+  const facts = { name: fact('Meena', 'naam Meena'), village: fact('Ramgarh', 'gaon Ramgarh'), mandal: fact('Ramgarh', 'ब्लॉक Ramgarh'), district: fact('Alwar', 'zila Alwar') };
+  assert.match(letterText(buildLetter('pension', 'en', facts)), /Ramgarh block/);
+  assert.match(letterText(buildLetter('pension', 'hi', facts)), /ब्लॉक Ramgarh/);
+  assert.doesNotMatch(letterText(buildLetter('pension', 'hi', facts)), /मंडल/);
+  facts.mandal = fact('Medak', 'Medak mandal');
+  assert.match(letterText(buildLetter('pension', 'en', facts)), /Medak mandal/);
+});

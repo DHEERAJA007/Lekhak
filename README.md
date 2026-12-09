@@ -1,9 +1,11 @@
 # Lekhak — speak, and we write your letter
 
 Lekhak (లేఖక్ / लेखक, "writer") helps people who can speak but cannot write prepare letters and
-applications to government offices. You tell your problem in Telugu, Hindi, English or a mix.
-Lekhak finds the facts in what you said, asks for anything missing, and fills a proper letter
-that you can check sentence by sentence, fix by voice, and print or save as a PDF.
+applications to government offices, banks and hospitals. You tell your problem in Telugu, Hindi,
+English or a mix. Lekhak finds the facts in what you said, asks for anything missing, and fills a
+proper letter that you can check sentence by sentence, fix by voice, and print or share.
+It can also **read a paper aloud** for people who cannot read: take a photo of a notice and hear
+what it says and what to do.
 
 Built for the Scalar Hackathon 2026, theme: **Public infrastructure and civic services**.
 
@@ -20,51 +22,93 @@ Without Docker (Node 20 or newer):
 
 ```bash
 npm install
-npm start
+npm start                               # simple mode, no AI
+node --env-file=.env server/index.js    # with the AI settings from .env
 ```
 
-## How it works
+## What it does
 
-0. **Touch the screen** – one tap anywhere. From then on the app reads every screen aloud, so
-   people who cannot read can follow it. It asks "which language?" in Telugu, Hindi and English,
-   then explains in four spoken steps how to use it.
-1. **Speak** – the person tells their story. The browser turns speech into text.
-2. **Find the facts** – name, village, mandal, district, office, ID number, date, amount and the
-   problem. Each fact stores its value **and the exact words it came from**. Anything not said stays empty.
-3. **Ask** – any required fact that is missing is asked one question at a time, read aloud.
-4. **Check** – every sentence of the letter is shown next to "You said: …". Tap "Fix by voice"
-   and say "change the date to 3rd March"; only the sentences that use the date change.
-5. **Print** – a clean letter with space for a signature or thumb impression, plus a list of
-   documents to attach. Choose the language the office needs; if it differs from yours, a copy
-   in your own language is printed on the next page to keep. Names, places, offices, months and
-   numbers are converted to the office's script by fixed rules (లక్ష్మి దేవి → Lakshmi Devi,
-   ఎంపీడీవో ఆఫీసు → MPDO office). The "problem in my own words" sentence is translated only when an
-   AI key is set, is marked "(translated from Telugu)", and must keep every number unchanged.
-6. **Listen and share** – "Read full letter" reads it back (with a slower voice option), and
-   "Share" sends it to WhatsApp or any app through the phone's share menu.
+0. **Touch the screen** – one tap anywhere. The app then reads every screen aloud, asks
+   "which language?" in Telugu, Hindi and English, and explains how to use it.
+1. **Choose a letter** – 8 letters, each in Telugu, Hindi and English:
+   pension not received · ration card correction · electricity bill complaint · school certificate ·
+   patient note for the doctor · RTI request · MGNREGA wages not paid · bank account problem.
+   If the story sounds like a different letter, Lekhak offers to switch.
+2. **Speak** (or type) – name, village, mandal or block, district, office, ID number, date, amount,
+   the problem. Each fact is stored with **the exact words it came from**.
+3. **Answer questions** – anything required and missing is asked one at a time, read aloud.
+   ID numbers can be read from a **photo of the card**; the number is used only after you say "Yes".
+4. **Check** – every sentence is shown with "You said: …". Tap a word or say
+   "change the date to 3rd March"; only the sentences that use it change.
+5. **Print or share** – a clean letter with space for a signature or thumb impression, a list of
+   documents to attach, and a warning if any detail is still missing. Choose the office's language;
+   a copy in your own language is added to keep.
+6. **Lekhak reads too** – photo of a notice → who sent it, what it says, what to do, read aloud.
+   Every number in the explanation is checked against the text on the paper.
+7. **Impact** – counts only: letters written, papers read, AI guesses blocked, money saved (estimate).
 
-**Nothing is invented.** The AI (or the built-in rules) only *extracts* facts. A fixed template
-writes every sentence. A validator then checks every name, number, date and amount against
-the person's own words; anything it cannot find in what they said becomes a blank `[ Fill in ]`.
+## Nothing is invented
 
-Letter types: pension not received, ration card correction, electricity bill complaint,
-school certificate request — each in Telugu, Hindi and English.
+* The AI (or the built-in rules) only **extracts** facts. It never writes sentences.
+* Fixed templates write every sentence of the letter.
+* A validator checks every fact against the person's own words: numbers must be whole numbers
+  that were said, in the same order; ID numbers must be the whole ID; words must be whole words.
+  Anything it cannot find becomes a blank to fill.
+* The letter date is the only value added by the system.
+
+### Measured
+
+`npm run bench` runs 66 stories in Telugu, Hindi, English and mixed speech, each with the
+correct answers. The 16 "holdout" stories were written after the rules were tuned and are never
+used for tuning.
+
+| Stories never tuned on (16) | Facts found | Facts in letters that were not said |
+|---|---|---|
+| Rules only, no AI | 95.9% | **0** |
+| With AI (Gemini) | 98.4% | **0** |
+
+On the 50 tuning stories the validator blocked 5 AI guesses that were not in the speech.
+`npm run bench:ai` runs the AI version (needs a key in `.env`).
 
 ## Settings
 
-All settings are optional. Copy `.env.example` to `.env` to use an AI provider for finding facts.
+All settings are optional. Copy `.env.example` to `.env`.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `LLM_PROVIDER` | `none` | `claude`, `openai`, `gemini` or `none` |
-| `LLM_MODEL` | per provider | Override the model (`claude-haiku-5-5`, `gpt-4o-mini`, `gemini-3.5-flash-lite`) |
-| `ANTHROPIC_API_KEY` | – | Key for `claude` |
-| `OPENAI_API_KEY` | – | Key for `openai` |
-| `GEMINI_API_KEY` | – | Key for `gemini` |
+| `LLM_PROVIDER` | `none` | `gemini`, `claude`, `openai` or `none` |
+| `LLM_MODEL` | per provider | Override the model (`gemini-3.5-flash-lite`, `claude-haiku-5-5`, `gpt-4o-mini`) |
+| `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | – | Key for the chosen provider |
+| `LLM_PAID` | – | Set to `1` if the key is on a paid plan. The privacy screen then drops the free-plan warning |
+| `TRUST_PROXY` | – | Set to `1` only behind a hosting proxy, so per-device limits see the real address |
 | `PORT` | `3000` | Port inside the container |
 
-With no key the app shows **"API key not set"** and uses simple rule-based extraction, so the
-full demo still works. If the AI service fails, the app falls back to the rules and says so.
+With no key the app says **"API key not set"** and uses rule-based extraction, so the full letter
+flow still works. Photo reading needs a key. If the AI service fails, the app falls back to the
+rules and says so.
+
+## Privacy
+
+* **No audio is recorded or stored.** The browser turns speech into text; in Chrome this uses
+  Google's speech service.
+* **The letter lives only in the open browser tab** (session storage) and is removed when the tab
+  closes or a new letter starts. There are no accounts.
+* **The server stores only counts** for the Impact screen (`data/impact.json`, a Docker volume):
+  number of letters, papers read, languages and letter types. No names, text or photos.
+  Server logs contain error messages only, never what people said.
+* **With an AI key**, the spoken or typed text and any photos are sent to that provider to find
+  facts and read papers. Lekhak does not keep them. On Google's free Gemini plan, Google may use
+  this data to improve its products and people may review it; on a paid plan it does not. The app
+  shows this on its privacy screen, and before speaking or taking a photo.
+
+## Security
+
+* Strict security headers (content security policy with no inline code, no framing, nosniff,
+  microphone and camera only for this site), gzip, no CORS.
+* Input limits on every route; unknown letter types and broken JSON are refused.
+* Per-device rate limits on the AI routes. Over the limit, fact finding quietly uses the rules,
+  so a letter can always be finished.
+* Runs as a non-root user in Docker, with a health check at `/healthz`.
 
 ## Browsers
 
@@ -74,42 +118,43 @@ full demo still works. If the AI service fails, the app falls back to the rules 
 | **Edge (Windows)** – best for Telugu on a laptop | Yes | Yes – includes Telugu and Hindi online voices |
 | Firefox, Safari | Type instead (text box appears) | Depends on installed voices |
 
-Speech recognition in Chrome uses Google's online service, so speaking needs internet; typing
-always works. If a device has no Telugu or Hindi voice, the app says so and shows the text instead.
-Android phones with Google Text-to-Speech usually have both. On Windows, Chrome has no Telugu
-voice but Edge does.
+Speaking needs internet in Chrome; typing always works. If a device has no Telugu or Hindi voice,
+the app says so once and shows the text instead.
 
-## Privacy
+## Add a new letter
 
-No audio is recorded or stored. Nothing is saved on the server and there is no database. The
-story and letter live only in the open browser tab (session storage) and are gone when it closes.
-If an AI provider is configured, the typed or spoken text is sent to that provider to find facts.
+Each letter is one file in `shared/forms/`. Copy `ration.js`, change the id, icon, title, questions,
+checklist and the letter text in the three languages, then add it to the list in
+`shared/forms/index.js`. When the app starts, a checker reports any missing translation or any
+`{placeholder}` without a matching question. Run `npm run build` if you used a new icon.
 
 ## Project layout
 
 ```
-server/            Express server: static files, /api/status, /api/extract, AI adapter
+server/            Express app (app.js), AI adapter (llm.js), fact pipeline, limits, impact counts
 shared/            Letter engine used by browser, server and tests
-  templates/       Letter templates in en, te, hi
+  forms/           One file per letter + shared parts (common.js) + checker (index.js)
   extract.js       Rule-based fact finding (Telugu, Hindi, English, mixed)
-  commands.js      "Fix by voice" commands
-  filler.js        Template filler
   validator.js     Blanks anything not backed by the person's words
-public/            The app (one page, Tailwind compiled to css/app.css, bundled Noto fonts)
-tools/             Build helpers for CSS and icons (only needed when changing the design)
+  filler.js        Fills templates; commands.js handles "fix by voice"
+public/            The app (one page, Tailwind CSS, Noto fonts as small WOFF2 files)
+bench/             Accuracy benchmark: stories with answers, holdout set, scoring
+tools/             Build helpers: CSS, icons, preload list, fonts
 test/              node --test
 ```
 
 ## Development
 
 ```bash
-npm test            # 42 tests: templates, filler, validator, extraction, voice commands, AI parsing
-npm run build       # rebuild public/css/app.css and the inline icons after changing the design
+npm test             # 83 tests: forms, extraction, validator attacks, routes, limits, AI parsing
+npm run bench        # accuracy benchmark, rules only
+npm run build        # icons, preload list and CSS after changing the design
+npm run build:fonts  # rebuild the WOFF2 fonts from tools/fonts (needs Python + fonttools)
 ```
 
 ## Notes
 
-- The Telugu and Hindi letter templates and screen text are drafts and must be proofread by
-  native speakers before real use (`shared/templates/te.js`, `shared/templates/hi.js`, `public/js/i18n.js`).
-- The document checklist is a general list. Please confirm with the office.
-- Fonts: Noto Sans, Noto Sans Telugu and Noto Sans Devanagari, SIL Open Font License (`public/fonts/OFL.txt`).
+* The Telugu and Hindi text is a draft and must be proofread by native speakers before real use
+  (`shared/forms/`, `public/js/i18n.js`).
+* The document checklist is a general list. Please confirm with the office.
+* Fonts: Noto Sans, Noto Sans Telugu and Noto Sans Devanagari, SIL Open Font License (`public/fonts/OFL.txt`).

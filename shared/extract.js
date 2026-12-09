@@ -1,6 +1,6 @@
 import { fact } from './facts.js';
-import { LETTER_TYPES } from './letters.js';
-import { toAsciiDigits, normalize } from './text.js';
+import { LETTER_TYPES, isForm } from './letters.js';
+import { toAsciiDigits, normalize, spokenNumbers } from './text.js';
 
 const WORD = "[\\p{L}\\p{M}][\\p{L}\\p{M}.'’-]*";
 const START = '(?<![\\p{L}\\p{M}])';
@@ -69,20 +69,27 @@ const PLACE_WORDS = new Set(
   Object.values(PLACES).flatMap(({ after, before }) => `${after}|${before}`.split('|')).map((w) => w.normalize('NFC').toLowerCase()),
 );
 
-function firstMatch(text, source, flags) {
+function allMatches(text, source, flags) {
   const ascii = toAsciiDigits(text);
-  const m = rx(source, flags).exec(ascii);
-  if (!m) return null;
-  const [s, e] = m.indices[1] || m.indices[0];
-  return {
-    value: text.slice(s, e).trim(),
-    quote: text.slice(m.indices[0][0], m.indices[0][1]).trim(),
-    start: m.indices[0][0],
-    from: s,
-    to: e,
-    end: m.indices[0][1],
-  };
+  return [...ascii.matchAll(rx(source, flags))].map((m) => {
+    const [s, e] = m.indices[1] || m.indices[0];
+    return {
+      value: text.slice(s, e).trim(),
+      quote: text.slice(m.indices[0][0], m.indices[0][1]).trim(),
+      start: m.indices[0][0],
+      from: s,
+      to: e,
+      end: m.indices[0][1],
+    };
+  });
 }
+
+function firstMatch(text, source, flags) {
+  return allMatches(text, source, flags)[0] || null;
+}
+
+const DENIED = /^[\s,]*(?:kaadu|kadu|kaadhu|కాదు|नहीं|nahi|nahin|not)(?![\p{L}\p{M}])/iu;
+const CORRECTION = /sorry|no wait|i mean|not that|wrong|kaadu|kadu|కాదు|సారీ|అంటే|नहीं|माफ़|मतलब|galat/iu;
 
 function widenLeft(text, hit, accept) {
   let { from } = hit;
@@ -145,10 +152,11 @@ const PLACE_WORD = "[\\p{L}\\p{M}](?:[\\p{L}\\p{M}.'’-]*[\\p{L}\\p{M}])?";
 const usable = (v) => v && !/[.,!?।:;]$/u.test(v) && !STOP_WORDS.has(v.toLowerCase());
 
 function findPlace(text, { after, before }) {
-  const hit = firstMatch(text, `${START}(${PLACE_WORD})\\s+(?:${after})(?:లో|లోని|కి|కు|ం)?${END}`);
-  if (hit && usable(hit.value)) return /^\p{Lu}/u.test(hit.value) ? widenLeft(text, hit, capitalWord) : hit;
-  const next = firstMatch(text, `${START}(?:${before})(?:\\s+(?:is|name is|peru|పేరు|का नाम))?\\s+(${PLACE_WORD})`);
-  if (next && usable(next.value)) return widenRight(text, next);
+  const ok = (h) => usable(h.value) && !DENIED.test(text.slice(h.end));
+  const hit = allMatches(text, `${START}(${PLACE_WORD})\\s+(?:${after})(?:లో|లోని|కి|కు|ం)?${END}`).find(ok);
+  if (hit) return /^\p{Lu}/u.test(hit.value) ? widenLeft(text, hit, capitalWord) : hit;
+  const next = allMatches(text, `${START}(?:${before})(?:\\s+(?:is|name is|peru|పేరు|का नाम))?\\s+(${PLACE_WORD})`).find(ok);
+  if (next) return widenRight(text, next);
   return null;
 }
 
@@ -238,6 +246,12 @@ function findReference(text) {
   if (!candidates.length) {
     return firstMatch(text, `${START}(?:number|no\\.?|నంబరు|నంబర్|संख्या|नंबर)\\s*(?:is|:)?\\s*(\\d{2,3})(?!\\d)`);
   }
+  for (let i = 1; i < candidates.length; i++) {
+    if (CORRECTION.test(ascii.slice(candidates[i - 1].e, candidates[i].s))) {
+      candidates[i].score += 3;
+      candidates[i - 1].score -= 3;
+    }
+  }
   const best = candidates.sort((a, b) => b.score - a.score || a.s - b.s)[0];
   return { value: text.slice(best.s, best.e), quote: text.slice(wordsBefore(text, best.s, 3), best.e).trim() };
 }
@@ -266,11 +280,11 @@ function findDetails(text, hints) {
 }
 
 export function extractFacts(text, type) {
+  if (!isForm(type)) throw new Error(`Unknown letter type: ${type}`);
   const form = LETTER_TYPES[type];
-  if (!form) throw new Error(`Unknown letter type: ${type}`);
   const hints = form.hints || {};
   const keys = new Set(form.fields.map((f) => f.key));
-  const source = String(text || '').normalize('NFC');
+  const source = spokenNumbers(String(text || '').normalize('NFC'));
   const out = {};
   const put = (key, hit) => {
     if (keys.has(key) && hit && hit.value && !out[key]) out[key] = fact(hit.value, hit.quote, 'speech');
@@ -292,9 +306,43 @@ export function extractFacts(text, type) {
   put('age', findAge(source));
   put('reference_number', findReference(source));
   put('details', findDetails(source, hints));
+  if (out.details) out.details = trimDetails(out, hints);
   return out;
+}
+
+const MAX_DETAIL_WORDS = 25;
+
+function trimDetails(out, hints) {
+  let value = out.details.value;
+  let cut = 0;
+  for (const key of ['name', 'student_name', 'village', 'mandal', 'district', 'office']) {
+    const quote = out[key] && out[key].quote;
+    const at = quote ? value.indexOf(quote) : -1;
+    if (at >= 0) cut = Math.max(cut, at + quote.length);
+  }
+  const rest = value.slice(cut).replace(/^[\s,.;:।-]+/u, '');
+  if (cut && rest && hints.details.test(rest)) value = rest;
+  const words = value.split(/\s+/u);
+  if (words.length > MAX_DETAIL_WORDS) {
+    const hit = words.findIndex((w) => hints.details.test(w));
+    const start = Math.max(0, Math.min(hit < 0 ? 0 : hit - 8, words.length - MAX_DETAIL_WORDS));
+    value = words.slice(start, start + MAX_DETAIL_WORDS).join(' ');
+  }
+  return value === out.details.value ? out.details : fact(value, value, 'speech');
 }
 
 export function looksUnclear(text) {
   return normalize(text).split(' ').filter(Boolean).length < 3;
+}
+
+export function suggestForm(text, current) {
+  const said = String(text || '').normalize('NFC');
+  const hits = (form) => (form && form.hints && form.hints.topic ? (said.match(new RegExp(form.hints.topic.source, 'giu')) || []).length : 0);
+  if (!said.trim() || !isForm(current) || hits(LETTER_TYPES[current]) > 0) return null;
+  let best = null;
+  for (const form of Object.values(LETTER_TYPES)) {
+    const n = hits(form);
+    if (form.id !== current && n > 0 && (!best || n > best.n)) best = { id: form.id, n };
+  }
+  return best ? best.id : null;
 }

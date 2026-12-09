@@ -95,3 +95,17 @@ test('nothing is found in empty or unrelated speech', () => {
   assert.ok(looksUnclear('hello'));
   assert.ok(!looksUnclear('my name is Lakshmi Devi'));
 });
+
+test('the problem sentence drops the name and places and stays short', () => {
+  const said = 'naa peru ravi maadi kondapur village medak mandal pension raavatledu march nundi';
+  assert.equal(extractFacts(said, 'pension').details.value, 'pension raavatledu march nundi');
+  const long = 'pension not coming ' + 'and we have no money for food and medicines and my son works in the city and we cannot go to the office every day because it is far';
+  assert.ok(extractFacts(long, 'pension').details.value.split(' ').length <= 25);
+});
+
+test('a corrected ID and a denied place are not used', () => {
+  assert.equal(extractFacts('My pension ID is 4471 2290, sorry no, it is 4471 2299.', 'pension').reference_number.value, '4471 2299');
+  assert.equal(extractFacts('నా పింఛను ఐడి 1122 3344, కాదు, 1122 3355.', 'pension').reference_number.value, '1122 3355');
+  assert.equal(extractFacts('Naa peru Ravi. Medak mandal kaadu, Siddipet mandal.', 'pension').mandal.value, 'Siddipet');
+  assert.equal(extractFacts('मेरा नाम रवि है। ब्लॉक सादाबाद नहीं, ब्लॉक हाथरस।', 'pension').mandal.value, 'हाथरस');
+});

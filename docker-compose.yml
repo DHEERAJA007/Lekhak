@@ -11,4 +11,11 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LLM_PAID: ${LLM_PAID:-}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+    volumes:
+      - lekhak-data:/app/data
     restart: unless-stopped
+
+volumes:
+  lekhak-data:

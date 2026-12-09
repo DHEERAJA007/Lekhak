@@ -4,21 +4,21 @@
 
 @font-face {
   font-family: "Noto Sans";
-  src: url("/fonts/NotoSans.ttf") format("truetype");
-  font-weight: 100 900;
+  src: url("/fonts/NotoSans.woff2") format("woff2");
+  font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
   font-family: "Noto Sans Telugu";
-  src: url("/fonts/NotoSansTelugu.ttf") format("truetype");
-  font-weight: 100 900;
+  src: url("/fonts/NotoSansTelugu.woff2") format("woff2");
+  font-weight: 400 700;
   font-display: swap;
   unicode-range: U+0C00-0C7F, U+200C-200D, U+25CC, U+0964-0965;
 }
 @font-face {
   font-family: "Noto Sans Devanagari";
-  src: url("/fonts/NotoSansDevanagari.ttf") format("truetype");
-  font-weight: 100 900;
+  src: url("/fonts/NotoSansDevanagari.woff2") format("woff2");
+  font-weight: 400 700;
   font-display: swap;
   unicode-range: U+0900-097F, U+A8E0-A8FF, U+1CD0-1CFF, U+200C-200D, U+25CC;
 }
@@ -32,4 +32,8 @@
   flex-shrink: 0;
   fill: currentColor;
   vertical-align: middle;
+}
+
+[data-logo-glyph] {
+  font-family: "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans", sans-serif;
 }

@@ -171,7 +171,8 @@ export function skeleton(text) {
     .normalize('NFD')
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '')
-    .replace(/[aeiouyhw]/g, '')
+    .replace(/w/g, 'v')
+    .replace(/[aeiouyh]/g, '')
     .replace(/(.)\1+/g, '$1');
 }
 
@@ -267,11 +268,27 @@ export function tidyForLetter(key, value) {
 export function knownWords(value, lang) {
   const dict = lang === 'en' ? DICT : lang === 'hi' ? TE_HI_MAP : HI_TE_MAP;
   const words = String(value).normalize('NFC').split(/\s+/u).filter(Boolean);
-  return words.length > 0 && words.every((w) => dict.has(w) || scriptOf(w) === 'en' || scriptOf(w) === lang);
+  return words.length > 0 && words.every((w) => dict.has(w) || /^[0-9]+$/.test(w) || scriptOf(w) === lang || (lang !== 'en' && fromEnglish(w, lang)));
+}
+
+const EN_TO = { te: new Map(), hi: new Map() };
+for (const [k, v] of Object.entries(WORDS)) {
+  const lang = scriptOf(k);
+  if (v && EN_TO[lang] && !EN_TO[lang].has(v.toLowerCase())) EN_TO[lang].set(v.toLowerCase(), k.normalize('NFC'));
+}
+
+function fromEnglish(word, lang) {
+  return EN_TO[lang].get(word.toLowerCase().replace(/[.,]+$/u, '')) || null;
 }
 
 export function valueForLetter(value, lang) {
   const from = scriptOf(value);
+  if (from === 'en' && lang !== 'en') {
+    return String(value)
+      .split(/(\s+)/u)
+      .map((w) => (/\s/u.test(w) || !w ? w : fromEnglish(w, lang) || w))
+      .join('');
+  }
   if (from === lang || from === 'en') return lang === 'en' ? toAsciiDigits(value) : value;
   if (lang === 'en') return toEnglishValue(value);
   if (lang === 'hi') return convertWords(value, TE_HI_MAP, teluguWordToHindi);

@@ -11,7 +11,7 @@ export function checkFact(key, f, transcript) {
   if (!normalize(transcript).includes(normalize(f.quote))) {
     return { ok: false, reason: 'quote-not-in-speech' };
   }
-  if (!supportedBy(f.value, f.quote)) return { ok: false, reason: 'value-not-in-quote' };
+  if (!supportedBy(f.value, f.quote, { wholeId: key === 'reference_number' })) return { ok: false, reason: 'value-not-in-quote' };
   return { ok: true };
 }
 

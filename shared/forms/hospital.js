@@ -53,6 +53,7 @@ export default {
     t('The medicines you take now', 'మీరు ఇప్పుడు వాడుతున్న మందులు', 'आप अभी जो दवाइयाँ लेते हैं'),
   ],
   hints: {
+    topic: /hospital|doctor|fever|\bphc\b|ఆసుపత్రి|డాక్టర్|జ్వరం|अस्पताल|डॉक्टर|बुखार/iu,
     details:
       /pain|fever|cough|vomit|sugar|\bbp\b|breath|headache|stomach|injury|swelling|noppi|jvaram|jwaram|daggu|నొప్పి|జ్వరం|దగ్గు|వాంతులు|షుగర్|తలనొప్పి|కడుపు|దెబ్బ|వాపు|दर्द|बुखार|खांसी|खाँसी|उल्टी|शुगर|चक्कर|पेट|चोट|सूजन/iu,
     office: {

@@ -1,7 +1,7 @@
 import { extractWithLLM } from './llm.js';
 import { extractFacts } from '../shared/extract.js';
 import { groundFacts } from '../shared/validator.js';
-import { toAsciiDigits, spokenDigits, normalize } from '../shared/text.js';
+import { toAsciiDigits, spokenDigits, spokenNumbers, normalize } from '../shared/text.js';
 import { fieldsFor } from '../shared/letters.js';
 import { tidyForLetter } from '../shared/translit.js';
 
@@ -10,7 +10,7 @@ function tidyNumbers(facts, type) {
     const found = facts[f.key];
     if ((f.kind !== 'number' && f.kind !== 'amount') || !found) continue;
     if (!/[0-9౦-౯०-९]/u.test(found.value)) {
-      const asDigits = toAsciiDigits(spokenDigits(found.value)).match(/\d[\d ]*\d|\d/);
+      const asDigits = toAsciiDigits(spokenDigits(spokenNumbers(found.value))).match(/\d[\d ]*\d|\d/);
       facts[f.key] = asDigits ? { ...found, value: asDigits[0] } : null;
       continue;
     }

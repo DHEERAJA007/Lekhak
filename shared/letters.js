@@ -2,7 +2,9 @@ import { hasValue } from './facts.js';
 import { FORMS } from './forms/index.js';
 import { t } from './forms/common.js';
 
-export const LETTER_TYPES = Object.fromEntries(FORMS.map((form) => [form.id, form]));
+export const LETTER_TYPES = Object.assign(Object.create(null), Object.fromEntries(FORMS.map((form) => [form.id, form])));
+
+export const isForm = (type) => typeof type === 'string' && Object.hasOwn(LETTER_TYPES, type);
 
 export const CHECKLIST_NOTE = t(
   'General list. Please confirm with the office.',
@@ -13,9 +15,8 @@ export const CHECKLIST_NOTE = t(
 export const TYPE_KEYS = Object.keys(LETTER_TYPES);
 
 export function fieldsFor(type) {
-  const letter = LETTER_TYPES[type];
-  if (!letter) throw new Error(`Unknown letter type: ${type}`);
-  return letter.fields;
+  if (!isForm(type)) throw new Error(`Unknown letter type: ${type}`);
+  return LETTER_TYPES[type].fields;
 }
 
 export function fieldKeys(type) {

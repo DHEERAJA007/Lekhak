@@ -36,6 +36,7 @@ export default {
     t('Copy of bank passbook first page', 'బ్యాంకు పాస్‌బుక్ మొదటి పేజీ కాపీ', 'बैंक पासबुक के पहले पन्ने की प्रति'),
   ],
   hints: {
+    topic: /mgnrega|nrega|upadhi|job card|ఉపాధి హామీ|జాబ్ కార్డు|मनरेगा|जॉब कार्ड/iu,
     details: /not paid|not received|pending|wages|kooli|raaledu|కూలి|రాలేదు|అందలేదు|పెండింగ్|मज़दूरी|मजदूरी|नहीं मिल|बकाया/iu,
   },
   letter: {

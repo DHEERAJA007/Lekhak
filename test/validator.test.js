@@ -76,3 +76,31 @@ test('a clean letter passes the validator unchanged', () => {
   assert.deepEqual(issues, []);
   assert.equal(letterText(checked), letterText(letter));
 });
+
+test('attack: cut, reordered or partial values are refused', async () => {
+  const { checkFact } = await import('../shared/validator.js');
+  const { fact } = await import('../shared/facts.js');
+  const said = 'My name is Ravi Kumar. Pension 2016 rupees. ID 4471 2290. Since March 2025. నా ఆఫీసు ఎంపీడీఓ కార్యాలయానికి';
+  const ok = (key, value, quote) => checkFact(key, fact(value, quote, 'speech'), said).ok;
+  assert.equal(ok('amount', '16', 'Pension 2016 rupees'), false);
+  assert.equal(ok('amount', '201', 'Pension 2016 rupees'), false);
+  assert.equal(ok('reference_number', '4471', 'ID 4471 2290'), false);
+  assert.equal(ok('reference_number', '2290 4471', 'ID 4471 2290'), false);
+  assert.equal(ok('date', 'March 202', 'Since March 2025'), false);
+  assert.equal(ok('name', 'Ra', 'My name is Ravi Kumar'), false);
+  assert.equal(ok('name', 'Kumar Ravi', 'My name is Ravi Kumar'), false);
+});
+
+test('attack: honest values in other spellings still pass', async () => {
+  const { checkFact } = await import('../shared/validator.js');
+  const { fact } = await import('../shared/facts.js');
+  const said = 'My name is Ravi Kumar. Pension 2016 rupees. ID 4471 2290. Since March 2025. ఎంపీడీఓ కార్యాలయానికి లేఖ. 15/01/2026';
+  const ok = (key, value, quote) => checkFact(key, fact(value, quote, 'speech'), said).ok;
+  assert.equal(ok('amount', '2016', 'Pension 2016 rupees'), true);
+  assert.equal(ok('reference_number', '4471 2290', 'ID 4471 2290'), true);
+  assert.equal(ok('reference_number', '44712290', 'ID 4471 2290'), true);
+  assert.equal(ok('date', 'March 2025', 'Since March 2025'), true);
+  assert.equal(ok('date', '15/01/2026', '15/01/2026'), true);
+  assert.equal(ok('name', 'Ravi Kumar', 'My name is Ravi Kumar'), true);
+  assert.equal(ok('office', 'ఎంపీడీఓ కార్యాలయం', 'ఎంపీడీఓ కార్యాలయానికి'), true);
+});

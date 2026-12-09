@@ -47,7 +47,10 @@ test('numbers spoken as words become digits, in Hindi, Telugu and English', () =
   const f = valueFromAnswer('reference_number', said, 'pension');
   assert.equal(f.value, '1 2 3');
   assert.ok(checkFact('reference_number', f, said).ok);
-  assert.equal(valueFromAnswer('reference_number', 'ఒకటి రెండు మూడు నాలుగు', 'pension').value, '1 2 3 4');
+  assert.equal(valueFromAnswer('reference_number', 'ఒకటి రెండు మూడు నాలుగు', 'pension').value, '1234');
+  assert.ok(checkFact('reference_number', valueFromAnswer('reference_number', 'ఒకటి రెండు మూడు నాలుగు', 'pension'), 'ఒకటి రెండు మూడు నాలుగు').ok);
+  assert.equal(valueFromAnswer('amount', 'రెండు వేల పదహారు రూపాయలు', 'pension').value, '2016');
+  assert.equal(valueFromAnswer('amount', 'पंद्रह सौ रुपये', 'pension').value, '1500');
   assert.equal(valueFromAnswer('reference_number', 'one two three', 'pension').value, '1 2 3');
   assert.equal(valueFromAnswer('reference_number', 'मेरा पेंशन आईडी नंबर 1 2 3', 'pension').value, '1 2 3');
   assert.equal(valueFromAnswer('reference_number', '4471 2290', 'pension').value, '4471 2290');

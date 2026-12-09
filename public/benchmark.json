@@ -1,30 +1,44 @@
 {
+  "hard-ai": {
+    "stories": 20,
+    "percent": 96.6,
+    "invented": 0,
+    "blocked": 6,
+    "date": "2026-12-08T08:51:42.798Z"
+  },
+  "hard-rules": {
+    "stories": 20,
+    "percent": 89.9,
+    "invented": 0,
+    "blocked": 0,
+    "date": "2026-12-08T09:10:32.535Z"
+  },
   "holdout-ai": {
     "stories": 16,
     "percent": 98.4,
     "invented": 0,
     "blocked": 0,
-    "date": "2026-12-06T11:42:52.959Z"
+    "date": "2026-12-08T07:54:46.365Z"
   },
   "holdout-rules": {
     "stories": 16,
     "percent": 95.9,
     "invented": 0,
     "blocked": 0,
-    "date": "2026-12-06T12:00:15.550Z"
+    "date": "2026-12-08T08:49:17.125Z"
   },
   "tuning-ai": {
     "stories": 50,
-    "percent": 100,
+    "percent": 99.7,
     "invented": 0,
-    "blocked": 8,
-    "date": "2026-12-06T11:41:23.161Z"
+    "blocked": 5,
+    "date": "2026-12-08T07:53:16.800Z"
   },
   "tuning-rules": {
     "stories": 50,
     "percent": 99.2,
     "invented": 0,
     "blocked": 0,
-    "date": "2026-12-06T12:00:12.225Z"
+    "date": "2026-12-08T08:49:16.890Z"
   }
 }
