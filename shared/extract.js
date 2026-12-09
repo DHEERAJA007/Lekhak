@@ -117,11 +117,35 @@ function cleanWord(w) {
   return w.replace(/[^\p{L}\p{M}.'’-]/gu, '').replace(/[.]+$/u, '');
 }
 
+const FILLERS = new Set(
+  [
+    'అంటే', 'అండి', 'అదీ', 'అదే', 'మరి', 'ఏంటంటే', 'జీ', 'जी', 'मतलब', 'देखिए', 'देखो', 'यानी', 'अरे', 'हाँ', 'हां',
+    'um', 'umm', 'uh', 'like', 'actually', 'basically', 'sir', 'madam', 'andi', 'ante', 'matlab', 'dekhiye', 'ji',
+  ].map((w) => w.normalize('NFC')),
+);
+
+export function stripFillers(value) {
+  const words = String(value || '').trim().split(/\s+/u);
+  const filler = (w) => FILLERS.has(cleanWord(w).toLowerCase());
+  while (words.length > 1 && filler(words[0])) words.shift();
+  while (words.length > 1 && filler(words[words.length - 1])) words.pop();
+  return words.join(' ');
+}
+
 function takeWords(rest, max = 3) {
   const out = [];
-  for (const raw of rest.trim().split(/\s+/u)) {
+  const raws = rest.trim().split(/\s+/u);
+  for (let i = 0; i < raws.length; i++) {
+    const raw = raws[i];
     const w = cleanWord(raw);
-    if (!w || STOP_WORDS.has(w.toLowerCase()) || out.length === max) break;
+    const lower = w.toLowerCase();
+    if (FILLERS.has(lower)) {
+      if (out.length) break;
+      continue;
+    }
+    if (!w || STOP_WORDS.has(lower) || PLACE_WORDS.has(lower) || out.length === max) break;
+    const next = cleanWord(raws[i + 1] || '').toLowerCase();
+    if (out.length && !/[,.!?।]$/u.test(raw) && PLACE_WORDS.has(next) && !/[ऀ-ॿ]/u.test(next)) break;
     out.push(w);
     if (/[,.!?।]$/u.test(raw)) break;
   }
@@ -144,15 +168,32 @@ function afterTrigger(text, triggers, fillers) {
   const value = takeWords(rest);
   if (!value) return null;
   let end = text.length - rest.length;
+  const from = text.indexOf(value.split(' ')[0], end);
   for (const word of value.split(' ')) end = text.indexOf(word, end) + word.length;
-  return { value, quote: text.slice(best.i, end).trim() };
+  return { value, quote: text.slice(best.i, end).trim(), from, to: end };
+}
+
+const overlaps = (h, used) => used.some(([a, b]) => h.from < b && a < h.to);
+
+const PROXY_PATTERNS = [
+  [`(?:[Ff]or|[Oo]n behalf of)\\s+my\\s+(?:mother|father|mom|dad|wife|husband|son|daughter|grandmother|grandfather)(?:\\s+(?:named|called))?,?\\s+([\\p{Lu}][\\p{Ll}]+(?:\\s+[\\p{Lu}][\\p{Ll}]+){0,2})`, 'u'],
+  [`(?:अपनी|अपने|मेरी|मेरे)\\s+(?:माँ|मां|माता|माताजी|पिता|पिताजी|पत्नी|पति|बेटी|बेटे|दादी|दादा|नानी|नाना)\\s+(${WORD}(?:\\s+${WORD})?)\\s+(?:के\\s+लिए|की\\s+तरफ़?\\s+से)`],
+  [`మా\\s+(?:అమ్మ|నాన్న|అమ్మమ్మ|నానమ్మ|తాత|భార్య|భర్త)\\s+(${WORD}(?:\\s+${WORD})?)\\s+(?:కోసం|తరఫున)`],
+];
+
+function findProxyName(text) {
+  for (const [source, flags] of PROXY_PATTERNS) {
+    const hit = firstMatch(text, source, flags);
+    if (hit && usable(hit.value)) return hit;
+  }
+  return null;
 }
 
 const PLACE_WORD = "[\\p{L}\\p{M}](?:[\\p{L}\\p{M}.'’-]*[\\p{L}\\p{M}])?";
 const usable = (v) => v && !/[.,!?।:;]$/u.test(v) && !STOP_WORDS.has(v.toLowerCase());
 
-function findPlace(text, { after, before }) {
-  const ok = (h) => usable(h.value) && !DENIED.test(text.slice(h.end));
+function findPlace(text, { after, before }, used = []) {
+  const ok = (h) => usable(h.value) && !DENIED.test(text.slice(h.end)) && !overlaps(h, used);
   const hit = allMatches(text, `${START}(${PLACE_WORD})\\s+(?:${after})(?:లో|లోని|కి|కు|ం)?${END}`).find(ok);
   if (hit) return /^\p{Lu}/u.test(hit.value) ? widenLeft(text, hit, capitalWord) : hit;
   const next = allMatches(text, `${START}(?:${before})(?:\\s+(?:is|name is|peru|పేరు|का नाम))?\\s+(${PLACE_WORD})`).find(ok);
@@ -170,19 +211,29 @@ function findOffice(text, hints) {
       (own.names && qualified(firstMatch(text, `${START}((?:[\\p{Lu}][\\p{L}]*\\s+)?(?:${own.names})(?:\\s+[\\p{Lu}][\\p{L}]*)?)${END}`, 'u')));
     if (hit || !own.names) return hit;
   }
+  const pick = (source) => addressed(text, allMatches(text, source));
   const name = `(?:${OFFICE_NAMES})(?:\\s+(?:${OFFICE_RANKS}))?`;
-  const withWord = firstMatch(text, `${START}(${name}\\s+(?:${OFFICE_WORDS}))${END}`);
+  const withWord = pick(`${START}(${name}\\s+(?:${OFFICE_WORDS}))${END}`);
   if (withWord) return qualified(withWord);
-  const teWord = firstMatch(text, `${START}(${name})\\s+(${OFFICE_WORDS_TE})${END}`);
+  const teWord = pick(`${START}(${name})\\s+(${OFFICE_WORDS_TE})${END}`);
   if (teWord) {
     const base = teWord.quote.includes('కార్యాలయ') ? 'కార్యాలయం' : 'ఆఫీసు';
     return qualified({ ...teWord, value: `${teWord.value} ${base}` });
   }
-  const named = firstMatch(text, `${START}(${name})${END}`);
+  const named = pick(`${START}(${name})${END}`);
   if (named) return qualified(named);
   const te = firstMatch(text, `${START}(${WORD})\\s+(?:కార్యాలయ|ఆఫీసు|ఆఫీస్)`);
   if (te && !STOP_WORDS.has(te.value.toLowerCase())) return te;
-  return qualified(firstMatch(text, `${START}(${WORD}\\s+(?:कार्यालय|दफ़्तर|दफ्तर|ऑफिस))`));
+  return qualified(pick(`${START}(${WORD}\\s+(?:कार्यालय|दफ़्तर|दफ्तर|ऑफिस))`));
+}
+
+const ADDRESSED_BEFORE = /(?:write|letter|addressed|send it|రాయాలి|లేఖ|लिखना|पत्र|सेवा में)[^.!?।]{0,30}$/iu;
+const ADDRESSED_AFTER = /^\s*(?:ki|ku|కి|కు|కార్యాలయానికి|को|के\s+लिए|ke\s+liye)(?![\p{L}\p{M}])/iu;
+
+function addressed(text, hits) {
+  if (hits.length < 2) return hits[0] || null;
+  const score = (h) => (ADDRESSED_BEFORE.test(text.slice(Math.max(0, h.start - 40), h.start)) ? 1 : 0) + (ADDRESSED_AFTER.test(text.slice(h.end)) ? 1 : 0);
+  return hits.reduce((best, h) => (score(h) > score(best) ? h : best));
 }
 
 function findAge(text) {
@@ -291,10 +342,17 @@ export function extractFacts(text, type) {
   };
   if (!source.trim()) return out;
 
-  put('student_name', afterTrigger(source, STUDENT_TRIGGERS, STUDENT_FILLERS));
+  const used = [];
+  const take = (key, hit) => {
+    if (hit && hit.value && keys.has(key) && !out[key] && hit.from !== undefined) used.push([hit.from, hit.to]);
+    put(key, hit);
+  };
+  take('student_name', afterTrigger(source, STUDENT_TRIGGERS, STUDENT_FILLERS));
+  const proxy = keys.has('student_name') ? null : findProxyName(source);
   const weak = afterTrigger(source, WEAK_NAME_TRIGGERS);
-  put('name', afterTrigger(source, NAME_TRIGGERS) || (weak && /^\p{Lu}/u.test(weak.value) ? weak : null));
-  for (const [key, words] of Object.entries(PLACES)) put(key, findPlace(source, words));
+  take('name', proxy || afterTrigger(source, NAME_TRIGGERS) || (weak && /^\p{Lu}/u.test(weak.value) ? weak : null));
+  if (proxy && out.name) out.name = { ...out.name, proxy: true };
+  for (const [key, words] of Object.entries(PLACES)) take(key, findPlace(source, words, used));
   put('office', findOffice(source, hints));
   for (const person of [out.student_name, out.name]) {
     if (out.office && person && out.office.value.startsWith(`${person.value} `)) {

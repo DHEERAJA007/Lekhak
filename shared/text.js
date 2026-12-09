@@ -54,6 +54,13 @@ const VALUE_OF = new Map([
 ]);
 const SCALE_OF = new Map(SCALE_WORDS.flatMap(([n, ...words]) => words.map((w) => [w.normalize('NFC'), n])));
 const TRAIL = /[.,!?।]+$/u;
+const MONTH_WORDS = new Set(
+  [
+    'january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
+    'జనవరి', 'ఫిబ్రవరి', 'మార్చి', 'ఏప్రిల్', 'మే', 'జూన్', 'జూలై', 'జులై', 'ఆగస్టు', 'ఆగస్ట్', 'సెప్టెంబర్', 'సెప్టెంబరు', 'అక్టోబర్', 'అక్టోబరు', 'నవంబర్', 'నవంబరు', 'డిసెంబర్', 'డిసెంబరు',
+    'जनवरी', 'फ़रवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'सितम्बर', 'अक्टूबर', 'अक्तूबर', 'नवंबर', 'नवम्बर', 'दिसंबर', 'दिसम्बर',
+  ].map((w) => w.normalize('NFC')),
+);
 const bare = (w) => w.normalize('NFC').toLowerCase().replace(TRAIL, '');
 
 function runValue(words) {
@@ -88,6 +95,12 @@ export function spokenNumbers(input) {
     const words = run.map((k) => bare(parts[k]));
     const hasScale = words.some((w) => SCALE_OF.has(w));
     const digitsOnly = words.every((w) => DIGIT_WORDS.some(([d, ...ws]) => ws.includes(w)));
+    const dayOfMonth = run.length === 1 && MONTH_WORDS.has(bare(parts[run[0] + 2] || '')) && VALUE_OF.get(words[0]) >= 1 && VALUE_OF.get(words[0]) <= 31;
+    if (dayOfMonth) {
+      out.push(String(VALUE_OF.get(words[0])) + (parts[run[0]].match(TRAIL) || [''])[0]);
+      i = run[0] + 1;
+      continue;
+    }
     const replace = run.length && (hasScale || (digitsOnly && run.length >= 4) || (!digitsOnly && run.length >= 2));
     if (!replace) {
       out.push(parts[i]);

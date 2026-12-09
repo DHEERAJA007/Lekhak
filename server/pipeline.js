@@ -1,5 +1,5 @@
 import { extractWithLLM } from './llm.js';
-import { extractFacts } from '../shared/extract.js';
+import { extractFacts, stripFillers } from '../shared/extract.js';
 import { groundFacts } from '../shared/validator.js';
 import { toAsciiDigits, spokenDigits, spokenNumbers, normalize } from '../shared/text.js';
 import { fieldsFor } from '../shared/letters.js';
@@ -39,8 +39,8 @@ export async function findFacts(llm, text, type) {
       for (const [key, f] of Object.entries(checked.facts)) {
         if (!f) continue;
         const mine = rules[key];
-        const fuller = mine && mine.value.length > f.value.length && normalize(mine.value).startsWith(normalize(f.value));
-        if (!fuller) facts[key] = f;
+        const fuller = mine && normalize(mine.value).length > normalize(f.value).length && normalize(mine.value).includes(normalize(f.value));
+        if (!fuller && !(mine && mine.proxy)) facts[key] = f;
       }
       mode = 'llm';
     } catch (err) {
@@ -50,8 +50,13 @@ export async function findFacts(llm, text, type) {
     }
   }
 
+  if (facts.date) facts.date = { ...facts.date, value: spokenNumbers(facts.date.value) };
   for (const key of ['office', 'date']) {
     if (facts[key]) facts[key] = { ...facts[key], value: tidyForLetter(key, facts[key].value) };
+  }
+  for (const key of ['name', 'student_name']) {
+    const value = facts[key] && stripFillers(facts[key].value);
+    if (value) facts[key] = { ...facts[key], value };
   }
   return { mode, notice, facts: tidyNumbers(facts, type), blocked };
 }

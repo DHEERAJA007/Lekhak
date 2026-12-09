@@ -109,3 +109,20 @@ test('a corrected ID and a denied place are not used', () => {
   assert.equal(extractFacts('Naa peru Ravi. Medak mandal kaadu, Siddipet mandal.', 'pension').mandal.value, 'Siddipet');
   assert.equal(extractFacts('मेरा नाम रवि है। ब्लॉक सादाबाद नहीं, ब्लॉक हाथरस।', 'pension').mandal.value, 'हाथरस');
 });
+
+test('natural speech: fillers, run-on names, two offices, speaking for someone, day in words', () => {
+  const f = (t, k, type = 'pension') => extractFacts(t, type)[k]?.value;
+  assert.equal(f('నా పేరు అంటే సావిత్రి అండి. మాది ఆలేరు గ్రామం.', 'name'), 'సావిత్రి');
+  assert.equal(f('जी देखिए, मेरा नाम जी सुनीता यादव है।', 'name'), 'सुनीता यादव');
+  assert.equal(f('my name is ravi kumar kondapur village medak mandal', 'name'), 'ravi kumar');
+  assert.equal(f('मेरा नाम शिव कुमार गाँव रसूलपुर ब्लॉक मलिहाबाद ज़िला लखनऊ', 'village'), 'रसूलपुर');
+  assert.equal(f('मेरा नाम शिव कुमार गाँव रसूलपुर ब्लॉक मलिहाबाद ज़िला लखनऊ', 'mandal'), 'मलिहाबाद');
+  assert.equal(f('Kodangal village, Kodangal mandal.', 'mandal'), 'Kodangal');
+  assert.equal(f('I went to the Collector office but they sent me to the MPDO office. Please write to the MPDO office.', 'office'), 'MPDO office');
+  assert.equal(f('मैं तहसील कार्यालय गया था। यह पत्र बिजली कार्यालय के लिए है।', 'office', 'electricity'), 'बिजली कार्यालय');
+  assert.equal(f('I am Kiran, calling for my father Ramaiah. His pension stopped.', 'name'), 'Ramaiah');
+  assert.equal(f('मेरा नाम मोहन है, मैं अपनी माँ कमला देवी के लिए बोल रहा हूँ।', 'name', 'hospital'), 'कमला देवी');
+  assert.equal(f('నా పేరు వెంకటేష్. మా అమ్మాయి పేరు స్వప్న.', 'name', 'school'), 'వెంకటేష్');
+  assert.equal(f('పదిహేను మార్చి 2025 నుండి పింఛను రావడం లేదు', 'date'), '15 మార్చి 2025');
+  assert.equal(f('बीस अगस्त 2025 से पेंशन नहीं मिली', 'date'), '20 अगस्त 2025');
+});
