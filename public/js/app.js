@@ -68,7 +68,7 @@ let noticeTimer = null;
 function notice(message) {
   let box = $('notice');
   if (!box) {
-    box = el('div', 'fixed inset-x-0 bottom-0 z-50 p-gutter-md print:hidden');
+    box = el('div', 'fixed inset-x-0 top-0 z-50 p-gutter-md print:hidden');
     box.id = 'notice';
     box.setAttribute('role', 'status');
     box.addEventListener('click', () => (box.hidden = true));
@@ -210,7 +210,10 @@ function speakAll(items) {
   const missingLangs = [...new Set(items.filter((i) => !hasVoiceFor(i.lang) && !warnedVoice.has(i.lang)).map((i) => i.lang))];
   missingLangs.forEach((l) => warnedVoice.add(l));
   const missing = missingLangs.map((l) => LANG_NAMES[l]);
-  if (missing.length) notice(t('noVoice', { lang: missing.join(', '), text: '' }).replace(/[:：]\s*$/u, '.'));
+  if (missing.length) {
+    const langs = state.langChosen ? [state.lang] : ['te', 'hi', 'en'];
+    notice(langs.map((l) => translate(l, 'noVoice', { lang: missing.join(', '), text: '' }).replace(/[:：]\s*$/u, '.')).join(' '));
+  }
   for (const { text, lang } of items) {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = SPEECH_LANG[lang];
@@ -277,6 +280,7 @@ function render() {
   cycleLogo(name === 'welcome');
   clearInterval(thanksTimer);
   paintPrivacy();
+  paintLetterTitle(name);
   ENTER[name]();
   if (state.voice && AUTO_READ[name]) AUTO_READ[name]();
 }
@@ -360,9 +364,35 @@ function paintLangPills() {
   $('lang-continue').classList.toggle('opacity-50', !chosen);
   $('lang-continue').setAttribute('aria-disabled', String(!chosen));
 }
+function paintLetterTitle(name) {
+  const scr = document.querySelector(`[data-screen="${name}"] main`);
+  if (!scr) return;
+  let chip = scr.querySelector('[data-letter-title]');
+  if (!NEEDS_LETTER.includes(name) || !state.type) {
+    if (chip) chip.hidden = true;
+    return;
+  }
+  if (!chip) {
+    chip = el('p', 'self-start min-h-11 px-gutter-md py-gutter-xs bg-surface-muted border-2 border-outline rounded-full font-label text-label-md text-on-surface inline-flex items-center gap-gutter-xs');
+    chip.dataset.letterTitle = '';
+    scr.prepend(chip);
+  }
+  chip.hidden = false;
+  chip.replaceChildren(icon(LETTER_TYPES[state.type].icon, 'text-title-lg text-primary'), el('span', '', LETTER_TYPES[state.type].title[state.lang]));
+}
+
 function paintTypeCards() {
   const box = $('type-cards');
+  const resume = letterInProgress()
+    ? button(
+        'w-full min-h-14 bg-info-banner text-on-surface border-4 border-accent rounded-md p-gutter-md flex items-center gap-gutter-md text-left md:col-span-2 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary',
+        () => go(resumeScreen()),
+        icon('arrow_forward', 'text-headline-md text-primary'),
+        el('span', 'font-title text-title-lg text-on-surface', t('continueLetter', { title: LETTER_TYPES[state.type].title[state.lang] })),
+      )
+    : null;
   box.replaceChildren(
+    ...(resume ? [resume] : []),
     ...TYPE_KEYS.map((type) =>
       button(
         'w-full min-h-14 bg-surface text-on-surface border-2 border-outline rounded-md p-gutter-md flex items-center gap-gutter-md text-left active:border-4 active:border-primary active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary',
@@ -373,7 +403,18 @@ function paintTypeCards() {
     ),
   );
 }
+function letterInProgress() {
+  return Boolean(state.type) && (Boolean(state.speech || state.typed) || Object.entries(state.facts || {}).some(([k, f]) => k !== 'letter_date' && hasValue(f)));
+}
+
+function resumeScreen() {
+  if (state.approved) return 'print';
+  if (state.queue.length && state.qi < state.queue.length) return 'questions';
+  return Object.entries(state.facts || {}).some(([k, f]) => k !== 'letter_date' && hasValue(f)) ? 'review' : 'speak';
+}
+
 function startLetter(type) {
+  if (letterInProgress() && !state.counted && !window.confirm(t('confirmNew'))) return;
   state = { ...freshState(), ...prefs(), type, facts: { letter_date: letterDateFact() } };
   updatedLines = new Set();
   save();
@@ -401,7 +442,7 @@ function paintStatus() {
   $('llm-status').textContent = llmStatus.down
     ? t('serverDown')
     : llmStatus.enabled
-      ? t('aiMode', { provider: llmStatus.provider })
+      ? t('aiMode', { provider: PROVIDER_NAMES[llmStatus.provider] || llmStatus.provider })
       : t('simpleMode');
 }
 ENTER.home = () => {
@@ -737,28 +778,67 @@ function labelFor(key) {
   return f ? f.label[state.lang] : key;
 }
 
+function applyFix(key, text) {
+  const parsed = parseFix(text, { type: state.type, targetKey: key });
+  if (!parsed) {
+    notice(voiceError('not-understood'));
+    say(voiceError('not-understood'));
+    return false;
+  }
+  const before = currentLetter();
+  state.facts[parsed.key] = parsed.fact;
+  state.approved = false;
+  state.answers.push(text);
+  save();
+  const facts = { ...state.facts, letter_date: state.facts.letter_date || letterDateFact() };
+  updatedLines = new Set(rebuildForFact(before, facts, parsed.key).changed);
+  return true;
+}
+
+function showTyping(cardIds, key) {
+  const typed = $('fix-input') ? $('fix-input').value : '';
+  paintReview({ typing: cardIds, key });
+  if ($('fix-input')) {
+    $('fix-input').value = typed;
+    $('fix-input').focus();
+  }
+}
+
+function saveTypedFix(key) {
+  const text = ($('fix-input') ? $('fix-input').value : '').trim();
+  if (!text) return;
+  stopListening();
+  applyFix(key, text);
+  paintReview();
+}
+
+function typeFixRow(key) {
+  const input = Object.assign(
+    el('input', 'flex-1 min-w-0 min-h-14 bg-surface text-on-surface border-2 border-outline rounded-md px-gutter-md font-body text-body-md focus:border-primary focus:ring-0'),
+    { type: 'text', id: 'fix-input', maxLength: 200, autocomplete: 'off', placeholder: key ? labelFor(key) : t('typeFixAny') },
+  );
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') saveTypedFix(key);
+  });
+  const label = el('label', 'font-label text-label-md text-on-surface', t('typeFix'));
+  label.htmlFor = 'fix-input';
+  return el(
+    'div',
+    'flex flex-col gap-gutter-xs',
+    label,
+    el(
+      'div',
+      'flex gap-gutter-sm',
+      input,
+      button(BTN_FIX, () => saveTypedFix(key), icon('check_circle'), el('span', '', t('saveFix'))),
+    ),
+  );
+}
+
 function fixDetail(key, cardIds) {
   stopListening();
-  const apply = (text) => {
-    if (!text) return;
-    const parsed = parseFix(text, { type: state.type, targetKey: key });
-    if (!parsed) {
-      notice(voiceError('not-understood'));
-      say(voiceError('not-understood'));
-      return;
-    }
-    const before = currentLetter();
-    state.facts[parsed.key] = parsed.fact;
-    state.approved = false;
-    state.answers.push(text);
-    save();
-    const facts = { ...state.facts, letter_date: state.facts.letter_date || letterDateFact() };
-    updatedLines = new Set(rebuildForFact(before, facts, parsed.key).changed);
-  };
   if (!Recognition) {
-    const typed = window.prompt(key ? labelFor(key) : t('sayCorrect'));
-    apply((typed || '').trim());
-    paintReview();
+    showTyping(cardIds, key);
     return;
   }
   paintReview({ listening: cardIds, key });
@@ -766,11 +846,15 @@ function fixDetail(key, cardIds) {
     continuous: false,
     onText: () => {},
     onEnd: (text) => {
-      apply(text.trim());
+      if (!text.trim()) {
+        showTyping(cardIds, key);
+        return;
+      }
+      applyFix(key, text.trim());
       paintReview();
     },
     onError: (code) => {
-      paintReview();
+      showTyping(cardIds, key);
       notice(voiceError(code === 'no-speech' ? 'unclear' : code));
     },
   });
@@ -811,6 +895,7 @@ function quoteBox(sources, listening) {
 
 function wordsCard({ ids, lines, body, readText, view }) {
   const listening = view.listening && ids.some((id) => view.listening.includes(id));
+  const typing = !listening && view.typing && ids.some((id) => view.typing.includes(id));
   const updated = !listening && ids.some((id) => updatedLines.has(id));
   const keys = [...new Set(lines.flatMap((l) => l.keys))];
   const missing = [...new Set(lines.flatMap((l) => l.missing).filter(Boolean))];
@@ -818,12 +903,14 @@ function wordsCard({ ids, lines, body, readText, view }) {
   const fixKey = missing[0] || (keys.length === 1 ? keys[0] : null);
 
   let cardClass = 'bg-surface border-2 border-outline';
-  if (listening) cardClass = 'bg-info-banner border-4 border-accent';
+  if (listening || typing) cardClass = 'bg-info-banner border-4 border-accent';
   else if (updated) cardClass = 'bg-surface border-4 border-success';
 
   let top = null;
   if (listening) {
     top = el('span', 'font-label text-label-sm text-outline-strong inline-flex items-center gap-gutter-xs', icon('mic'), view.key ? t('listeningFix', { label: labelFor(view.key) }) : t('listening'));
+  } else if (typing) {
+    top = el('span', 'font-label text-label-sm text-outline-strong inline-flex items-center gap-gutter-xs', icon('keyboard'), t('typeFix'));
   } else if (updated) {
     top = el(
       'span',
@@ -847,6 +934,7 @@ function wordsCard({ ids, lines, body, readText, view }) {
     top && el('div', 'flex items-center justify-between gap-gutter-sm', top),
     body,
     quoteBox(sources, listening),
+    (listening || typing) && typeFixRow(view.key),
     hint,
     el(
       'footer',
@@ -1161,6 +1249,7 @@ $('missing-add').addEventListener('click', () => {
 });
 ENTER.print = () => {
   $('print-notice').hidden = true;
+  if (!navigator.share) $('share-btn').querySelector('span').textContent = t('copyLetter');
   paintOfficeLang();
   paintPaper();
   paintApproval();
@@ -1169,13 +1258,11 @@ ENTER.print = () => {
 
 let thanksTimer = null;
 
-function finishLetter() {
+function leaveThanks() {
   clearInterval(thanksTimer);
-  state = { ...freshState(), ...prefs() };
-  save();
   go('home');
 }
-$('thanks-home').addEventListener('click', finishLetter);
+$('thanks-home').addEventListener('click', leaveThanks);
 ENTER.thanks = () => {
   const logo = document.querySelector('#loading svg.logo');
   if (logo && !$('thanks-logo').firstChild) $('thanks-logo').append(logo.cloneNode(true));
@@ -1184,7 +1271,7 @@ ENTER.thanks = () => {
   $('thanks-count').textContent = t('goingHome', { n: left });
   thanksTimer = setInterval(() => {
     left -= 1;
-    if (left <= 0) finishLetter();
+    if (left <= 0) leaveThanks();
     else $('thanks-count').textContent = t('goingHome', { n: left });
   }, 1000);
 };

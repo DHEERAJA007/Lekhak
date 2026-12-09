@@ -31,6 +31,11 @@ export const STRINGS = {
   ),
   formSwitchYes: s('Yes, switch', 'అవును, మార్చండి', 'हाँ, बदलें'),
   formSwitchNo: s('No, keep "{title}"', 'వద్దు, "{title}" నే ఉంచండి', 'नहीं, "{title}" ही रखें'),
+  copyLetter: s('Copy letter text', 'లేఖను కాపీ చేయండి', 'पत्र कॉपी करें'),
+  typeFix: s('Or type the correct words here', 'లేదా సరైన మాటలు ఇక్కడ టైప్ చేయండి', 'या सही शब्द यहाँ टाइप करें'),
+  typeFixAny: s('For example: village Kondapur', 'ఉదాహరణకు: గ్రామం కొండాపూర్', 'जैसे: गाँव रामपुर'),
+  saveFix: s('Save', 'సేవ్ చేయండి', 'सेव करें'),
+  continueLetter: s('Continue your letter: {title}', 'మీ లేఖ కొనసాగించండి: {title}', 'अपना पत्र जारी रखें: {title}'),
   missingWarn: s(
     '{n} detail(s) still missing: {list}. Add them now, or ask someone to write them on the empty lines.',
     'ఇంకా {n} వివరాలు లేవు: {list}. ఇప్పుడే చెప్పండి, లేదా ఖాళీ గీతల మీద ఎవరితోనైనా రాయించండి.',

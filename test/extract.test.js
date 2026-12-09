@@ -126,3 +126,18 @@ test('natural speech: fillers, run-on names, two offices, speaking for someone, 
   assert.equal(f('పదిహేను మార్చి 2025 నుండి పింఛను రావడం లేదు', 'date'), '15 మార్చి 2025');
   assert.equal(f('बीस अगस्त 2025 से पेंशन नहीं मिली', 'date'), '20 अगस्त 2025');
 });
+
+test('quotes keep the exact words said; durations and spoken IDs', () => {
+  const f = (t, k, type = 'pension') => extractFacts(t, type)[k];
+  const id = f('నా పింఛను ఐడి నాలుగు నాలుగు ఏడు ఒకటి రెండు రెండు తొమ్మిది సున్నా', 'reference_number');
+  assert.equal(id.value, '4471 2290');
+  assert.match(id.quote, /నాలుగు నాలుగు ఏడు/);
+  const date = f('పది జూలై 2025 నుండి నాకు పింఛను రావడం లేదు', 'date');
+  assert.equal(date.value, '10 జూలై 2025');
+  assert.equal(date.quote, 'పది జూలై 2025');
+  assert.equal(f('పది జూలై 2025 నుండి నాకు పింఛను రావడం లేదు', 'details').value, 'పది జూలై 2025 నుండి నాకు పింఛను రావడం లేదు');
+  assert.equal(f('నా పేరు రాములు. మూడు రోజులుగా జ్వరం.', 'date', 'hospital').quote, 'మూడు రోజులుగా');
+  assert.equal(f('मेरा नाम गुड्डी है। दस दिन से बुखार है।', 'date', 'hospital').value, '10 दिन से');
+  assert.equal(f('Pension stopped 3 months ago', 'date'), undefined);
+  assert.equal(f('This is Rukmini speaking, from Tandur.', 'name').value, 'Rukmini');
+});

@@ -57,11 +57,15 @@ export function unitFor(facts) {
   return (quote && UNITS.find((u) => u.said.test(quote))) || null;
 }
 
+const DURATION = /^(?:\d+|a|an|one)\s+(?:days?|weeks?|months?|years?)$/i;
+
 export function buildLetter(type, lang, facts) {
   const unit = unitFor(facts);
+  const forDuration = lang === 'en' && hasValue(facts.date) && DURATION.test(String(facts.date.value).trim());
   const lines = templateLines(type, lang)
     .filter((tl) => !tl.optional || placeholders(tl.text).every((k) => hasValue(facts[k])))
     .map((tl) => (unit ? { ...tl, text: tl.text.replace(MANDAL_WORD[lang], unit[lang]) } : tl))
+    .map((tl) => (forDuration ? { ...tl, text: tl.text.replace('since {date}', 'for the last {date}') } : tl))
     .map((tl) => fillLine(tl, facts));
 
   return { type, lang, lines, missing: unique(lines.flatMap((l) => l.missing)) };

@@ -6,7 +6,8 @@ test('Telugu names and places are written in English letters', () => {
   assert.equal(valueForLetter('లక్ష్మి దేవి', 'en'), 'Lakshmi Devi');
   assert.equal(valueForLetter('కొండాపూర్', 'en'), 'Kondapur');
   assert.equal(valueForLetter('మెదక్', 'en'), 'Medak');
-  assert.equal(valueForLetter('సంగారెడ్డి', 'en'), 'Sangareddi');
+  assert.equal(valueForLetter('సంగారెడ్డి', 'en'), 'Sangareddy');
+  assert.equal(valueForLetter('జయశంకర్ భూపాలపల్లి', 'en'), 'Jayashankar Bhupalpally');
 });
 
 test('Hindi names and places drop the silent a', () => {

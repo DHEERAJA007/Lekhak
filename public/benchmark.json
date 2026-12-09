@@ -8,10 +8,10 @@
   },
   "fresh-rules": {
     "stories": 12,
-    "percent": 98.9,
+    "percent": 100,
     "invented": 0,
     "blocked": 0,
-    "date": "2026-12-09T08:32:21.836Z"
+    "date": "2026-12-09T08:45:41.897Z"
   },
   "hard-ai": {
     "stories": 20,
@@ -22,10 +22,10 @@
   },
   "hard-rules": {
     "stories": 20,
-    "percent": 97.3,
+    "percent": 98,
     "invented": 0,
     "blocked": 0,
-    "date": "2026-12-09T08:30:12.935Z"
+    "date": "2026-12-09T08:45:42.179Z"
   },
   "holdout-ai": {
     "stories": 16,
@@ -36,10 +36,10 @@
   },
   "holdout-rules": {
     "stories": 16,
-    "percent": 95.9,
+    "percent": 98.4,
     "invented": 0,
     "blocked": 0,
-    "date": "2026-12-09T08:32:21.408Z"
+    "date": "2026-12-09T08:45:41.627Z"
   },
   "tuning-ai": {
     "stories": 50,
@@ -50,9 +50,9 @@
   },
   "tuning-rules": {
     "stories": 50,
-    "percent": 99.2,
+    "percent": 99.7,
     "invented": 0,
     "blocked": 0,
-    "date": "2026-12-09T08:32:21.076Z"
+    "date": "2026-12-09T08:45:36.862Z"
   }
 }

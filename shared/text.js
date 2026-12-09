@@ -54,6 +54,14 @@ const VALUE_OF = new Map([
 ]);
 const SCALE_OF = new Map(SCALE_WORDS.flatMap(([n, ...words]) => words.map((w) => [w.normalize('NFC'), n])));
 const TRAIL = /[.,!?।]+$/u;
+const DURATION_WORDS = new Set(
+  [
+    'day', 'days', 'week', 'weeks', 'month', 'months', 'year', 'years',
+    'rojula', 'rojuluga', 'rojulu', 'varaluga', 'nelaluga', 'nelala', 'samvatsaraluga', 'din', 'hafte', 'mahine', 'saal',
+    'రోజు', 'రోజులు', 'రోజులుగా', 'రోజుల', 'రోజుల్నుంచి', 'వారం', 'వారాలు', 'వారాలుగా', 'వారాల', 'నెల', 'నెలలు', 'నెలలుగా', 'నెలల', 'సంవత్సరం', 'సంవత్సరాలు', 'సంవత్సరాలుగా', 'ఏళ్లుగా',
+    'दिन', 'दिनों', 'हफ़्ते', 'हफ्ते', 'हफ़्तों', 'हफ्तों', 'सप्ताह', 'महीने', 'महीनों', 'महीना', 'साल', 'सालों', 'वर्ष',
+  ].map((w) => w.normalize('NFC')),
+);
 const MONTH_WORDS = new Set(
   [
     'january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
@@ -78,8 +86,40 @@ function runValue(words) {
 }
 
 export function spokenNumbers(input) {
+  return spokenNumbersMapped(input).text;
+}
+
+export function originalText(mapped, original, piece) {
+  const at = mapped.text.indexOf(piece);
+  if (at < 0) return piece;
+  const end = at + piece.length;
+  const inside = mapped.pieces.filter((p) => p.o1 > at && p.o0 < end);
+  if (!inside.length) return piece;
+  const first = inside[0];
+  const last = inside[inside.length - 1];
+  const from = first.exact ? first.s0 + Math.max(0, Math.min(at - first.o0, first.s1 - first.s0)) : first.s0;
+  const to = last.exact ? last.s1 - Math.max(0, Math.min(last.o1 - end, last.s1 - last.s0)) : last.s1;
+  return original.slice(from, to).trim() || piece;
+}
+
+const groupDigits = (digits) => (digits.length >= 8 ? digits.match(/.{1,4}/g).join(' ') : digits);
+
+export function spokenNumbersMapped(input) {
   const parts = String(input ?? '').split(/(\s+)/u);
+  const starts = [];
+  let pos = 0;
+  for (const p of parts) {
+    starts.push(pos);
+    pos += p.length;
+  }
   const out = [];
+  const pieces = [];
+  let outLen = 0;
+  const emit = (str, first, last, exact) => {
+    pieces.push({ o0: outLen, o1: outLen + str.length, s0: starts[first], s1: starts[last] + parts[last].length, exact });
+    out.push(str);
+    outLen += str.length;
+  };
   let i = 0;
   while (i < parts.length) {
     const run = [];
@@ -95,24 +135,27 @@ export function spokenNumbers(input) {
     const words = run.map((k) => bare(parts[k]));
     const hasScale = words.some((w) => SCALE_OF.has(w));
     const digitsOnly = words.every((w) => DIGIT_WORDS.some(([d, ...ws]) => ws.includes(w)));
-    const dayOfMonth = run.length === 1 && MONTH_WORDS.has(bare(parts[run[0] + 2] || '')) && VALUE_OF.get(words[0]) >= 1 && VALUE_OF.get(words[0]) <= 31;
-    if (dayOfMonth) {
-      out.push(String(VALUE_OF.get(words[0])) + (parts[run[0]].match(TRAIL) || [''])[0]);
+    const nextWord = bare(parts[(run[0] ?? i) + 2] || '');
+    const single = run.length === 1 && VALUE_OF.get(words[0]) >= 1;
+    const dayOfMonth = single && MONTH_WORDS.has(nextWord) && VALUE_OF.get(words[0]) <= 31;
+    const duration = single && DURATION_WORDS.has(nextWord);
+    if (dayOfMonth || duration) {
+      emit(String(VALUE_OF.get(words[0])) + (parts[run[0]].match(TRAIL) || [''])[0], run[0], run[0], false);
       i = run[0] + 1;
       continue;
     }
     const replace = run.length && (hasScale || (digitsOnly && run.length >= 4) || (!digitsOnly && run.length >= 2));
     if (!replace) {
-      out.push(parts[i]);
+      emit(parts[i], i, i, true);
       i += 1;
       continue;
     }
     const last = parts[run[run.length - 1]];
-    const value = digitsOnly && !hasScale ? words.map((w) => VALUE_OF.get(w)).join('') : String(runValue(words));
-    out.push(value + (last.match(TRAIL) || [''])[0]);
+    const value = digitsOnly && !hasScale ? groupDigits(words.map((w) => VALUE_OF.get(w)).join('')) : String(runValue(words));
+    emit(value + (last.match(TRAIL) || [''])[0], run[0], run[run.length - 1], false);
     i = run[run.length - 1] + 1;
   }
-  return out.join('');
+  return { text: out.join(''), pieces };
 }
 
 export function normalize(input) {

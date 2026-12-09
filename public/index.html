@@ -53,9 +53,9 @@
         <svg class="logo w-24 h-24 shrink-0" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="15" fill="#1E3A8A"/><text data-logo-glyph x="29" y="43" text-anchor="middle" font-size="27" font-weight="700" fill="#FFFFFF">లే</text><path d="M46 24a10 10 0 0 1 0 16" stroke="#F59E0B" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M51 19a17 17 0 0 1 0 26" stroke="#F59E0B" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
         <span class="font-display text-display-lg text-on-background">Lekhak</span>
       </span>
-      <span class="font-body text-body-lg text-on-background text-center">లేఖక్ · लेखक<br>Speak. We write your letter.</span>
+      <span class="font-body text-body-lg text-on-background text-center">లేఖక్ · लेखक<br>మీరు మాట్లాడండి. మేము మీ లేఖ రాస్తాము.<br>आप बोलिए। हम आपका पत्र लिखेंगे।<br>Speak. We write your letter.</span>
       <span class="relative flex items-center justify-center w-48 h-48" aria-hidden="true">
-        <span class="absolute inset-0 rounded-full border-4 border-accent animate-ping opacity-75"></span>
+        <span class="absolute inset-0 rounded-full border-4 border-accent pulse-ring"></span>
         <span class="relative w-40 h-40 rounded-full bg-accent text-on-accent border-4 border-on-accent flex items-center justify-center">
           <svg class="icon text-7xl"><use href="#i-touch_app"></use></svg>
         </span>
@@ -220,7 +220,7 @@
 
       <section aria-label="Microphone" class="bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col items-center gap-gutter-md">
         <div class="relative flex items-center justify-center py-gutter-sm">
-          <span id="speak-ring" class="absolute w-44 h-44 rounded-full border-4 border-accent animate-ping opacity-75" aria-hidden="true" hidden></span>
+          <span id="speak-ring" class="absolute w-44 h-44 rounded-full border-4 border-accent pulse-ring" aria-hidden="true" hidden></span>
           <button id="speak-mic" type="button" aria-pressed="false" class="relative w-40 h-40 bg-accent text-on-accent border-4 border-on-accent rounded-full inline-flex flex-col items-center justify-center gap-gutter-xs px-gutter-sm active:scale-95 disabled:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
             <svg class="icon text-display-lg" aria-hidden="true"><use id="speak-mic-icon" href="#i-mic"></use></svg>
             <span id="speak-mic-label" class="font-label text-label-md text-center">Tap and speak</span>
@@ -317,7 +317,7 @@
       </div>
 
       <section aria-labelledby="question-heading" class="bg-surface border-2 border-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
-        <h2 id="question-heading" class="font-headline text-headline-lg text-on-surface text-balance"></h2>
+        <h2 id="question-heading" aria-live="polite" class="font-headline text-headline-lg text-on-surface text-balance"></h2>
         <button type="button" id="question-read" class="w-full min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
           <span data-i18n="readAloud">Read aloud</span>
@@ -326,7 +326,7 @@
 
       <section class="flex flex-col items-center gap-gutter-md">
         <div class="relative flex items-center justify-center py-gutter-sm">
-          <span id="answer-ring" class="absolute w-44 h-44 rounded-full border-4 border-accent animate-ping opacity-75" aria-hidden="true" hidden></span>
+          <span id="answer-ring" class="absolute w-44 h-44 rounded-full border-4 border-accent pulse-ring" aria-hidden="true" hidden></span>
           <button id="answer-mic" type="button" aria-pressed="false" class="relative w-40 h-40 bg-accent text-on-accent border-4 border-on-accent rounded-full inline-flex flex-col items-center justify-center gap-gutter-xs px-gutter-sm active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
             <svg class="icon text-display-lg" aria-hidden="true"><use id="answer-mic-icon" href="#i-mic"></use></svg>
             <span id="answer-mic-label" class="font-label text-label-md text-center">Speak</span>

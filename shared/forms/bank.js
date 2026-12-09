@@ -43,6 +43,7 @@ export default {
     ),
   ],
   hints: {
+    durations: true,
     topic: /\bbank\b|account|\batm\b|\bkyc\b|బ్యాంకు|బ్యాంక్|ఖాతా|बैंक|खाता/iu,
     details:
       /blocked|frozen|freeze|kyc|not credited|deducted|\batm\b|passbook|cut|ఆగిపోయింది|బ్లాక్|కట్|జమ కాలేదు|రాలేదు|बंद|ब्लॉक|कट|जमा नहीं|नहीं आया/iu,
@@ -60,7 +61,7 @@ export default {
         RESIDENT.en,
         'My account number is {reference_number}.',
         'The problem in my own words: "{details}"',
-        opt('I have had this problem since {date}.'),
+        opt('Since when: {date}.'),
         opt('The amount involved is Rs. {amount}.'),
         'I kindly request you to look into this and solve the problem at the earliest.',
       ],
@@ -72,7 +73,7 @@ export default {
         RESIDENT.te,
         'నా ఖాతా నంబరు {reference_number}.',
         'నా మాటల్లో సమస్య: "{details}"',
-        opt('ఈ సమస్య {date} నుండి ఉంది.'),
+        opt('ఎప్పటి నుండి: {date}.'),
         opt('ఇందులో ఉన్న మొత్తం రూ. {amount}.'),
         'దయచేసి ఈ విషయాన్ని పరిశీలించి, సమస్యను త్వరగా పరిష్కరించవలసిందిగా కోరుతున్నాను.',
       ],

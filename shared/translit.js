@@ -144,6 +144,18 @@ const WORDS = {
   'जनवरी': 'January', 'फरवरी': 'February', 'फ़रवरी': 'February', 'मार्च': 'March', 'अप्रैल': 'April', 'मई': 'May', 'जून': 'June',
   'जुलाई': 'July', 'अगस्त': 'August', 'सितंबर': 'September', 'सितम्बर': 'September', 'अक्टूबर': 'October', 'अक्तूबर': 'October',
   'नवंबर': 'November', 'नवम्बर': 'November', 'दिसंबर': 'December', 'दिसम्बर': 'December',
+  'ఆదిలాబాద్': 'Adilabad', 'భద్రాద్రి': 'Bhadradri', 'కొత్తగూడెం': 'Kothagudem', 'హనుమకొండ': 'Hanumakonda', 'హైదరాబాద్': 'Hyderabad',
+  'జగిత్యాల': 'Jagtial', 'జనగాం': 'Jangaon', 'జయశంకర్': 'Jayashankar', 'భూపాలపల్లి': 'Bhupalpally', 'జోగులాంబ': 'Jogulamba', 'గద్వాల': 'Gadwal',
+  'కామారెడ్డి': 'Kamareddy', 'కరీంనగర్': 'Karimnagar', 'ఖమ్మం': 'Khammam', 'కుమురం': 'Kumuram', 'భీమ్': 'Bheem', 'ఆసిఫాబాద్': 'Asifabad',
+  'మహబూబాబాద్': 'Mahabubabad', 'మహబూబ్‌నగర్': 'Mahabubnagar', 'మంచిర్యాల': 'Mancherial', 'మెదక్': 'Medak', 'మేడ్చల్': 'Medchal',
+  'మల్కాజ్‌గిరి': 'Malkajgiri', 'ములుగు': 'Mulugu', 'నాగర్‌కర్నూల్': 'Nagarkurnool', 'నల్గొండ': 'Nalgonda', 'నారాయణపేట': 'Narayanpet',
+  'నిర్మల్': 'Nirmal', 'నిజామాబాద్': 'Nizamabad', 'పెద్దపల్లి': 'Peddapalli', 'రాజన్న': 'Rajanna', 'సిరిసిల్ల': 'Sircilla', 'రంగారెడ్డి': 'Rangareddy',
+  'సంగారెడ్డి': 'Sangareddy', 'సిద్దిపేట': 'Siddipet', 'సూర్యాపేట': 'Suryapet', 'వికారాబాద్': 'Vikarabad', 'వనపర్తి': 'Wanaparthy',
+  'వరంగల్': 'Warangal', 'యాదాద్రి': 'Yadadri', 'భువనగిరి': 'Bhuvanagiri',
+  'శ్రీకాకుళం': 'Srikakulam', 'విజయనగరం': 'Vizianagaram', 'విశాఖపట్నం': 'Visakhapatnam', 'అనకాపల్లి': 'Anakapalli', 'కాకినాడ': 'Kakinada',
+  'కోనసీమ': 'Konaseema', 'తూర్పు': 'East', 'పశ్చిమ': 'West', 'గోదావరి': 'Godavari', 'ఏలూరు': 'Eluru', 'కృష్ణా': 'Krishna', 'గుంటూరు': 'Guntur',
+  'పల్నాడు': 'Palnadu', 'బాపట్ల': 'Bapatla', 'ప్రకాశం': 'Prakasam', 'నెల్లూరు': 'Nellore', 'కర్నూలు': 'Kurnool', 'నంద్యాల': 'Nandyal',
+  'అనంతపురం': 'Anantapur', 'చిత్తూరు': 'Chittoor', 'తిరుపతి': 'Tirupati', 'కడప': 'Kadapa', 'అన్నమయ్య': 'Annamayya',
   'కి': '', 'కు': '', 'లో': '', 'కోసం': '', 'को': '', 'के': '', 'में': '', 'लिए': '',
 };
 const DICT = new Map(Object.entries(WORDS).map(([k, v]) => [k.normalize('NFC'), v]));

@@ -1,6 +1,6 @@
 import { fact } from './facts.js';
 import { LETTER_TYPES, isForm } from './letters.js';
-import { toAsciiDigits, normalize, spokenNumbers } from './text.js';
+import { toAsciiDigits, normalize, spokenNumbersMapped, originalText } from './text.js';
 
 const WORD = "[\\p{L}\\p{M}][\\p{L}\\p{M}.'’-]*";
 const START = '(?<![\\p{L}\\p{M}])';
@@ -11,6 +11,7 @@ const rx = (source, flags = 'iu') => new RegExp(source.normalize('NFC'), `${flag
 const STOP_WORDS = new Set(
   [
     'from', 'and', 'i', 'im', 'am', 'my', 'our', 'of', 'in', 'at', 'the', 'a', 'is', 'to', 'this', 'resident',
+    'speaking', 'calling', 'talking', 'writing', 'here',
     'village', 'mandal', 'district', 'hai', 'he', 'hoon', 'hu', 'maadi', 'madi', 'naaku', 'naku', 'nenu', 'garu',
     'నేను', 'మాది', 'నాకు', 'గారు', 'మా', 'నా', 'మేము', 'मैं', 'मेरा', 'मेरी', 'मेरे', 'हमारा', 'हमारे', 'हमारी', 'अपने', 'से', 'का', 'की', 'को', 'है', 'हूँ', 'हूं',
   ].map((w) => w.normalize('NFC')),
@@ -255,7 +256,13 @@ function findDate(text, hints) {
     firstMatch(text, `${START}((?:${DAY}\\s+)?${MONTH}(?:\\s+${DAY}(?!\\d))?(?:,?\\s+\\d{4})?)`) ||
     firstMatch(text, `${START}((?:may|మే)\\s+\\d{4})`) ||
     firstMatch(text, '(\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4})');
-  if (named || !hints.yearDates) return named;
+  if (named) return named;
+  if (hints.durations) {
+    const notAge = (h) => !AGE_BEFORE.test(text.slice(Math.max(0, h.start - 20), h.start)) && !AGE_AFTER.test(text.slice(h.end));
+    const span = allMatches(text, `${START}((?:\\d+|a|an|one)\\s+(?:${DURATIONS}))${END}`).find(notAge);
+    if (span) return span;
+  }
+  if (!hints.yearDates) return null;
   return (
     firstMatch(text, '(\\d{4}\\s*(?:to|-|నుండి|nundi|से|se)\\s*\\d{4})') ||
     firstMatch(text, `(\\d{4})\\s*(?:lo|లో|में|mein)${END}`) ||
@@ -335,7 +342,9 @@ export function extractFacts(text, type) {
   const form = LETTER_TYPES[type];
   const hints = form.hints || {};
   const keys = new Set(form.fields.map((f) => f.key));
-  const source = spokenNumbers(String(text || '').normalize('NFC'));
+  const original = String(text || '').normalize('NFC');
+  const mapped = spokenNumbersMapped(original);
+  const source = mapped.text;
   const out = {};
   const put = (key, hit) => {
     if (keys.has(key) && hit && hit.value && !out[key]) out[key] = fact(hit.value, hit.quote, 'speech');
@@ -365,8 +374,22 @@ export function extractFacts(text, type) {
   put('reference_number', findReference(source));
   put('details', findDetails(source, hints));
   if (out.details) out.details = trimDetails(out, hints);
+  if (source !== original) {
+    for (const [key, f] of Object.entries(out)) {
+      if (!f || !f.quote) continue;
+      const quote = originalText(mapped, original, f.quote);
+      out[key] = { ...f, quote, ...(key === 'details' ? { value: originalText(mapped, original, f.value) } : {}) };
+    }
+  }
   return out;
 }
+
+const DURATIONS =
+  'days?|weeks?|months?|years?|rojula\\s+nundi|rojuluga|rojulu|varaluga|nelaluga|nelala\\s+nundi|samvatsaraluga|din\\s+se|hafte\\s+se|mahine\\s+se|saal\\s+se|రోజులుగా|రోజుల\\s+నుండి|రోజుల\\s+నుంచి|రోజులు|వారాలుగా|వారాల\\s+నుండి|నెలలుగా|నెలల\\s+నుండి|సంవత్సరాలుగా|ఏళ్లుగా|' +
+  'दिन\\s+से|दिनों\\s+से|हफ़्ते\\s+से|हफ्ते\\s+से|हफ़्तों\\s+से|महीने\\s+से|महीनों\\s+से|साल\\s+से|दिन|हफ़्ते|हफ्ते|महीने|साल';
+
+const AGE_BEFORE = /(?:age|aged|umar|umr|vayasu|उम्र|आयु|వయసు|వయస్సు)\s*(?:is|:|-)?\s*$/iu;
+const AGE_AFTER = /^\s*(?:old|का|की|के)(?![\p{L}\p{M}])/iu;
 
 const MAX_DETAIL_WORDS = 25;
 

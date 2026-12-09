@@ -53,6 +53,7 @@ export default {
     t('The medicines you take now', 'మీరు ఇప్పుడు వాడుతున్న మందులు', 'आप अभी जो दवाइयाँ लेते हैं'),
   ],
   hints: {
+    durations: true,
     topic: /hospital|doctor|fever|\bphc\b|ఆసుపత్రి|డాక్టర్|జ్వరం|अस्पताल|डॉक्टर|बुखार/iu,
     details:
       /pain|fever|cough|vomit|sugar|\bbp\b|breath|headache|stomach|injury|swelling|noppi|jvaram|jwaram|daggu|నొప్పి|జ్వరం|దగ్గు|వాంతులు|షుగర్|తలనొప్పి|కడుపు|దెబ్బ|వాపు|दर्द|बुखार|खांसी|खाँसी|उल्टी|शुगर|चक्कर|पेट|चोट|सूजन/iu,
@@ -71,7 +72,7 @@ export default {
         opt('My age is {age} years.'),
         opt('My health card number is {reference_number}.'),
         'My health problem in my own words: "{details}"',
-        opt('I have had this problem since {date}.'),
+        opt('Since when: {date}.'),
         'I kindly request you to examine me and give the treatment I need.',
       ],
     },
@@ -83,7 +84,7 @@ export default {
         opt('నా వయసు {age} సంవత్సరాలు.'),
         opt('నా ఆరోగ్య కార్డు నంబరు {reference_number}.'),
         'నా మాటల్లో నా ఆరోగ్య సమస్య: "{details}"',
-        opt('ఈ సమస్య {date} నుండి ఉంది.'),
+        opt('ఎప్పటి నుండి: {date}.'),
         'దయచేసి నన్ను పరీక్షించి, అవసరమైన చికిత్స అందించవలసిందిగా కోరుతున్నాను.',
       ],
     },
