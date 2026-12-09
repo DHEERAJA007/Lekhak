@@ -58,17 +58,17 @@ node --env-file=.env server/index.js    # with the AI settings from .env
 
 ### Measured
 
-`npm run bench` runs 66 stories in Telugu, Hindi, English and mixed speech, each with the
-correct answers. The 16 "holdout" stories were written after the rules were tuned and are never
-used for tuning.
+The benchmark has 86 stories in Telugu, Hindi, English and mixed speech, each with the correct
+answers: 50 used while tuning the rules, plus 16 everyday stories and 20 hard cases that were
+written afterwards and are never used for tuning.
 
-| Stories never tuned on (16) | Facts found | Facts in letters that were not said |
-|---|---|---|
-| Rules only, no AI | 95.9% | **0** |
-| With AI (Gemini) | 98.4% | **0** |
+| Stories never tuned on | Facts found, rules only | Facts found, with AI (Gemini) | Facts in letters that were not said |
+|---|---|---|---|
+| 16 everyday stories | 95.9% | 98.4% | **0** |
+| 20 hard cases (corrections, "not this one", number words, no punctuation, fillers) | 89.9% | 96.6% | **0** |
 
-On the 50 tuning stories the validator blocked 5 AI guesses that were not in the speech.
-`npm run bench:ai` runs the AI version (needs a key in `.env`).
+Across the test sets the validator blocked 11 AI guesses that were not in the speech.
+`npm run bench:ai` runs the AI version and `npm run bench:hard` the hard cases (AI runs need a key in `.env`).
 
 ## Settings
 
@@ -146,8 +146,9 @@ test/              node --test
 ## Development
 
 ```bash
-npm test             # 83 tests: forms, extraction, validator attacks, routes, limits, AI parsing
-npm run bench        # accuracy benchmark, rules only
+npm test             # 109 tests: forms, all 8 letters x 3 languages, extraction, validator attacks, routes, limits, AI parsing
+npm run bench        # accuracy benchmark, rules only (tuning + holdout sets)
+npm run bench:hard   # 20 hard cases, rules and AI
 npm run build        # icons, preload list and CSS after changing the design
 npm run build:fonts  # rebuild the WOFF2 fonts from tools/fonts (needs Python + fonttools)
 ```
