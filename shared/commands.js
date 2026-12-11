@@ -4,25 +4,25 @@ import { extractFacts } from './extract.js';
 import { toAsciiDigits, spokenDigits, spokenNumbers } from './text.js';
 
 const FIELD_WORDS = {
-  student_name: ['student name', 'student', 'son name', 'daughter name', 'విద్యార్థి పేరు', 'విద్యార్థి', 'विद्यार्थी का नाम', 'विद्यार्थी'],
+  student_name: ['student name', 'student', 'son name', 'daughter name', 'విద్యార్థి పేరు', 'విద్యార్థి', 'विद्यार्थी का नाम', 'विद्यार्थी', 'ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು', 'ವಿದ್ಯಾರ್ಥಿ'],
   reference_number: [
     'pension id number', 'pension id', 'ration card number', 'card number', 'service connection number', 'connection number',
-    'admission number', 'id number', 'number', 'id', 'నంబరు', 'నంబర్', 'నెంబరు', 'నెంబర్', 'ఐడి', 'नंबर', 'संख्या', 'आईडी',
+    'admission number', 'id number', 'number', 'id', 'నంబరు', 'నంబర్', 'నెంబరు', 'నెంబర్', 'ఐడి', 'नंबर', 'संख्या', 'आईडी', 'ಸಂಖ್ಯೆ', 'ನಂಬರ್', 'ಐಡಿ',
   ],
-  amount: ['pension amount', 'bill amount', 'amount', 'rupees', 'మొత్తం', 'రూపాయలు', 'राशि', 'रकम', 'रुपये'],
-  date: ['date', 'month', 'year', 'tedi', 'tareekh', 'tarikh', 'తేదీ', 'తేది', 'నెల', 'సంవత్సరం', 'तारीख़', 'तारीख', 'दिनांक', 'महीना', 'साल'],
-  name: ['my name', 'name', 'peru', 'పేరు', 'naam', 'नाम'],
-  village: ['village', 'gramam', 'ooru', 'గ్రామం', 'ఊరు', 'gaon', 'गाँव', 'गांव', 'ग्राम'],
-  mandal: ['mandal', 'block', 'tehsil', 'మండలం', 'मंडल', 'ब्लॉक', 'तहसील'],
-  district: ['district', 'jilla', 'జిల్లా', 'ज़िला', 'जिला'],
-  age: ['age', 'vayasu', 'umar', 'వయసు', 'వయస్సు', 'उम्र', 'आयु'],
-  office: ['office', 'school name', 'school', 'hospital', 'bank', 'branch', 'ఆసుపత్రి', 'బ్యాంకు', 'अस्पताल', 'बैंक', 'शाखा', 'కార్యాలయం', 'ఆఫీసు', 'పాఠశాల', 'कार्यालय', 'ऑफिस', 'विद्यालय', 'स्कूल'],
-  details: ['problem', 'details', 'mistake', 'certificate', 'సమస్య', 'తప్పు', 'సర్టిఫికేట్', 'समस्या', 'गलती', 'प्रमाणपत्र'],
+  amount: ['pension amount', 'bill amount', 'amount', 'rupees', 'మొత్తం', 'రూపాయలు', 'राशि', 'रकम', 'रुपये', 'ಮೊತ್ತ', 'ರೂಪಾಯಿ'],
+  date: ['date', 'month', 'year', 'tedi', 'tareekh', 'tarikh', 'తేదీ', 'తేది', 'నెల', 'సంవత్సరం', 'तारीख़', 'तारीख', 'दिनांक', 'महीना', 'साल', 'ದಿನಾಂಕ', 'ತಿಂಗಳು', 'ವರ್ಷ'],
+  name: ['my name', 'name', 'peru', 'పేరు', 'naam', 'नाम', 'ಹೆಸರು', 'hesaru'],
+  village: ['village', 'gramam', 'ooru', 'గ్రామం', 'ఊరు', 'gaon', 'गाँव', 'गांव', 'ग्राम', 'ಗ್ರಾಮ', 'ಊರು'],
+  mandal: ['mandal', 'block', 'tehsil', 'మండలం', 'मंडल', 'ब्लॉक', 'तहसील', 'ತಾಲ್ಲೂಕು', 'ತಾಲೂಕು', 'taluk'],
+  district: ['district', 'jilla', 'జిల్లా', 'ज़िला', 'जिला', 'ಜಿಲ್ಲೆ'],
+  age: ['age', 'vayasu', 'umar', 'వయసు', 'వయస్సు', 'उम्र', 'आयु', 'ವಯಸ್ಸು'],
+  office: ['office', 'school name', 'school', 'hospital', 'bank', 'branch', 'ఆసుపత్రి', 'బ్యాంకు', 'अस्पताल', 'बैंक', 'शाखा', 'కార్యాలయం', 'ఆఫీసు', 'పాఠశాల', 'कार्यालय', 'ऑफिस', 'विद्यालय', 'स्कूल', 'ಕಚೇರಿ', 'ಶಾಲೆ', 'ಆಸ್ಪತ್ರೆ', 'ಬ್ಯಾಂಕ್', 'ಶಾಖೆ'],
+  details: ['problem', 'details', 'mistake', 'certificate', 'సమస్య', 'తప్పు', 'సర్టిఫికేట్', 'समस्या', 'गलती', 'प्रमाणपत्र', 'ಸಮಸ್ಯೆ', 'ತಪ್ಪು', 'ಪ್ರಮಾಣಪತ್ರ'],
 };
 
-const LEADING = /^(?:please|kindly|dayachesi|దయచేసి|कृपया|the|my|naa|na|నా|मेरा|मेरी)\s+/iu;
+const LEADING = /^(?:please|kindly|dayachesi|దయచేసి|कृपया|the|my|naa|na|నా|मेरा|मेरी|ದಯವಿಟ್ಟು|ನನ್ನ)\s+/iu;
 const TRAILING_VERBS =
-  /\s+(?:marchandi|marchu|maarchandi|pettandi|raayandi|మార్చండి|మార్చు|మార్చుము|పెట్టండి|రాయండి|kar do|kar dijiye|karo|kijiye|badal do|badlo|कर दो|कर दीजिए|कर दें|करो|कीजिए|बदल दो|बदलो|बदलें)\s*$/iu;
+  /\s+(?:marchandi|marchu|maarchandi|pettandi|raayandi|మార్చండి|మార్చు|మార్చుము|పెట్టండి|రాయండి|kar do|kar dijiye|karo|kijiye|badal do|badlo|कर दो|कर दीजिए|कर दें|करो|कीजिए|बदल दो|बदलो|बदलें|ಎಂದು ಬದಲಿಸಿ|ಎಂದು ಬದಲಾಯಿಸಿ|ಅಂತ ಬದಲಿಸಿ|ಅಂತ ಬದಲಾಯಿಸಿ|ಎಂದು ಮಾಡಿ|ಎಂದು ಬರೆಯಿರಿ|ಬದಲಿಸಿ|ಬದಲಾಯಿಸಿ|ಬರೆಯಿರಿ)\s*$/iu;
 const CONNECTORS = /\s+(?:ga|gaa|ki|ku|గా|కి|కు|को)\s*$/iu;
 const CASE_SUFFIX = /^(?:ni|nu|ని|ను|को|का|की)\s+/iu;
 const EN_CHANGE = /(?:change|set|make|update|correct|replace|put)\s+(?:the\s+|my\s+)?(.+?)\s+(?:to|as|into|with)\s+(.+)/iu;
@@ -112,7 +112,7 @@ export function parseFix(text, { type, targetKey = null } = {}) {
 }
 
 const DONT_KNOW =
-  /(?:i\s+)?(?:do\s*n[o']?t|dont)\s+know|no\s+idea|not\s+sure|don'?t\s+remember|teliyadu|teledu|teleedu|gurthu\s+ledu|pata\s+nahi|nahi\s+pata|తెలియదు|తెలీదు|తెలియడం\s*లేదు|గుర్తు\s*లేదు|పతా\s*లేదు|पता\s*नहीं|नहीं\s*पता|मालूम\s*नहीं|याद\s*नहीं/iu;
+  /(?:i\s+)?(?:do\s*n[o']?t|dont)\s+know|no\s+idea|not\s+sure|don'?t\s+remember|teliyadu|teledu|teleedu|gurthu\s+ledu|pata\s+nahi|nahi\s+pata|తెలియదు|తెలీదు|తెలియడం\s*లేదు|గుర్తు\s*లేదు|పతా\s*లేదు|पता\s*नहीं|नहीं\s*पता|मालूम\s*नहीं|याद\s*नहीं|ಗೊತ್ತಿಲ್ಲ|ಗೊತ್ತಿಲ|ನೆನಪಿಲ್ಲ|gottilla/iu;
 
 export function isDontKnow(text) {
   const said = tidy(text);

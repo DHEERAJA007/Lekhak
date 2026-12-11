@@ -46,11 +46,11 @@ export function fillLine(line, facts) {
 }
 
 const UNITS = [
-  { said: /block|ब्लॉक|బ్లాక్/iu, en: 'block', te: 'బ్లాక్', hi: 'ब्लॉक' },
-  { said: /tehsil|tahsil|तहसील|తహసీల్/iu, en: 'tehsil', te: 'తహసీల్', hi: 'तहसील' },
-  { said: /taluka?|तालुका|తాలూకా/iu, en: 'taluk', te: 'తాలూకా', hi: 'तालुका' },
+  { said: /block|ब्लॉक|బ్లాక్|ಬ್ಲಾಕ್/iu, en: 'block', te: 'బ్లాక్', hi: 'ब्लॉक', kn: 'ತಾಲ್ಲೂಕು' },
+  { said: /tehsil|tahsil|तहसील|తహసీల్/iu, en: 'tehsil', te: 'తహసీల్', hi: 'तहसील', kn: 'ತಾಲ್ಲೂಕು' },
+  { said: /taluka?|taluku|तालुका|తాలూకా|ತಾಲ್ಲೂಕು|ತಾಲೂಕು|ತಾಲ್ಲೂಕಿನ|ತಾಲೂಕಿನ/iu, en: 'taluk', te: 'తాలూకా', hi: 'तालुका', kn: 'ತಾಲ್ಲೂಕು' },
 ];
-const MANDAL_WORD = { en: /(?<!\{)\bmandal\b(?!\})/g, te: /మండలం/gu, hi: /मंडल/gu };
+const MANDAL_WORD = { en: /(?<!\{)\bmandal\b(?!\})/g, te: /మండలం/gu, hi: /मंडल/gu, kn: /ತಾಲ್ಲೂಕು/gu };
 
 export function unitFor(facts) {
   const quote = facts.mandal && facts.mandal.quote;
@@ -58,14 +58,17 @@ export function unitFor(facts) {
 }
 
 const DURATION = /^(?:\d+|a|an|one)\s+(?:days?|weeks?|months?|years?)$/i;
+const SINCE_WORD = { te: [/(?:గా|నుండి|నుంచి)$/u, '{date} నుండి'], kn: [/(?:ಇಂದ|ಿಂದ)$/u, '{date} ರಿಂದ'] };
 
 export function buildLetter(type, lang, facts) {
   const unit = unitFor(facts);
   const forDuration = lang === 'en' && hasValue(facts.date) && DURATION.test(String(facts.date.value).trim());
+  const sinceSaid = SINCE_WORD[lang] && hasValue(facts.date) && SINCE_WORD[lang][0].test(String(facts.date.value).trim());
   const lines = templateLines(type, lang)
     .filter((tl) => !tl.optional || placeholders(tl.text).every((k) => hasValue(facts[k])))
     .map((tl) => (unit ? { ...tl, text: tl.text.replace(MANDAL_WORD[lang], unit[lang]) } : tl))
     .map((tl) => (forDuration ? { ...tl, text: tl.text.replace('since {date}', 'for the last {date}') } : tl))
+    .map((tl) => (sinceSaid ? { ...tl, text: tl.text.replace(SINCE_WORD[lang][1], '{date}') } : tl))
     .map((tl) => fillLine(tl, facts));
 
   return { type, lang, lines, missing: unique(lines.flatMap((l) => l.missing)) };

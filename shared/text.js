@@ -1,25 +1,26 @@
 const TELUGU_ZERO = 0x0c66;
 const DEVANAGARI_ZERO = 0x0966;
+const KANNADA_ZERO = 0x0ce6;
 
 export function toAsciiDigits(input) {
-  return String(input ?? '').replace(/[౦-౯०-९]/g, (ch) => {
+  return String(input ?? '').replace(/[౦-౯०-९೦-೯]/g, (ch) => {
     const code = ch.charCodeAt(0);
-    const zero = code >= TELUGU_ZERO && code <= TELUGU_ZERO + 9 ? TELUGU_ZERO : DEVANAGARI_ZERO;
+    const zero = [TELUGU_ZERO, KANNADA_ZERO].find((z) => code >= z && code <= z + 9) ?? DEVANAGARI_ZERO;
     return String(code - zero);
   });
 }
 
 const DIGIT_WORDS = [
-  ['0', 'zero', 'sunna', 'సున్నా', 'శూన్యం', 'शून्य', 'जीरो', 'ज़ीरो'],
-  ['1', 'one', 'ek', 'okati', 'okka', 'ఒకటి', 'ఒక్కటి', 'ఒకట', 'एक'],
-  ['2', 'two', 'rendu', 'రెండు', 'दो'],
-  ['3', 'three', 'teen', 'moodu', 'mudu', 'మూడు', 'तीन'],
-  ['4', 'four', 'char', 'chaar', 'nalugu', 'నాలుగు', 'चार'],
-  ['5', 'five', 'panch', 'paanch', 'aidu', 'aydu', 'ఐదు', 'అయిదు', 'పాంచ్', 'पांच', 'पाँच'],
-  ['6', 'six', 'chhe', 'chhah', 'aaru', 'ఆరు', 'छह', 'छः', 'छे'],
-  ['7', 'seven', 'saat', 'yedu', 'ఏడు', 'सात'],
-  ['8', 'eight', 'aath', 'enimidi', 'ఎనిమిది', 'आठ'],
-  ['9', 'nine', 'nau', 'tommidi', 'తొమ్మిది', 'नौ'],
+  ['0', 'zero', 'sunna', 'సున్నా', 'శూన్యం', 'शून्य', 'जीरो', 'ज़ीरो', 'ಸೊನ್ನೆ', 'ಶೂನ್ಯ'],
+  ['1', 'one', 'ek', 'okati', 'okka', 'ఒకటి', 'ఒక్కటి', 'ఒకట', 'एक', 'ondu', 'ಒಂದು'],
+  ['2', 'two', 'rendu', 'రెండు', 'दो', 'eradu', 'ಎರಡು'],
+  ['3', 'three', 'teen', 'moodu', 'mudu', 'మూడు', 'तीन', 'mooru', 'ಮೂರು'],
+  ['4', 'four', 'char', 'chaar', 'nalugu', 'నాలుగు', 'चार', 'naalku', 'nalku', 'ನಾಲ್ಕು'],
+  ['5', 'five', 'panch', 'paanch', 'aidu', 'aydu', 'ఐదు', 'అయిదు', 'పాంచ్', 'पांच', 'पाँच', 'ಐದು'],
+  ['6', 'six', 'chhe', 'chhah', 'aaru', 'ఆరు', 'छह', 'छः', 'छे', 'ಆರು'],
+  ['7', 'seven', 'saat', 'yedu', 'ఏడు', 'सात', 'elu', 'ಏಳು'],
+  ['8', 'eight', 'aath', 'enimidi', 'ఎనిమిది', 'आठ', 'entu', 'ಎಂಟು'],
+  ['9', 'nine', 'nau', 'tommidi', 'తొమ్మిది', 'नौ', 'ombattu', 'ಒಂಬತ್ತು'],
 ];
 const WORD_TO_DIGIT = new Map(DIGIT_WORDS.flatMap(([d, ...words]) => words.map((w) => [w.normalize('NFC'), d])));
 
@@ -40,12 +41,15 @@ const VALUE_WORDS = [
   [19, 'nineteen', 'పందొమ్మిది', 'उन्नीस'], [20, 'twenty', 'ఇరవై', 'बीस'], [25, 'पच्चीस'], [30, 'thirty', 'ముప్పై', 'तीस'],
   [40, 'forty', 'నలభై', 'चालीस'], [50, 'fifty', 'యాభై', 'पचास'], [60, 'sixty', 'అరవై', 'साठ'],
   [70, 'seventy', 'డెబ్బై', 'सत्तर'], [80, 'eighty', 'ఎనభై', 'अस्सी'], [90, 'ninety', 'తొంభై', 'नब्बे'],
+  [10, 'ಹತ್ತು'], [11, 'ಹನ್ನೊಂದು'], [12, 'ಹನ್ನೆರಡು'], [13, 'ಹದಿಮೂರು'], [14, 'ಹದಿನಾಲ್ಕು'], [15, 'ಹದಿನೈದು'],
+  [16, 'ಹದಿನಾರು'], [17, 'ಹದಿನೇಳು'], [18, 'ಹದಿನೆಂಟು'], [19, 'ಹತ್ತೊಂಬತ್ತು'], [20, 'ಇಪ್ಪತ್ತು'], [25, 'ಇಪ್ಪತ್ತೈದು'],
+  [30, 'ಮೂವತ್ತು'], [40, 'ನಲವತ್ತು'], [50, 'ಐವತ್ತು'], [60, 'ಅರವತ್ತು'], [70, 'ಎಪ್ಪತ್ತು'], [80, 'ಎಂಬತ್ತು'], [90, 'ತೊಂಬತ್ತು'],
 ];
 const SCALE_WORDS = [
-  [100, 'hundred', 'వంద', 'వందల', 'వందలు', 'నూరు', 'सौ'],
-  [1000, 'thousand', 'వెయ్యి', 'వేల', 'వేలు', 'हज़ार', 'हजार'],
-  [100000, 'lakh', 'lakhs', 'lac', 'లక్ష', 'లక్షల', 'लाख'],
-  [10000000, 'crore', 'crores', 'కోటి', 'కోట్ల', 'करोड़'],
+  [100, 'hundred', 'వంద', 'వందల', 'వందలు', 'నూరు', 'सौ', 'ನೂರು', 'ನೂರ'],
+  [1000, 'thousand', 'వెయ్యి', 'వేల', 'వేలు', 'हज़ार', 'हजार', 'ಸಾವಿರ', 'ಸಾವಿರದ'],
+  [100000, 'lakh', 'lakhs', 'lac', 'లక్ష', 'లక్షల', 'लाख', 'ಲಕ್ಷ'],
+  [10000000, 'crore', 'crores', 'కోటి', 'కోట్ల', 'करोड़', 'ಕೋಟಿ'],
 ];
 const VALUE_OF = new Map([
   ...DIGIT_WORDS.flatMap(([d, ...words]) => words.map((w) => [w.normalize('NFC'), Number(d)])),
@@ -60,6 +64,7 @@ const DURATION_WORDS = new Set(
     'rojula', 'rojuluga', 'rojulu', 'varaluga', 'nelaluga', 'nelala', 'samvatsaraluga', 'din', 'hafte', 'mahine', 'saal',
     'రోజు', 'రోజులు', 'రోజులుగా', 'రోజుల', 'రోజుల్నుంచి', 'వారం', 'వారాలు', 'వారాలుగా', 'వారాల', 'నెల', 'నెలలు', 'నెలలుగా', 'నెలల', 'సంవత్సరం', 'సంవత్సరాలు', 'సంవత్సరాలుగా', 'ఏళ్లుగా',
     'दिन', 'दिनों', 'हफ़्ते', 'हफ्ते', 'हफ़्तों', 'हफ्तों', 'सप्ताह', 'महीने', 'महीनों', 'महीना', 'साल', 'सालों', 'वर्ष',
+    'ದಿನ', 'ದಿನಗಳು', 'ದಿನಗಳಿಂದ', 'ದಿನದಿಂದ', 'ವಾರ', 'ವಾರಗಳು', 'ವಾರಗಳಿಂದ', 'ವಾರದಿಂದ', 'ತಿಂಗಳು', 'ತಿಂಗಳಿಂದ', 'ತಿಂಗಳುಗಳಿಂದ', 'ತಿಂಗಳ', 'ವರ್ಷ', 'ವರ್ಷಗಳು', 'ವರ್ಷಗಳಿಂದ', 'ವರ್ಷದಿಂದ',
   ].map((w) => w.normalize('NFC')),
 );
 const MONTH_WORDS = new Set(
@@ -67,6 +72,7 @@ const MONTH_WORDS = new Set(
     'january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
     'జనవరి', 'ఫిబ్రవరి', 'మార్చి', 'ఏప్రిల్', 'మే', 'జూన్', 'జూలై', 'జులై', 'ఆగస్టు', 'ఆగస్ట్', 'సెప్టెంబర్', 'సెప్టెంబరు', 'అక్టోబర్', 'అక్టోబరు', 'నవంబర్', 'నవంబరు', 'డిసెంబర్', 'డిసెంబరు',
     'जनवरी', 'फ़रवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'सितम्बर', 'अक्टूबर', 'अक्तूबर', 'नवंबर', 'नवम्बर', 'दिसंबर', 'दिसम्बर',
+    'ಜನವರಿ', 'ಫೆಬ್ರವರಿ', 'ಮಾರ್ಚ್', 'ಏಪ್ರಿಲ್', 'ಮೇ', 'ಜೂನ್', 'ಜುಲೈ', 'ಆಗಸ್ಟ್', 'ಸೆಪ್ಟೆಂಬರ್', 'ಅಕ್ಟೋಬರ್', 'ನವೆಂಬರ್', 'ಡಿಸೆಂಬರ್',
   ].map((w) => w.normalize('NFC')),
 );
 const bare = (w) => w.normalize('NFC').toLowerCase().replace(TRAIL, '');
@@ -166,7 +172,7 @@ export function normalize(input) {
     .trim();
 }
 
-export const NUMBER_PATTERN = /[0-9౦-౯०-९]+/g;
+export const NUMBER_PATTERN = /[0-9౦-౯०-९೦-೯]+/g;
 
 export function numbersIn(input) {
   return toAsciiDigits(input).match(/[0-9]+/g) || [];
@@ -202,9 +208,12 @@ export function supportedBy(value, quote, { wholeId = false } = {}) {
 }
 
 const ENDINGS = new Set(
-  ['లో', 'లోని', 'కి', 'కు', 'కీ', 'ని', 'ను', 'తో', 'గా', 'ది', 'వారికి', 'నుండి', 'నుంచి', 'లు', 's', "'s"].map((e) => e.normalize('NFC')),
+  ['లో', 'లోని', 'కి', 'కు', 'కీ', 'ని', 'ను', 'తో', 'గా', 'ది', 'వారికి', 'నుండి', 'నుంచి', 'లు', 's', "'s",
+    'ದ', 'ದಲ್ಲಿ', 'ದಿಂದ', 'ಕ್ಕೆ', 'ಗೆ', 'ಯ', 'ಯಲ್ಲಿ', 'ಯಿಂದ', 'ನ', 'ನಲ್ಲಿ', 'ನಿಂದ', 'ರ', 'ರಲ್ಲಿ', 'ರಿಂದ', 'ಇಂದ', 'ಅವರ', 'ಅವರು',
+  ].map((e) => e.normalize('NFC')),
 );
 const STEM_ENDINGS = new Set(['ానికి', 'ానికీ', 'ాన్ని', 'ంలో', 'ంకి', 'ంకు', 'ంతో', 'ంలోని'].map((e) => e.normalize('NFC')));
+const KN_STEM_ENDINGS = new Set(['ಿನ', 'ಿನಲ್ಲಿ', 'ಿಗೆ', 'ಿಂದ', 'ಿನಿಂದ'].map((e) => e.normalize('NFC')));
 
 function sameWord(token, word) {
   if (word === token) return true;
@@ -212,6 +221,10 @@ function sameWord(token, word) {
   if (token.length > 3 && token.endsWith('ం')) {
     const stem = token.slice(0, -1);
     return word.startsWith(stem) && STEM_ENDINGS.has(word.slice(stem.length));
+  }
+  if (token.length > 3 && token.endsWith('ು')) {
+    const stem = token.slice(0, -1);
+    return word.startsWith(stem) && KN_STEM_ENDINGS.has(word.slice(stem.length));
   }
   return false;
 }

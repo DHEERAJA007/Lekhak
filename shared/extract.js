@@ -14,56 +14,60 @@ const STOP_WORDS = new Set(
     'speaking', 'calling', 'talking', 'writing', 'here',
     'village', 'mandal', 'district', 'hai', 'he', 'hoon', 'hu', 'maadi', 'madi', 'naaku', 'naku', 'nenu', 'garu',
     'నేను', 'మాది', 'నాకు', 'గారు', 'మా', 'నా', 'మేము', 'मैं', 'मेरा', 'मेरी', 'मेरे', 'हमारा', 'हमारे', 'हमारी', 'अपने', 'से', 'का', 'की', 'को', 'है', 'हूँ', 'हूं',
+    'ನಾನು', 'ನನ್ನ', 'ನಮ್ಮ', 'ನನಗೆ', 'ನಮಗೆ', 'ಅವರು', 'ಅಂತ', 'ಎಂದು', 'ಇದೆ', 'ಆಗಿದೆ', 'ಮತ್ತು', 'ಹಾಗೂ', 'ನಿವಾಸಿ', 'ಇಂದ', 'ನಿಂದ', 'ಬಂದಿದ್ದೇನೆ',
   ].map((w) => w.normalize('NFC')),
 );
 
 const EN_MONTHS = 'january|february|march|april|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec';
 const TE_MONTHS = 'జనవరి|ఫిబ్రవరి|మార్చి|ఏప్రిల్|జూన్|జూలై|జులై|ఆగస్టు|ఆగస్ట్|సెప్టెంబర్|సెప్టెంబరు|అక్టోబర్|అక్టోబరు|నవంబర్|నవంబరు|డిసెంబర్|డిసెంబరు';
 const HI_MONTHS = 'जनवरी|फ़रवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|सितम्बर|अक्टूबर|अक्तूबर|नवंबर|नवम्बर|दिसंबर|दिसम्बर';
-const MONTH = `(?:(?:${EN_MONTHS})${END}|${TE_MONTHS}|${HI_MONTHS})`;
+const KN_MONTHS = 'ಜನವರಿ|ಫೆಬ್ರವರಿ|ಮಾರ್ಚ್|ಏಪ್ರಿಲ್|ಜೂನ್|ಜುಲೈ|ಆಗಸ್ಟ್|ಸೆಪ್ಟೆಂಬರ್|ಅಕ್ಟೋಬರ್|ನವೆಂಬರ್|ಡಿಸೆಂಬರ್';
+const MONTH = `(?:(?:${EN_MONTHS})${END}|${TE_MONTHS}|${HI_MONTHS}|${KN_MONTHS})`;
 const DAY = '\\d{1,2}(?:st|nd|rd|th)?';
 
-const CURRENCY_AFTER = 'rs|rupees?|rupaye|rupay|రూపాయలు|రూపాయిలు|రూపాయి|రూ|रुपये|रुपए|रुपया|रु|₹';
+const CURRENCY_AFTER = 'rs|rupees?|rupaye|rupay|రూపాయలు|రూపాయిలు|రూపాయి|రూ|रुपये|रुपए|रुपया|रु|ರೂಪಾಯಿಗಳು|ರೂಪಾಯಿ|ರೂ|₹';
 const CURRENCY_BEFORE = 'rs\\.?|₹|inr|rupees?';
-const YEAR_HINTS = /since|from|until|till|year|nundi|varaku|నుండి|నుంచి|వరకు|సంవత్సరం|से|तक|साल|वर्ष/iu;
-const ID_HINTS = /\bid\b|number|\bno\b|card|connection|admission|నంబరు|నంబర్|నెంబరు|నెంబర్|ఐడి|संख्या|नंबर|आईडी|क्रमांक/iu;
+const YEAR_HINTS = /since|from|until|till|year|nundi|varaku|నుండి|నుంచి|వరకు|సంవత్సరం|से|तक|साल|वर्ष|ರಿಂದ|ಇಂದ|ವರೆಗೆ|ವರ್ಷ/iu;
+const ID_HINTS = /\bid\b|number|\bno\b|card|connection|admission|నంబరు|నంబర్|నెంబరు|నెంబర్|ఐడి|संख्या|नंबर|आईडी|क्रमांक|ಸಂಖ್ಯೆ|ನಂಬರ್|ಐಡಿ/iu;
 
-const NAME_TRIGGERS = ['my name is', 'myself', 'naa peru', 'na peru', 'naa peeru', 'నా పేరు', 'mera naam', 'मेरा नाम'];
+const NAME_TRIGGERS = ['my name is', 'myself', 'naa peru', 'na peru', 'naa peeru', 'నా పేరు', 'mera naam', 'मेरा नाम', 'ನನ್ನ ಹೆಸರು', 'ನನ್ ಹೆಸರು', 'nanna hesaru', 'nan hesru'];
 const WEAK_NAME_TRIGGERS = ['i am', "i'm", 'this is'];
 const STUDENT_TRIGGERS = [
   'student name is', "student's name is", 'my son', 'my daughter', 'my child', 'naa koduku', 'naa kuthuru',
   'maa abbayi', 'maa ammayi', 'naa abbayi', 'naa ammayi',
   'నా కొడుకు', 'నా కూతురు', 'మా అబ్బాయి', 'మా అమ్మాయి', 'విద్యార్థి పేరు', 'मेरा बेटा', 'मेरी बेटी', 'मेरे बेटे', 'विद्यार्थी का नाम',
+  'ನನ್ನ ಮಗನ ಹೆಸರು', 'ನನ್ನ ಮಗಳ ಹೆಸರು', 'ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು', 'ನನ್ನ ಮಗ', 'ನನ್ನ ಮಗಳು',
 ];
-const STUDENT_FILLERS = /^(?:'s|’s)?\s*(?:name\s+is|name|peru|పేరు|का\s+नाम|नाम|is)?\s*/iu;
+const STUDENT_FILLERS = /^(?:'s|’s)?\s*(?:name\s+is|name|peru|పేరు|का\s+नाम|नाम|ಹೆಸರು|hesaru|is)?\s*/iu;
 
 const PLACES = {
   village: {
-    after: 'village|gramam|graamam|ooru|gaon|gaanv|గ్రామం|గ్రామ|ఊరు|गाँव|गांव|गाव',
-    before: 'village|ooru|ఊరు|గ్రామం|ग्राम|गाँव|गांव',
+    after: 'village|gramam|graamam|ooru|gaon|gaanv|గ్రామం|గ్రామ|ఊరు|गाँव|गांव|गाव|ಗ್ರಾಮದಲ್ಲಿ|ಗ್ರಾಮದ|ಗ್ರಾಮ|ಹಳ್ಳಿಯ|ಹಳ್ಳಿ|ಊರಿನ|ಊರು',
+    before: 'village|ooru|ఊరు|గ్రామం|ग्राम|गाँव|गांव|ಗ್ರಾಮ',
   },
   mandal: {
-    after: 'mandal|mandalam|block|tehsil|tahsil|taluk|taluka|మండలం|మండల|मंडल|ब्लॉक|तहसील',
-    before: 'mandal|block|tehsil|మండలం|मंडल|ब्लॉक|तहसील',
+    after: 'mandal|mandalam|block|tehsil|tahsil|taluk|taluka|మండలం|మండల|मंडल|ब्लॉक|तहसील|ತಾಲ್ಲೂಕಿನ|ತಾಲೂಕಿನ|ತಾಲ್ಲೂಕು|ತಾಲೂಕು|ಹೋಬಳಿ|taluku',
+    before: 'mandal|block|tehsil|మండలం|मंडल|ब्लॉक|तहसील|ತಾಲ್ಲೂಕು|ತಾಲೂಕು',
   },
   district: {
-    after: 'district|dist|jilla|zilla|జిల్లా|ज़िला|जिला|जनपद',
-    before: 'district|జిల్లా|ज़िला|जिला|जनपद',
+    after: 'district|dist|jilla|zilla|జిల్లా|ज़िला|जिला|जनपद|ಜಿಲ್ಲೆಯಲ್ಲಿ|ಜಿಲ್ಲೆಯ|ಜಿಲ್ಲೆ',
+    before: 'district|జిల్లా|ज़िला|जिला|जनपद|ಜಿಲ್ಲೆ',
   },
 };
 
 const OFFICE_NAMES =
   'MPDO|MRO|MDO|BDO|RDO|Tahsildar|Tehsildar|Collector|Collectorate|Gram Panchayat|Panchayat|Mandal Parishad|' +
   'Civil Supplies|Electricity|Revenue|Sub ?station|ఎంపీడీఓ|ఎమ్మార్వో|తహసీల్దార్|కలెక్టర్|పంచాయతీ|విద్యుత్|' +
-  'बीडीओ|तहसीलदार|तहसील|कलेक्टर|पंचायत|बिजली';
-const OFFICE_WORDS = 'office|officer|karyalayam|karyalay|కార్యాలయం|ఆఫీసు|ఆఫీస్|कार्यालय|दफ़्तर|दफ्तर|ऑफिस';
-const OFFICE_WORDS_TE = 'కార్యాలయానికి|కార్యాలయంలో|కార్యాలయంకి|ఆఫీసుకి|ఆఫీసుకు|ఆఫీస్‌కి';
+  'बीडीओ|तहसीलदार|तहसील|कलेक्टर|पंचायत|बिजली|ತಹಶೀಲ್ದಾರ್|ಪಂಚಾಯಿತಿ|ಪಂಚಾಯತ್|ಜಿಲ್ಲಾಧಿಕಾರಿ|ವಿದ್ಯುತ್|ಬೆಸ್ಕಾಂ|ಪಿಡಿಒ';
+const OFFICE_WORDS = 'office|officer|karyalayam|karyalay|కార్యాలయం|ఆఫీసు|ఆఫీస్|कार्यालय|दफ़्तर|दफ्तर|ऑफिस|ಕಚೇರಿ|ಆಫೀಸ್';
+const OFFICE_WORDS_TE = 'కార్యాలయానికి|కార్యాలయంలో|కార్యాలయంకి|ఆఫీసుకి|ఆఫీసుకు|ఆఫీస్‌కి|ಕಚೇರಿಗೆ|ಕಚೇರಿಯಲ್ಲಿ|ಆಫೀಸಿಗೆ';
 const OFFICE_RANKS = 'AE|AEE|ADE|DE|SE';
 
 const QUALIFIERS = new Set(
   [
     'ప్రభుత్వ', 'జిల్లా', 'పరిషత్', 'మండల', 'ప్రాథమిక', 'ఉన్నత', 'గ్రామ', 'ఏరియా', 'సామాజిక', 'ఎస్‌బీఐ', 'ఎస్బీఐ',
     'सरकारी', 'ज़िला', 'जिला', 'प्राथमिक', 'उच्च', 'सामुदायिक', 'समाज', 'ग्राम', 'पंजाब', 'नेशनल', 'एसबीआई', 'भारतीय', 'स्टेट',
+    'ಸರ್ಕಾರಿ', 'ಗ್ರಾಮ', 'ತಾಲ್ಲೂಕು', 'ಜಿಲ್ಲಾ', 'ಪ್ರಾಥಮಿಕ', 'ಹಿರಿಯ', 'ಸಮುದಾಯ', 'ಎಸ್‌ಬಿಐ', 'ಕೆನರಾ',
   ].map((w) => w.normalize('NFC')),
 );
 const PLACE_WORDS = new Set(
@@ -89,8 +93,8 @@ function firstMatch(text, source, flags) {
   return allMatches(text, source, flags)[0] || null;
 }
 
-const DENIED = /^[\s,]*(?:kaadu|kadu|kaadhu|కాదు|नहीं|nahi|nahin|not)(?![\p{L}\p{M}])/iu;
-const CORRECTION = /sorry|no wait|i mean|not that|wrong|kaadu|kadu|కాదు|సారీ|అంటే|नहीं|माफ़|मतलब|galat/iu;
+const DENIED = /^[\s,]*(?:kaadu|kadu|kaadhu|కాదు|नहीं|nahi|nahin|not|ಅಲ್ಲ)(?![\p{L}\p{M}])/iu;
+const CORRECTION = /sorry|no wait|i mean|not that|wrong|kaadu|kadu|కాదు|సారీ|అంటే|नहीं|माफ़|मतलब|galat|ಕ್ಷಮಿಸಿ|ಸಾರಿ|ಅಲ್ಲ|ಅಂದರೆ|ತಪ್ಪಾಯಿತು/iu;
 
 function widenLeft(text, hit, accept) {
   let { from } = hit;
@@ -121,6 +125,7 @@ function cleanWord(w) {
 const FILLERS = new Set(
   [
     'అంటే', 'అండి', 'అదీ', 'అదే', 'మరి', 'ఏంటంటే', 'జీ', 'जी', 'मतलब', 'देखिए', 'देखो', 'यानी', 'अरे', 'हाँ', 'हां',
+    'ಅಂದರೆ', 'ಅಂದ್ರೆ', 'ನೋಡಿ', 'ಸಾರ್', 'ರೀ', 'ಹೌದು', 'ಅದು',
     'um', 'umm', 'uh', 'like', 'actually', 'basically', 'sir', 'madam', 'andi', 'ante', 'matlab', 'dekhiye', 'ji',
   ].map((w) => w.normalize('NFC')),
 );
@@ -180,6 +185,7 @@ const PROXY_PATTERNS = [
   [`(?:[Ff]or|[Oo]n behalf of)\\s+my\\s+(?:mother|father|mom|dad|wife|husband|son|daughter|grandmother|grandfather)(?:\\s+(?:named|called))?,?\\s+([\\p{Lu}][\\p{Ll}]+(?:\\s+[\\p{Lu}][\\p{Ll}]+){0,2})`, 'u'],
   [`(?:अपनी|अपने|मेरी|मेरे)\\s+(?:माँ|मां|माता|माताजी|पिता|पिताजी|पत्नी|पति|बेटी|बेटे|दादी|दादा|नानी|नाना)\\s+(${WORD}(?:\\s+${WORD})?)\\s+(?:के\\s+लिए|की\\s+तरफ़?\\s+से)`],
   [`మా\\s+(?:అమ్మ|నాన్న|అమ్మమ్మ|నానమ్మ|తాత|భార్య|భర్త)\\s+(${WORD}(?:\\s+${WORD})?)\\s+(?:కోసం|తరఫున)`],
+  [`(?:ನಮ್ಮ|ನನ್ನ)\\s+(?:ಅಮ್ಮ|ಅಪ್ಪ|ತಾಯಿ|ತಂದೆ|ಅಜ್ಜಿ|ಅಜ್ಜ|ಹೆಂಡತಿ|ಗಂಡ)\\s+(${WORD}(?:\\s+${WORD})?)\\s+(?:ಅವರ\\s+ಪರವಾಗಿ|ಪರವಾಗಿ|ಅವರಿಗಾಗಿ)`],
 ];
 
 function findProxyName(text) {
@@ -197,7 +203,7 @@ function findPlace(text, { after, before }, used = []) {
   const ok = (h) => usable(h.value) && !DENIED.test(text.slice(h.end)) && !overlaps(h, used);
   const hit = allMatches(text, `${START}(${PLACE_WORD})\\s+(?:${after})(?:లో|లోని|కి|కు|ం)?${END}`).find(ok);
   if (hit) return /^\p{Lu}/u.test(hit.value) ? widenLeft(text, hit, capitalWord) : hit;
-  const next = allMatches(text, `${START}(?:${before})(?:\\s+(?:is|name is|peru|పేరు|का नाम))?\\s+(${PLACE_WORD})`).find(ok);
+  const next = allMatches(text, `${START}(?:${before})(?:\\s+(?:is|name is|peru|పేరు|का नाम|ಹೆಸರು))?\\s+(${PLACE_WORD})`).find(ok);
   if (next) return widenRight(text, next);
   return null;
 }
@@ -218,18 +224,18 @@ function findOffice(text, hints) {
   if (withWord) return qualified(withWord);
   const teWord = pick(`${START}(${name})\\s+(${OFFICE_WORDS_TE})${END}`);
   if (teWord) {
-    const base = teWord.quote.includes('కార్యాలయ') ? 'కార్యాలయం' : 'ఆఫీసు';
+    const base = teWord.quote.includes('ಕಚೇರಿ') ? 'ಕಚೇರಿ' : teWord.quote.includes('ಆಫೀಸ') ? 'ಆಫೀಸ್' : teWord.quote.includes('కార్యాలయ') ? 'కార్యాలయం' : 'ఆఫీసు';
     return qualified({ ...teWord, value: `${teWord.value} ${base}` });
   }
   const named = pick(`${START}(${name})${END}`);
   if (named) return qualified(named);
   const te = firstMatch(text, `${START}(${WORD})\\s+(?:కార్యాలయ|ఆఫీసు|ఆఫీస్)`);
   if (te && !STOP_WORDS.has(te.value.toLowerCase())) return te;
-  return qualified(pick(`${START}(${WORD}\\s+(?:कार्यालय|दफ़्तर|दफ्तर|ऑफिस))`));
+  return qualified(pick(`${START}(${WORD}\\s+(?:कार्यालय|दफ़्तर|दफ्तर|ऑफिस|ಕಚೇರಿ))`));
 }
 
-const ADDRESSED_BEFORE = /(?:write|letter|addressed|send it|రాయాలి|లేఖ|लिखना|पत्र|सेवा में)[^.!?।]{0,30}$/iu;
-const ADDRESSED_AFTER = /^\s*(?:ki|ku|కి|కు|కార్యాలయానికి|को|के\s+लिए|ke\s+liye)(?![\p{L}\p{M}])/iu;
+const ADDRESSED_BEFORE = /(?:write|letter|addressed|send it|రాయాలి|లేఖ|लिखना|पत्र|सेवा में|ಬರೆಯಬೇಕು|ಪತ್ರ)[^.!?।]{0,30}$/iu;
+const ADDRESSED_AFTER = /^\s*(?:ki|ku|కి|కు|కార్యాలయానికి|को|के\s+लिए|ke\s+liye|ಗೆ|ಕ್ಕೆ)(?![\p{L}\p{M}])/iu;
 
 function addressed(text, hits) {
   if (hits.length < 2) return hits[0] || null;
@@ -239,8 +245,8 @@ function addressed(text, hits) {
 
 function findAge(text) {
   return (
-    firstMatch(text, `${START}(?:age|vayasu|vayassu|umar|umr|వయసు|వయస్సు|उम्र|आयु)\\s*(?:is|:|-)?\\s*(\\d{1,3})${END}`) ||
-    firstMatch(text, `(\\d{1,3})\\s*(?:years old|yrs old|ఏళ్ల వయసు|साल का|साल की|वर्ष का|वर्ष की)`)
+    firstMatch(text, `${START}(?:age|vayasu|vayassu|umar|umr|వయసు|వయస్సు|उम्र|आयु|ವಯಸ್ಸು)\\s*(?:is|:|-)?\\s*(\\d{1,3})${END}`) ||
+    firstMatch(text, `(\\d{1,3})\\s*(?:years old|yrs old|ఏళ్ల వయసు|साल का|साल की|वर्ष का|वर्ष की|ವರ್ಷ ವಯಸ್ಸು|ವರ್ಷದ)`)
   );
 }
 
@@ -254,7 +260,7 @@ function findAmount(text) {
 function findDate(text, hints) {
   const named =
     firstMatch(text, `${START}((?:${DAY}\\s+)?${MONTH}(?:\\s+${DAY}(?!\\d))?(?:,?\\s+\\d{4})?)`) ||
-    firstMatch(text, `${START}((?:may|మే)\\s+\\d{4})`) ||
+    firstMatch(text, `${START}((?:may|మే|ಮೇ)\\s+\\d{4})`) ||
     firstMatch(text, '(\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4})');
   if (named) return named;
   if (hints.durations) {
@@ -264,10 +270,10 @@ function findDate(text, hints) {
   }
   if (!hints.yearDates) return null;
   return (
-    firstMatch(text, '(\\d{4}\\s*(?:to|-|నుండి|nundi|से|se)\\s*\\d{4})') ||
-    firstMatch(text, `(\\d{4})\\s*(?:lo|లో|में|mein)${END}`) ||
+    firstMatch(text, '(\\d{4}\\s*(?:to|-|నుండి|nundi|से|se|ರಿಂದ|ಇಂದ)\\s*\\d{4})') ||
+    firstMatch(text, `(\\d{4})\\s*(?:lo|లో|में|mein|ರಲ್ಲಿ)${END}`) ||
     firstMatch(text, '(?:until|till|upto|up to|varaku|tak)\\s+(\\d{4})') ||
-    firstMatch(text, '(\\d{4})\\s*(?:varaku|వరకు|तक)') ||
+    firstMatch(text, '(\\d{4})\\s*(?:varaku|వరకు|तक|ರವರೆಗೆ|ವರೆಗೆ)') ||
     firstMatch(text, '(?:in|year)\\s+(\\d{4})')
   );
 }
@@ -302,7 +308,7 @@ function findReference(text) {
     candidates.push({ s, e, score });
   }
   if (!candidates.length) {
-    return firstMatch(text, `${START}(?:number|no\\.?|నంబరు|నంబర్|संख्या|नंबर)\\s*(?:is|:)?\\s*(\\d{2,3})(?!\\d)`);
+    return firstMatch(text, `${START}(?:number|no\\.?|నంబరు|నంబర్|संख्या|नंबर|ಸಂಖ್ಯೆ|ನಂಬರ್)\\s*(?:is|:)?\\s*(\\d{2,3})(?!\\d)`);
   }
   for (let i = 1; i < candidates.length; i++) {
     if (CORRECTION.test(ascii.slice(candidates[i - 1].e, candidates[i].s))) {
@@ -386,10 +392,11 @@ export function extractFacts(text, type) {
 
 const DURATIONS =
   'days?|weeks?|months?|years?|rojula\\s+nundi|rojuluga|rojulu|varaluga|nelaluga|nelala\\s+nundi|samvatsaraluga|din\\s+se|hafte\\s+se|mahine\\s+se|saal\\s+se|రోజులుగా|రోజుల\\s+నుండి|రోజుల\\s+నుంచి|రోజులు|వారాలుగా|వారాల\\s+నుండి|నెలలుగా|నెలల\\s+నుండి|సంవత్సరాలుగా|ఏళ్లుగా|' +
-  'दिन\\s+से|दिनों\\s+से|हफ़्ते\\s+से|हफ्ते\\s+से|हफ़्तों\\s+से|महीने\\s+से|महीनों\\s+से|साल\\s+से|दिन|हफ़्ते|हफ्ते|महीने|साल';
+  'दिन\\s+से|दिनों\\s+से|हफ़्ते\\s+से|हफ्ते\\s+से|हफ़्तों\\s+से|महीने\\s+से|महीनों\\s+से|साल\\s+से|दिन|हफ़्ते|हफ्ते|महीने|साल|' +
+  'ದಿನಗಳಿಂದ|ದಿನದಿಂದ|ವಾರಗಳಿಂದ|ವಾರದಿಂದ|ತಿಂಗಳುಗಳಿಂದ|ತಿಂಗಳಿಂದ|ವರ್ಷಗಳಿಂದ|ವರ್ಷದಿಂದ|ದಿನಗಳು|ತಿಂಗಳು|ದಿನ|ವಾರ';
 
-const AGE_BEFORE = /(?:age|aged|umar|umr|vayasu|उम्र|आयु|వయసు|వయస్సు)\s*(?:is|:|-)?\s*$/iu;
-const AGE_AFTER = /^\s*(?:old|का|की|के)(?![\p{L}\p{M}])/iu;
+const AGE_BEFORE = /(?:age|aged|umar|umr|vayasu|उम्र|आयु|వయసు|వయస్సు|ವಯಸ್ಸು)\s*(?:is|:|-)?\s*$/iu;
+const AGE_AFTER = /^\s*(?:old|का|की|के|ವಯಸ್ಸು|ವಯಸ್ಸಿನ)(?![\p{L}\p{M}])/iu;
 
 const MAX_DETAIL_WORDS = 25;
 

@@ -7,10 +7,13 @@ import hospital from './hospital.js';
 import rti from './rti.js';
 import mgnrega from './mgnrega.js';
 import bank from './bank.js';
+import { addKannada } from './kannada.js';
 
 export const FORMS = [pension, ration, electricity, school, hospital, rti, mgnrega, bank];
 
-export const LANGUAGES = ['te', 'hi', 'en'];
+FORMS.forEach(addKannada);
+
+export const LANGUAGES = ['te', 'hi', 'kn', 'en'];
 
 const PLACEHOLDER = /\{(\w+)\}/g;
 const lineText = (entry) => (typeof entry === 'string' ? entry : entry.text);

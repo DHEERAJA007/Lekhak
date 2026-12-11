@@ -10,7 +10,7 @@ import { limits } from './limits.js';
 import { isForm, fieldsFor } from '../shared/letters.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const LANGS = ['en', 'te', 'hi'];
+const LANGS = ['en', 'te', 'hi', 'kn'];
 const PHOTO = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/;
 const BUSY = { error: 'Too many requests. Please wait a minute and try again.' };
 

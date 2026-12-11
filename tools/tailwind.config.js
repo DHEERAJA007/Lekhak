@@ -1,6 +1,8 @@
 import forms from '@tailwindcss/forms';
 
-const sans = (first) => [first, '"Noto Sans"', '"Noto Sans Telugu"', '"Noto Sans Devanagari"', 'sans-serif'];
+const KANNADA = ['"Noto Sans Kannada"', '"Nirmala UI"', '"Kannada Sangam MN"', 'Tunga'];
+
+const sans = (first) => [first, '"Noto Sans"', '"Noto Sans Telugu"', '"Noto Sans Devanagari"', ...KANNADA, 'sans-serif'];
 
 export default {
   content: ['./public/index.html', './public/js/**/*.js'],
@@ -57,6 +59,7 @@ export default {
         label: sans('"Noto Sans"'),
         telugu: sans('"Noto Sans Telugu"'),
         devanagari: sans('"Noto Sans Devanagari"'),
+        kannada: sans('"Noto Sans Kannada"'),
       },
       fontSize: {
         'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],

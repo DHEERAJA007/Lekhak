@@ -131,7 +131,7 @@ export async function extractWithLLM(llm, text, type) {
   }
 }
 
-const LANGUAGE_NAMES = { en: 'English', te: 'Telugu', hi: 'Hindi' };
+const LANGUAGE_NAMES = { en: 'English', te: 'Telugu', hi: 'Hindi', kn: 'Kannada' };
 
 const TRANSLATE_SYSTEM = `You translate a short sentence a person said, for a formal letter to a government office in India.
 Reply with JSON only: {"translation": "..."}

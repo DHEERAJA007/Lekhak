@@ -19,6 +19,7 @@
 <link rel="modulepreload" href="/shared/forms/electricity.js">
 <link rel="modulepreload" href="/shared/forms/hospital.js">
 <link rel="modulepreload" href="/shared/forms/index.js">
+<link rel="modulepreload" href="/shared/forms/kannada.js">
 <link rel="modulepreload" href="/shared/forms/mgnrega.js">
 <link rel="modulepreload" href="/shared/forms/pension.js">
 <link rel="modulepreload" href="/shared/forms/ration.js">
@@ -41,7 +42,7 @@
     <svg class="logo w-24 h-24 shrink-0" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="15" fill="#1E3A8A"/><text data-logo-glyph x="29" y="43" text-anchor="middle" font-size="27" font-weight="700" fill="#FFFFFF">లే</text><path d="M46 24a10 10 0 0 1 0 16" stroke="#F59E0B" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M51 19a17 17 0 0 1 0 26" stroke="#F59E0B" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
     <span class="font-display text-display-lg text-on-background">Lekhak</span>
   </div>
-  <p class="font-body text-body-lg text-on-background">లేఖక్ · लेखक</p>
+  <p class="font-body text-body-lg text-on-background">లేఖక్ · लेखक · ಲೇಖಕ್</p>
   <svg class="icon text-headline-lg text-accent animate-spin" aria-hidden="true"><use href="#i-progress_activity"></use></svg>
 </div>
 
@@ -53,14 +54,14 @@
         <svg class="logo w-24 h-24 shrink-0" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="15" fill="#1E3A8A"/><text data-logo-glyph x="29" y="43" text-anchor="middle" font-size="27" font-weight="700" fill="#FFFFFF">లే</text><path d="M46 24a10 10 0 0 1 0 16" stroke="#F59E0B" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M51 19a17 17 0 0 1 0 26" stroke="#F59E0B" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
         <span class="font-display text-display-lg text-on-background">Lekhak</span>
       </span>
-      <span class="font-body text-body-lg text-on-background text-center">లేఖక్ · लेखक<br>మీరు మాట్లాడండి. మేము మీ లేఖ రాస్తాము.<br>आप बोलिए। हम आपका पत्र लिखेंगे।<br>Speak. We write your letter.</span>
+      <span class="font-body text-body-lg text-on-background text-center">లేఖక్ · लेखक · ಲೇಖಕ್<br>మీరు మాట్లాడండి. మేము మీ లేఖ రాస్తాము.<br>आप बोलिए। हम आपका पत्र लिखेंगे।<br>ನೀವು ಮಾತನಾಡಿ. ನಾವು ನಿಮ್ಮ ಪತ್ರ ಬರೆಯುತ್ತೇವೆ.<br>Speak. We write your letter.</span>
       <span class="relative flex items-center justify-center w-48 h-48" aria-hidden="true">
         <span class="absolute inset-0 rounded-full border-4 border-accent pulse-ring"></span>
         <span class="relative w-40 h-40 rounded-full bg-accent text-on-accent border-4 border-on-accent flex items-center justify-center">
           <svg class="icon text-7xl"><use href="#i-touch_app"></use></svg>
         </span>
       </span>
-      <span class="font-label text-label-lg text-on-background text-center">స్క్రీన్‌ను తాకండి<br>स्क्रीन को छुएँ<br>Touch the screen</span>
+      <span class="font-label text-label-lg text-on-background text-center">స్క్రీన్‌ను తాకండి<br>स्क्रीन को छुएँ<br>ಪರದೆಯನ್ನು ಮುಟ್ಟಿ<br>Touch the screen</span>
     </button>
   </div>
 
@@ -82,11 +83,13 @@
       <h1 class="font-headline text-headline-md text-on-background flex flex-col gap-gutter-xs">
         <span lang="te">మీకు ఏ భాష కావాలి?</span>
         <span lang="hi">आप कौन सी भाषा चुनना चाहते हैं?</span>
+        <span lang="kn">ನಿಮಗೆ ಯಾವ ಭಾಷೆ ಬೇಕು?</span>
         <span lang="en">Which language do you want?</span>
       </h1>
       <div class="flex flex-col gap-gutter-md" role="group" aria-label="Language selection">
         <button type="button" data-lang="te" lang="te" aria-pressed="false" class="lang-pill w-full min-h-20 px-gutter-lg rounded-md font-telugu text-headline-md inline-flex items-center justify-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">తెలుగు</button>
         <button type="button" data-lang="hi" lang="hi" aria-pressed="false" class="lang-pill w-full min-h-20 px-gutter-lg rounded-md font-devanagari text-headline-md inline-flex items-center justify-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">हिन्दी</button>
+        <button type="button" data-lang="kn" lang="kn" aria-pressed="false" class="lang-pill w-full min-h-20 px-gutter-lg rounded-md font-kannada text-headline-md inline-flex items-center justify-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">ಕನ್ನಡ</button>
         <button type="button" data-lang="en" lang="en" aria-pressed="false" class="lang-pill w-full min-h-20 px-gutter-lg rounded-md font-label text-headline-md inline-flex items-center justify-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">English</button>
       </div>
       <button type="button" id="lang-continue" class="mt-auto w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">

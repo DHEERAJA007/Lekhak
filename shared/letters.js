@@ -10,6 +10,7 @@ export const CHECKLIST_NOTE = t(
   'General list. Please confirm with the office.',
   'ఇది సాధారణ జాబితా. దయచేసి కార్యాలయంలో నిర్ధారించుకోండి.',
   'यह एक सामान्य सूची है। कृपया कार्यालय से पुष्टि करें।',
+  'ಇದು ಸಾಮಾನ್ಯ ಪಟ್ಟಿ. ದಯವಿಟ್ಟು ಕಚೇರಿಯಲ್ಲಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.',
 );
 
 export const TYPE_KEYS = Object.keys(LETTER_TYPES);

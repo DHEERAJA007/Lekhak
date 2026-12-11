@@ -2,9 +2,12 @@ import { toAsciiDigits } from './text.js';
 
 const TELUGU = /[ఀ-౿]/u;
 const DEVANAGARI = /[ऀ-ॿ]/u;
+const KANNADA = /[ಀ-೿]/u;
 const SHIFT = 0x0300;
+const KN_SHIFT = 0x0080;
 
 export function scriptOf(text) {
+  if (KANNADA.test(text)) return 'kn';
   if (TELUGU.test(text)) return 'te';
   if (DEVANAGARI.test(text)) return 'hi';
   return 'en';
@@ -20,6 +23,24 @@ export function teluguToDevanagari(text) {
       const c = ch.codePointAt(0);
       if (TO_HINDI_VOWEL[c]) return String.fromCodePoint(TO_HINDI_VOWEL[c]);
       return c >= 0x0c00 && c <= 0x0c7f ? String.fromCodePoint(c - SHIFT) : ch;
+    })
+    .join('');
+}
+
+export function kannadaToTelugu(text) {
+  return [...String(text)]
+    .map((ch) => {
+      const c = ch.codePointAt(0);
+      return c >= 0x0c80 && c <= 0x0cff ? String.fromCodePoint(c - KN_SHIFT) : ch;
+    })
+    .join('');
+}
+
+export function teluguToKannada(text) {
+  return [...String(text)]
+    .map((ch) => {
+      const c = ch.codePointAt(0);
+      return c >= 0x0c00 && c <= 0x0c7f ? String.fromCodePoint(c + KN_SHIFT) : ch;
     })
     .join('');
 }
@@ -124,7 +145,7 @@ export function toLatin(text) {
   if (source === 'en') return text;
   return String(text)
     .split(/(\s+)/u)
-    .map((part) => (/\s/u.test(part) || !part ? part : wordToLatin(part, source === 'hi')))
+    .map((part) => (/\s/u.test(part) || !part ? part : wordToLatin(kannadaToTelugu(part), source === 'hi')))
     .join('');
 }
 
@@ -157,6 +178,24 @@ const WORDS = {
   'పల్నాడు': 'Palnadu', 'బాపట్ల': 'Bapatla', 'ప్రకాశం': 'Prakasam', 'నెల్లూరు': 'Nellore', 'కర్నూలు': 'Kurnool', 'నంద్యాల': 'Nandyal',
   'అనంతపురం': 'Anantapur', 'చిత్తూరు': 'Chittoor', 'తిరుపతి': 'Tirupati', 'కడప': 'Kadapa', 'అన్నమయ్య': 'Annamayya',
   'కి': '', 'కు': '', 'లో': '', 'కోసం': '', 'को': '', 'के': '', 'में': '', 'लिए': '',
+  'ಕಚೇರಿ': 'office', 'ಕಚೇರಿಗೆ': 'office', 'ಕಚೇರಿಯ': 'office', 'ಆಫೀಸ್': 'office', 'ತಹಶೀಲ್ದಾರ್': 'Tahsildar', 'ಪಂಚಾಯಿತಿ': 'Panchayat', 'ಪಂಚಾಯತ್': 'Panchayat',
+  'ಗ್ರಾಮ': 'Gram', 'ತಾಲ್ಲೂಕು': 'Taluk', 'ತಾಲೂಕು': 'Taluk', 'ಜಿಲ್ಲಾಧಿಕಾರಿ': 'Deputy Commissioner', 'ಪಿಡಿಒ': 'PDO', 'ಎಇ': 'AE', 'ಬೆಸ್ಕಾಂ': 'BESCOM',
+  'ವಿದ್ಯುತ್': 'Electricity', 'ಕರೆಂಟ್': 'Electricity', 'ಶಾಲೆ': 'School', 'ಸರ್ಕಾರಿ': 'Government', 'ಪ್ರಾಥಮಿಕ': 'Primary', 'ಹಿರಿಯ': 'Higher',
+  'ಆಸ್ಪತ್ರೆ': 'Hospital', 'ಆರೋಗ್ಯ': 'Health', 'ಕೇಂದ್ರ': 'Centre', 'ಬ್ಯಾಂಕ್': 'Bank', 'ಶಾಖೆ': 'Branch', 'ಎಸ್‌ಬಿಐ': 'SBI', 'ಕೆನರಾ': 'Canara',
+  'ಜನವರಿ': 'January', 'ಫೆಬ್ರವರಿ': 'February', 'ಮಾರ್ಚ್': 'March', 'ಏಪ್ರಿಲ್': 'April', 'ಮೇ': 'May', 'ಜೂನ್': 'June', 'ಜುಲೈ': 'July',
+  'ಆಗಸ್ಟ್': 'August', 'ಸೆಪ್ಟೆಂಬರ್': 'September', 'ಅಕ್ಟೋಬರ್': 'October', 'ನವೆಂಬರ್': 'November', 'ಡಿಸೆಂಬರ್': 'December',
+  'ಬಾಗಲಕೋಟೆ': 'Bagalkot', 'ಬಳ್ಳಾರಿ': 'Ballari', 'ಬೆಳಗಾವಿ': 'Belagavi', 'ಬೆಂಗಳೂರು': 'Bengaluru', 'ಬೀದರ್': 'Bidar', 'ಚಾಮರಾಜನಗರ': 'Chamarajanagar',
+  'ಚಿಕ್ಕಬಳ್ಳಾಪುರ': 'Chikkaballapur', 'ಚಿಕ್ಕಮಗಳೂರು': 'Chikkamagaluru', 'ಚಿತ್ರದುರ್ಗ': 'Chitradurga', 'ದಕ್ಷಿಣ': 'Dakshina', 'ಕನ್ನಡ': 'Kannada',
+  'ದಾವಣಗೆರೆ': 'Davanagere', 'ಧಾರವಾಡ': 'Dharwad', 'ಗದಗ': 'Gadag', 'ಹಾಸನ': 'Hassan', 'ಹಾವೇರಿ': 'Haveri', 'ಕಲಬುರಗಿ': 'Kalaburagi', 'ಕೊಡಗು': 'Kodagu',
+  'ಕೋಲಾರ': 'Kolar', 'ಕೊಪ್ಪಳ': 'Koppal', 'ಮಂಡ್ಯ': 'Mandya', 'ಮೈಸೂರು': 'Mysuru', 'ರಾಯಚೂರು': 'Raichur', 'ರಾಮನಗರ': 'Ramanagara',
+  'ಶಿವಮೊಗ್ಗ': 'Shivamogga', 'ತುಮಕೂರು': 'Tumakuru', 'ಉಡುಪಿ': 'Udupi', 'ಉತ್ತರ': 'Uttara', 'ವಿಜಯಪುರ': 'Vijayapura', 'ಯಾದಗಿರಿ': 'Yadgir',
+  'ವಿಜಯನಗರ': 'Vijayanagara', 'ಗ್ರಾಮಾಂತರ': 'Rural', 'ಗೆ': '', 'ಕ್ಕೆ': '',
+  'రోజులు': 'days', 'రోజు': 'day', 'రోజులుగా': 'days', 'రోజుల': 'days', 'వారాలు': 'weeks', 'వారం': 'week', 'వారాలుగా': 'weeks', 'వారాల': 'weeks',
+  'నెలలు': 'months', 'నెల': 'month', 'నెలలుగా': 'months', 'నెలల': 'months', 'సంవత్సరాలు': 'years', 'సంవత్సరం': 'year', 'సంవత్సరాలుగా': 'years', 'ఏళ్లుగా': 'years',
+  'दिन': 'days', 'दिनों': 'days', 'हफ़्ते': 'weeks', 'हफ्ते': 'weeks', 'हफ़्तों': 'weeks', 'हफ्तों': 'weeks', 'सप्ताह': 'weeks',
+  'महीने': 'months', 'महीनों': 'months', 'महीना': 'month', 'साल': 'years', 'सालों': 'years', 'वर्ष': 'years',
+  'ದಿನಗಳು': 'days', 'ದಿನ': 'day', 'ದಿನಗಳಿಂದ': 'days', 'ದಿನದಿಂದ': 'days', 'ವಾರಗಳು': 'weeks', 'ವಾರ': 'week', 'ವಾರಗಳಿಂದ': 'weeks', 'ವಾರದಿಂದ': 'weeks',
+  'ತಿಂಗಳುಗಳು': 'months', 'ತಿಂಗಳು': 'month', 'ತಿಂಗಳಿಂದ': 'months', 'ತಿಂಗಳುಗಳಿಂದ': 'months', 'ವರ್ಷಗಳು': 'years', 'ವರ್ಷ': 'year', 'ವರ್ಷಗಳಿಂದ': 'years', 'ವರ್ಷದಿಂದ': 'years',
 };
 const DICT = new Map(Object.entries(WORDS).map(([k, v]) => [k.normalize('NFC'), v]));
 
@@ -244,7 +283,7 @@ function convertWords(value, dict, convert) {
     .join('');
 }
 
-const PARTICLES = new Set(['కి', 'కు', 'కోసం', 'को', 'के', 'लिए', 'में', 'to', 'ki', 'ku'].map((w) => w.normalize('NFC')));
+const PARTICLES = new Set(['కి', 'కు', 'కోసం', 'को', 'के', 'लिए', 'में', 'to', 'ki', 'ku', 'ಗೆ', 'ಕ್ಕೆ'].map((w) => w.normalize('NFC')));
 const OFFICE_ENDINGS = [
   [/కార్యాలయా?ని?కి$|కార్యాలయానికీ$|కార్యాలయంకి$|కార్యాలయంలో$/u, 'కార్యాలయం'],
   [/ఆఫీసు?(?:కి|కు|లో)$|ఆఫీస్(?:కి|కు|లో)$/u, 'ఆఫీసు'],
@@ -252,9 +291,14 @@ const OFFICE_ENDINGS = [
   [/పాఠశాల(?:కి|కు|లో)$/u, 'పాఠశాల'],
   [/శాఖ(?:కి|కు|లో)$/u, 'శాఖ'],
   [/బ్యాంకు?(?:కి|కు|లో)$/u, 'బ్యాంకు'],
+  [/ಕಚೇರಿ(?:ಗೆ|ಯಲ್ಲಿ|ಯ)$/u, 'ಕಚೇರಿ'],
+  [/ಆಸ್ಪತ್ರೆ(?:ಗೆ|ಯಲ್ಲಿ)$/u, 'ಆಸ್ಪತ್ರೆ'],
+  [/ಶಾಲೆ(?:ಗೆ|ಯಲ್ಲಿ)$/u, 'ಶಾಲೆ'],
+  [/ಶಾಖೆ(?:ಗೆ|ಯಲ್ಲಿ)$/u, 'ಶಾಖೆ'],
+  [/ಬ್ಯಾಂಕ್‌?(?:ಗೆ|ನಲ್ಲಿ)$/u, 'ಬ್ಯಾಂಕ್'],
 ];
 
-const DATE_EDGES = /^(?:since|from)\s+|\s+(?:nundi|nunchi|se|నుండి|నుంచి|से|तक)$/iu;
+const DATE_EDGES = /^(?:since|from)\s+|\s+(?:nundi|nunchi|se|నుండి|నుంచి|से|तक|ರಿಂದ|ಇಂದ|ನಿಂದ|ವರೆಗೆ|ರವರೆಗೆ)$|(?<=[0-9೦-೯])(?:ರಿಂದ|ರವರೆಗೆ|ರಲ್ಲಿ)$/iu;
 
 export function tidyForLetter(key, value) {
   let v = String(value).trim();
@@ -280,10 +324,11 @@ export function tidyForLetter(key, value) {
 export function knownWords(value, lang) {
   const dict = lang === 'en' ? DICT : lang === 'hi' ? TE_HI_MAP : HI_TE_MAP;
   const words = String(value).normalize('NFC').split(/\s+/u).filter(Boolean);
-  return words.length > 0 && words.every((w) => dict.has(w) || /^[0-9]+$/.test(w) || scriptOf(w) === lang || (lang !== 'en' && fromEnglish(w, lang)));
+  const viaEnglish = (w) => lang !== 'en' && DICT.has(w) && EN_TO[lang].has(DICT.get(w).toLowerCase());
+  return words.length > 0 && words.every((w) => dict.has(w) || viaEnglish(w) || /^[0-9]+$/.test(w) || scriptOf(w) === lang || (lang !== 'en' && fromEnglish(w, lang)));
 }
 
-const EN_TO = { te: new Map(), hi: new Map() };
+const EN_TO = { te: new Map(), hi: new Map(), kn: new Map() };
 for (const [k, v] of Object.entries(WORDS)) {
   const lang = scriptOf(k);
   if (v && EN_TO[lang] && !EN_TO[lang].has(v.toLowerCase())) EN_TO[lang].set(v.toLowerCase(), k.normalize('NFC'));
@@ -303,6 +348,20 @@ export function valueForLetter(value, lang) {
   }
   if (from === lang || from === 'en') return lang === 'en' ? toAsciiDigits(value) : value;
   if (lang === 'en') return toEnglishValue(value);
-  if (lang === 'hi') return convertWords(value, TE_HI_MAP, teluguWordToHindi);
-  return convertWords(value, HI_TE_MAP, devanagariToTelugu);
+  if (from === 'kn' || lang === 'kn') return convertWords(value, new Map(), (w) => throughEnglish(w, lang) ?? KN_CONVERT[`${from}-${lang}`](w));
+  if (lang === 'hi') return convertWords(value, TE_HI_MAP, (w) => throughEnglish(w, lang) ?? teluguWordToHindi(w));
+  return convertWords(value, HI_TE_MAP, (w) => throughEnglish(w, lang) ?? devanagariToTelugu(w));
 }
+
+function throughEnglish(word, lang) {
+  if (!DICT.has(word)) return null;
+  const en = DICT.get(word);
+  return en ? EN_TO[lang].get(en.toLowerCase()) || null : '';
+}
+
+const KN_CONVERT = {
+  'kn-te': kannadaToTelugu,
+  'kn-hi': (w) => teluguWordToHindi(kannadaToTelugu(w)),
+  'te-kn': teluguToKannada,
+  'hi-kn': (w) => teluguToKannada(devanagariToTelugu(w)),
+};

@@ -9,7 +9,7 @@ import { valueForLetter, scriptOf, tidyForLetter, knownWords } from '/shared/tra
 import { STRINGS, LANG_NAMES, translate, applyStatic } from '/js/i18n.js';
 
 const STORE = 'lekhak';
-const SPEECH_LANG = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN' };
+const SPEECH_LANG = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN', kn: 'kn-IN' };
 const PAPER_BLANK = '__________';
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -211,7 +211,7 @@ function speakAll(items) {
   missingLangs.forEach((l) => warnedVoice.add(l));
   const missing = missingLangs.map((l) => LANG_NAMES[l]);
   if (missing.length) {
-    const langs = state.langChosen ? [state.lang] : ['te', 'hi', 'en'];
+    const langs = state.langChosen ? [state.lang] : ['te', 'hi', 'kn', 'en'];
     notice(langs.map((l) => translate(l, 'noVoice', { lang: missing.join(', '), text: '' }).replace(/[:：]\s*$/u, '.')).join(' '));
   }
   for (const { text, lang } of items) {
@@ -223,7 +223,7 @@ function speakAll(items) {
 }
 
 function askLanguage() {
-  speakAll(['te', 'hi', 'en'].map((lang) => ({ lang, text: translate(lang, 'langQuestion') })));
+  speakAll(['te', 'hi', 'kn', 'en'].map((lang) => ({ lang, text: translate(lang, 'langQuestion') })));
 }
 
 const howToText = () => `${t('howTo')}. ${[t('how1'), t('how2'), t('how3'), t('how4')].join(' ')}`;
@@ -245,7 +245,7 @@ const AUTO_READ = {
   read: () => say(`${t('readTitle')}. ${t('readHint')}`),
 };
 
-const LOGO_GLYPHS = { te: 'లే', hi: 'ले', en: 'Le' };
+const LOGO_GLYPHS = { te: 'లే', hi: 'ले', kn: 'ಲೇ', en: 'Le' };
 let logoTimer = null;
 
 function paintLogo(lang) {
@@ -262,7 +262,7 @@ function cycleLogo(on) {
     paintLogo(state.lang);
     return;
   }
-  const order = ['te', 'hi', 'en'];
+  const order = ['te', 'hi', 'kn', 'en'];
   let i = 0;
   paintLogo(order[i]);
   logoTimer = setInterval(() => paintLogo(order[(i = (i + 1) % order.length)]), 1000);
@@ -1004,9 +1004,10 @@ ENTER.review = () => {
 };
 
 const LANG_IN = {
-  en: { te: 'Telugu', hi: 'Hindi', en: 'English' },
-  te: { te: 'తెలుగు', hi: 'హిందీ', en: 'ఇంగ్లీష్' },
-  hi: { te: 'तेलुगु', hi: 'हिन्दी', en: 'अंग्रेज़ी' },
+  en: { te: 'Telugu', hi: 'Hindi', kn: 'Kannada', en: 'English' },
+  te: { te: 'తెలుగు', hi: 'హిందీ', kn: 'కన్నడ', en: 'ఇంగ్లీష్' },
+  hi: { te: 'तेलुगु', hi: 'हिन्दी', kn: 'कन्नड़', en: 'अंग्रेज़ी' },
+  kn: { te: 'ತೆಲುಗು', hi: 'ಹಿಂದಿ', kn: 'ಕನ್ನಡ', en: 'ಇಂಗ್ಲಿಷ್' },
 };
 const translations = {};
 let translating = false;
@@ -1387,7 +1388,7 @@ async function readPhoto(file) {
 $('read-take').addEventListener('click', () => $('read-photo').click());
 $('read-photo').addEventListener('change', (e) => readPhoto(e.target.files[0]));
 
-const LANG_LABEL = { te: 'తెలుగు', hi: 'हिन्दी', en: 'English' };
+const LANG_LABEL = { te: 'తెలుగు', hi: 'हिन्दी', kn: 'ಕನ್ನಡ', en: 'English' };
 
 function impactTile(value, label, note) {
   return el(

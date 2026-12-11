@@ -6,10 +6,10 @@ import { t, field, ADDRESS_FIELDS } from '../shared/forms/common.js';
 const sample = () => ({
   id: 'sample',
   icon: 'description',
-  title: t('Sample', 'నమూనా', 'नमूना'),
-  fields: [...ADDRESS_FIELDS, field('office', true, { question: t('Office?', 'కార్యాలయం?', 'कार्यालय?') })],
-  checklist: [t('Aadhaar', 'ఆధార్', 'आधार')],
-  letter: Object.fromEntries(['en', 'te', 'hi'].map((l) => [l, { subject: 'S', body: ['{name} {village}'] }])),
+  title: t('Sample', 'నమూనా', 'नमूना', 'ಮಾದರಿ'),
+  fields: [...ADDRESS_FIELDS, field('office', true, { question: t('Office?', 'కార్యాలయం?', 'कार्यालय?', 'ಕಚೇರಿ?') })],
+  checklist: [t('Aadhaar', 'ఆధార్', 'आधार', 'ಆಧಾರ್')],
+  letter: Object.fromEntries(['en', 'te', 'hi', 'kn'].map((l) => [l, { subject: 'S', body: ['{name} {village}'] }])),
 });
 
 test('every form is complete in all languages', () => {
