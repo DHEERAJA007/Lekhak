@@ -71,7 +71,7 @@ export function createApp(config) {
     const llm = limits.text(req.ip) ? config.llm : { ...config.llm, enabled: false };
     const { mode, notice, facts, blocked } = await findFacts(llm, text, type);
     impact.blocked(blocked.length);
-    res.json({ mode, notice, facts });
+    res.json({ mode, notice, facts, blocked: blocked.map((b) => ({ key: b.key, value: String(b.fact.value).slice(0, 80) })) });
   }));
 
   app.post('/api/translate', safe(async (req, res) => {

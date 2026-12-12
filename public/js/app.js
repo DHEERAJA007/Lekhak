@@ -15,7 +15,7 @@ const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const $ = (id) => document.getElementById(id);
 
-const freshState = () => ({ lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false, approved: false, counted: false, formChecked: false, langChosen: false });
+const freshState = () => ({ blocked: [], aiUsed: false, lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false, approved: false, counted: false, formChecked: false, langChosen: false });
 let state = load();
 let updatedLines = new Set();
 let activeRec = null;
@@ -639,7 +639,10 @@ function sayLines(lines) {
 
 async function runFindDetails({ spoken = '' } = {}) {
   setMic('finding');
-  const { facts = {}, notice: message } = await findDetails(heardText());
+  const { facts = {}, notice: message, blocked = [], mode } = await findDetails(heardText());
+  const seen = new Set((state.blocked || []).map((b) => `${b.key}|${b.value}`));
+  state.blocked = [...(state.blocked || []), ...blocked.filter((b) => !seen.has(`${b.key}|${b.value}`))];
+  if (mode === 'llm') state.aiUsed = true;
   let added = 0;
   for (const [key, f] of Object.entries(facts)) {
     const current = state.facts[key];
@@ -1117,7 +1120,45 @@ function paintReview(view = {}) {
   }
   $('review-cards').replaceChildren(...cards);
 }
+function factSource(f) {
+  if (String(f.quote || '').startsWith('📷')) return 'byPhoto';
+  if (f.source === 'voice-fix') return 'byFix';
+  if (f.source === 'answer') return 'byAnswer';
+  return { ai: 'byAI', both: 'byBoth' }[f.by] || 'byRules';
+}
+function paintProof() {
+  const panel = $('proof-panel');
+  const keys = fieldsFor(state.type).map((f) => f.key).filter((k) => hasValue(state.facts[k]));
+  const rows = keys.map((k) => {
+    const f = state.facts[k];
+    return el(
+      'div',
+      'border-b-2 border-outline pb-gutter-sm flex flex-col gap-gutter-xs',
+      el('p', 'font-label text-label-md text-on-surface', `${labelFor(k)}: `, el('b', '', f.value)),
+      el('p', 'font-label text-label-sm text-primary inline-flex items-center gap-gutter-xs', icon('check_circle', 'text-label-lg text-success'), t(factSource(f))),
+      f.quote && el('p', 'font-body text-label-sm text-on-surface opacity-80', t('youSaid', { q: String(f.quote).replace('📷', '').trim() })),
+    );
+  });
+  const blocked = state.blocked || [];
+  panel.replaceChildren(
+    el('p', 'font-title text-title-lg text-on-surface', t('proofTitle')),
+    ...rows,
+    el('p', 'font-label text-label-md text-on-surface inline-flex items-center gap-gutter-xs', icon('error', 'text-title-lg text-accent'), t('proofBlocked', { n: blocked.length })),
+    ...(blocked.length
+      ? blocked.map((b) => el('p', 'font-body text-label-sm text-on-surface pl-gutter-md', `${labelFor(b.key)}: “${b.value}” – ${t('proofBlockedWhy')}`))
+      : [el('p', 'font-body text-label-sm text-on-surface pl-gutter-md', state.aiUsed ? t('proofNoBlocked') : t('proofNoAI'))]),
+    el('p', 'font-body text-label-sm text-on-surface opacity-80', t('proofFixed')),
+  );
+}
+$('proof-toggle').addEventListener('click', () => {
+  const panel = $('proof-panel');
+  panel.hidden = !panel.hidden;
+  $('proof-toggle').setAttribute('aria-expanded', String(!panel.hidden));
+  if (!panel.hidden) paintProof();
+});
 ENTER.review = () => {
+  $('proof-panel').hidden = true;
+  $('proof-toggle').setAttribute('aria-expanded', 'false');
   updatedLines = new Set();
   paintReview();
 };

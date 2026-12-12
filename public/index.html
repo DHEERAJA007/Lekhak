@@ -391,6 +391,12 @@
         <span data-i18n="slowVoice">Slow voice</span>
       </button>
 
+      <button type="button" id="proof-toggle" aria-expanded="false" aria-controls="proof-panel" class="self-start min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center gap-gutter-xs active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+        <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-check_circle"></use></svg>
+        <span data-i18n="proofOpen">How Lekhak decided</span>
+      </button>
+      <section id="proof-panel" aria-labelledby="proof-toggle" class="bg-surface border-2 border-primary rounded-md p-gutter-md flex flex-col gap-gutter-sm" hidden></section>
+
       <div id="review-cards" class="flex flex-col gap-gutter-md"></div>
 
       <div class="pt-gutter-xs">

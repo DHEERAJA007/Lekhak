@@ -4,6 +4,7 @@ import { numbersIn, toAsciiDigits } from '../shared/text.js';
 import { soundsSame, valueForLetter, tidyForLetter, scriptOf } from '../shared/translit.js';
 
 const TIMEOUT_MS = 20000;
+const EXTRACT_TIMEOUT_MS = 8000;
 
 const SYSTEM = `You find facts in what a person said, for a letter to a government office in India.
 Reply with JSON only, no other text.
@@ -120,14 +121,21 @@ export function parseFacts(raw, type) {
   return out;
 }
 
-export async function extractWithLLM(llm, text, type) {
+const withDeadline = (promise, ms) =>
+  Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('AI took too long')), ms).unref?.())]);
+
+export function extractWithLLM(llm, text, type) {
+  return withDeadline(extractOnce(llm, text, type), EXTRACT_TIMEOUT_MS + 1000);
+}
+
+async function extractOnce(llm, text, type) {
   const call = PROVIDERS[llm.provider];
   if (!call) throw new Error(`Unknown provider ${llm.provider}`);
   try {
-    return parseFacts(await call(llm, buildPrompt(text, type)), type);
+    return parseFacts(await call(llm, buildPrompt(text, type), undefined, EXTRACT_TIMEOUT_MS), type);
   } catch (err) {
     if (!(err instanceof SyntaxError)) throw err;
-    return parseFacts(await call(llm, buildPrompt(text, type)), type);
+    return parseFacts(await call(llm, buildPrompt(text, type), undefined, EXTRACT_TIMEOUT_MS), type);
   }
 }
 

@@ -35,8 +35,10 @@ function keepDateUnit(f) {
   return known ? { ...f, value: `${value} ${next}` } : f;
 }
 
+const by = (f, who) => (f ? { ...f, by: who } : f);
+
 export async function findFacts(llm, text, type) {
-  const rules = groundFacts(extractFacts(text, type), text).facts;
+  const rules = Object.fromEntries(Object.entries(groundFacts(extractFacts(text, type), text).facts).map(([k, f]) => [k, by(f, 'rules')]));
   let facts = { ...rules };
   let mode = 'rules';
   let notice = null;
@@ -50,7 +52,9 @@ export async function findFacts(llm, text, type) {
         if (!f) continue;
         const mine = rules[key];
         const fuller = mine && normalize(mine.value).length > normalize(f.value).length && normalize(mine.value).includes(normalize(f.value));
-        if (!fuller && !(mine && mine.proxy)) facts[key] = f;
+        const same = mine && normalize(mine.value) === normalize(f.value);
+        if (same) facts[key] = by(mine, 'both');
+        else if (!fuller && !(mine && mine.proxy)) facts[key] = by(f, 'ai');
       }
       mode = 'llm';
     } catch (err) {
