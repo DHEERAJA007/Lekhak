@@ -133,6 +133,55 @@ if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
 const voiceError = (code) => t(STRINGS[`err-${code}`] ? `err-${code}` : 'err-generic');
 
+let micBlocked = false;
+const handsFree = () => Boolean(state.voice && Recognition && !micBlocked);
+let afterTimer = null;
+function afterSpeech(screen, then) {
+  clearInterval(afterTimer);
+  const started = Date.now();
+  afterTimer = setInterval(() => {
+    if ((location.hash.slice(1) || startScreen()) !== screen) {
+      clearInterval(afterTimer);
+      return;
+    }
+    const busy = 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending);
+    if (busy && Date.now() - started < 30000) return;
+    clearInterval(afterTimer);
+    setTimeout(() => {
+      if ((location.hash.slice(1) || startScreen()) === screen && !activeRec) then();
+    }, 350);
+  }, 250);
+}
+const YES = /^(?:yes|yeah|yep|ok|okay|correct|right|haa?n?|ha|avunu|aunu|sare|ho|houdu|haudu|sari|అవును|ఔను|సరే|హా|సరిగ్గా|सही|हाँ|हां|हा|जी\s*हाँ|ठीक|ಹೌದು|ಸರಿ|ಹೂ)(?:[\s,.!।]|$)/iu;
+const NO = /^(?:no|nope|wrong|change|ledu|kaadu|kadu|vaddu|nahi|nahin|na|illa|beda|alla|లేదు|కాదు|వద్దు|नहीं|ना|गलत|ಇಲ್ಲ|ಬೇಡ|ಅಲ್ಲ)(?:[\s,.!।]|$)/iu;
+const yesNo = (text) => {
+  const said = String(text || '').trim().normalize('NFC');
+  if (YES.test(said)) return 'yes';
+  if (NO.test(said)) return 'no';
+  return null;
+};
+let autoApprove = false;
+function askToApprove() {
+  if (!handsFree()) return;
+  afterSpeech('review', () => {
+    say(t('sayYesNo'));
+    afterSpeech('review', () => {
+      listen({
+        continuous: false,
+        onText: () => {},
+        onEnd: (text) => {
+          const answer = yesNo(text);
+          if (answer === 'yes') {
+            autoApprove = true;
+            go('print');
+          } else if (answer === 'no') say(t('handsFreeNo'));
+        },
+        onError: () => {},
+      });
+    });
+  });
+}
+
 function listen({ continuous, onText, onEnd, onError }) {
   if (!Recognition) {
     onError('unsupported');
@@ -156,6 +205,7 @@ function listen({ continuous, onText, onEnd, onError }) {
     onText(latest);
   };
   rec.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') micBlocked = true;
     if (e.error !== 'aborted') onError(e.error);
   };
   rec.onend = () => {
@@ -235,6 +285,7 @@ const AUTO_READ = {
   review: () => {
     sayLines([t('summaryIntro'), detailsSaid().join('. '), t('checkTitle')]);
     pending = [];
+    askToApprove();
   },
   print: () => {
     const lines = spokenLetter();
@@ -607,7 +658,12 @@ async function runFindDetails({ spoken = '' } = {}) {
     say(voiceError('unclear'));
     return false;
   }
-  if (state.voice) say(t('gotIt'));
+  if (handsFree() && spoken) {
+    say(t('gotItAuto'));
+    afterSpeech('speak', () => {
+      if ($('form-switch').hidden) $('speak-continue').click();
+    });
+  } else if (state.voice) say(t('gotIt'));
   return true;
 }
 
@@ -756,8 +812,10 @@ function nextQuestion(answer) {
     $('answer-voice-error-text').textContent = voiceError('unclear');
     $('answer-voice-error').hidden = false;
     sayLines([voiceError('unclear'), f.question[state.lang]]);
+    autoListenForAnswer();
     return;
   }
+  autoTries = 0;
   if (found) {
     state.facts[f.key] = found;
     state.answers.push(answer);
@@ -768,11 +826,8 @@ function nextQuestion(answer) {
   if (state.qi >= state.queue.length) go('review');
   else ENTER.questions();
 }
-$('answer-mic').addEventListener('click', () => {
-  if (activeRec) {
-    activeRec.stop();
-    return;
-  }
+let autoTries = 0;
+function listenForAnswer(auto = false) {
   $('answer-voice-error').hidden = true;
   const rec = listen({
     continuous: false,
@@ -780,7 +835,10 @@ $('answer-mic').addEventListener('click', () => {
       $('answer-input').value = text;
       $('type-answer-box').hidden = false;
     },
-    onEnd: () => setAnswerMic(false),
+    onEnd: (text) => {
+      setAnswerMic(false);
+      if (auto && text.trim()) nextQuestion(text.trim());
+    },
     onError: (code) => {
       setAnswerMic(false);
       $('answer-voice-error-text').textContent = voiceError(code);
@@ -789,6 +847,18 @@ $('answer-mic').addEventListener('click', () => {
     },
   });
   if (rec) setAnswerMic(true);
+}
+function autoListenForAnswer() {
+  if (!handsFree() || autoTries >= 2) return;
+  autoTries += 1;
+  afterSpeech('questions', () => listenForAnswer(true));
+}
+$('answer-mic').addEventListener('click', () => {
+  if (activeRec) {
+    activeRec.stop();
+    return;
+  }
+  listenForAnswer(false);
 });
 $('question-read').addEventListener('click', () => say(currentField().question[state.lang]));
 $('type-answer').addEventListener('click', () => {
@@ -822,6 +892,8 @@ ENTER.questions = () => {
   $('answer-echo').hidden = !echo;
   sayLines([...pending, f.question[state.lang]]);
   pending = [];
+  autoTries = 0;
+  autoListenForAnswer();
 };
 
 function currentLetter(lang = state.lang) {
@@ -1303,6 +1375,10 @@ ENTER.print = () => {
   paintPaper();
   paintApproval();
   paintMissing();
+  if (autoApprove) {
+    autoApprove = false;
+    if (!state.approved) $('approve-yes').click();
+  }
 };
 
 let thanksTimer = null;

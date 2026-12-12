@@ -9,6 +9,9 @@ export const STRINGS = {
   ),
   orChoose: s('Or choose your letter', 'లేదా మీ లేఖను ఎంచుకోండి', 'या अपना पत्र चुनें'),
   pickLetter: s('Which letter is this? Tap one below.', 'ఇది ఏ లేఖ? కింద ఒకటి నొక్కండి.', 'यह कौन सा पत्र है? नीचे एक चुनें।'),
+  sayYesNo: s('Is this letter correct? Say yes or no.', 'ఈ లేఖ సరిగ్గా ఉందా? అవును లేదా కాదు అని చెప్పండి.', 'क्या यह पत्र सही है? हाँ या नहीं बोलिए।'),
+  handsFreeNo: s('Okay. Tap the line you want to change.', 'సరే. మార్చాలనుకున్న వరుసను నొక్కండి.', 'ठीक है। जिस पंक्ति को बदलना है, उसे दबाइए।'),
+  gotItAuto: s('Thank you.', 'ధన్యవాదాలు.', 'धन्यवाद।'),
   tagline: s('Speak. We write your letter.', 'మీరు మాట్లాడండి. మేము మీ లేఖ రాస్తాము.', 'आप बोलिए। हम आपका पत्र लिखेंगे।'),
   listen: s('Listen', 'వినండి', 'सुनें'),
   chooseLanguage: s('Choose your language', 'మీ భాష ఎంచుకోండి', 'अपनी भाषा चुनें'),
@@ -387,6 +390,9 @@ export const STRINGS = {
 };
 
 const KN = {
+  sayYesNo: 'ಈ ಪತ್ರ ಸರಿಯಾಗಿದೆಯೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.',
+  handsFreeNo: 'ಸರಿ. ಬದಲಿಸಬೇಕಾದ ಸಾಲನ್ನು ಒತ್ತಿ.',
+  gotItAuto: 'ಧನ್ಯವಾದಗಳು.',
   homeMicTitle: 'ನಿಮ್ಮ ಸಮಸ್ಯೆ ಹೇಳಿ',
   homeMicHint: 'ದೊಡ್ಡ ಬಟನ್ ಒತ್ತಿ ಮಾತನಾಡಿ. ಲೇಖಕ್ ಸರಿಯಾದ ಪತ್ರವನ್ನು ಆರಿಸುತ್ತದೆ.',
   orChoose: 'ಅಥವಾ ನಿಮ್ಮ ಪತ್ರವನ್ನು ಆರಿಸಿ',
