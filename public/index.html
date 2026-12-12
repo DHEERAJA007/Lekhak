@@ -92,7 +92,7 @@
         <button type="button" data-lang="kn" lang="kn" aria-pressed="false" class="lang-pill w-full min-h-20 px-gutter-lg rounded-md font-kannada text-headline-md inline-flex items-center justify-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">ಕನ್ನಡ</button>
         <button type="button" data-lang="en" lang="en" aria-pressed="false" class="lang-pill w-full min-h-20 px-gutter-lg rounded-md font-label text-headline-md inline-flex items-center justify-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">English</button>
       </div>
-      <button type="button" id="lang-continue" class="mt-auto w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+      <button type="button" id="lang-continue" hidden class="mt-auto w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
         <span data-i18n="continue">Continue</span>
         <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-arrow_forward"></use></svg>
       </button>
@@ -117,34 +117,22 @@
     </header>
 
     <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
-      <section aria-labelledby="howto-heading" class="bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm">
-        <h2 id="howto-heading" class="font-title text-title-lg text-on-surface" data-i18n="howTo">How to use Lekhak</h2>
-        <ol class="flex flex-col gap-gutter-sm">
-          <li class="flex items-center gap-gutter-sm">
-            <span class="w-10 h-10 shrink-0 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center">1</span>
-            <svg class="icon text-title-lg text-primary" aria-hidden="true"><use href="#i-description"></use></svg>
-            <span class="font-body text-body-md text-on-surface" data-i18n="how1">Choose your letter below.</span>
-          </li>
-          <li class="flex items-center gap-gutter-sm">
-            <span class="w-10 h-10 shrink-0 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center">2</span>
-            <svg class="icon text-title-lg text-primary" aria-hidden="true"><use href="#i-mic"></use></svg>
-            <span class="font-body text-body-md text-on-surface" data-i18n="how2">Tap the microphone and tell your problem.</span>
-          </li>
-          <li class="flex items-center gap-gutter-sm">
-            <span class="w-10 h-10 shrink-0 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center">3</span>
-            <svg class="icon text-title-lg text-primary" aria-hidden="true"><use href="#i-help"></use></svg>
-            <span class="font-body text-body-md text-on-surface" data-i18n="how3">Answer the questions we ask.</span>
-          </li>
-          <li class="flex items-center gap-gutter-sm">
-            <span class="w-10 h-10 shrink-0 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center">4</span>
-            <svg class="icon text-title-lg text-primary" aria-hidden="true"><use href="#i-print"></use></svg>
-            <span class="font-body text-body-md text-on-surface" data-i18n="how4">Check the letter, then print or share it.</span>
-          </li>
-        </ol>
+      <section aria-labelledby="home-mic-heading" class="bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col items-center gap-gutter-md text-center">
+        <h2 id="home-mic-heading" class="font-headline text-headline-md text-on-surface" data-i18n="homeMicTitle">Tell us your problem</h2>
+        <div class="relative flex items-center justify-center py-gutter-sm">
+          <span id="home-ring" class="absolute w-52 h-52 rounded-full border-4 border-accent pulse-ring" aria-hidden="true" hidden></span>
+          <button id="home-mic" type="button" aria-pressed="false" class="relative w-48 h-48 bg-accent text-on-accent border-4 border-on-accent rounded-full inline-flex flex-col items-center justify-center gap-gutter-xs px-gutter-sm active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+            <svg class="icon text-display-lg" aria-hidden="true"><use id="home-mic-icon" href="#i-mic"></use></svg>
+            <span id="home-mic-label" class="font-label text-label-lg text-center" data-i18n="tapAndSpeak">Tap and speak</span>
+          </button>
+        </div>
+        <p class="font-body text-body-md text-on-surface" data-i18n="homeMicHint">Tap the big button and speak. Lekhak finds the right letter.</p>
+        <p id="home-heard" class="w-full bg-surface-muted border-2 border-outline rounded-md p-gutter-md font-body text-body-md text-on-surface text-left" aria-live="polite" hidden></p>
+        <p id="home-pick" class="w-full bg-info-banner border-2 border-accent rounded-md p-gutter-md font-label text-label-lg text-on-info-banner" role="status" hidden></p>
       </section>
 
       <section aria-labelledby="letter-type-heading" class="flex flex-col gap-gutter-sm">
-        <h2 id="letter-type-heading" class="font-headline text-headline-md text-on-background" data-i18n="whatLetter">What letter do you need?</h2>
+        <h2 id="letter-type-heading" class="font-headline text-headline-md text-on-background" data-i18n="orChoose">Or choose your letter</h2>
         <div id="type-cards" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
       </section>
 
@@ -158,37 +146,28 @@
         </button>
       </section>
 
-      <section class="flex flex-col items-center gap-gutter-sm pt-gutter-sm">
-        <button type="button" id="try-demo" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-accent text-on-accent border-2 border-on-accent rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
-          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-play_circle"></use></svg>
-          <span data-i18n="tryDemo">Try demo</span>
-        </button>
-        <div class="flex items-center justify-center gap-gutter-xs py-gutter-xs">
-          <svg class="icon text-label-lg text-on-background" aria-hidden="true"><use href="#i-language"></use></svg>
-          <p class="font-label text-label-sm text-on-background" data-i18n="chromeBest">Works best in Chrome</p>
-        </div>
-      </section>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
-        <button type="button" data-go="language" class="w-full min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+      <nav aria-label="More" class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t-2 border-outline">
+        <button type="button" data-go="language" class="w-full min-h-12 px-gutter-sm bg-surface text-primary border-2 border-outline rounded-md font-label text-label-sm inline-flex items-center justify-center gap-gutter-xs active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-translate"></use></svg>
           <span data-i18n="changeLanguage">Change language</span>
         </button>
-        <button type="button" id="voice-toggle" aria-pressed="false" class="w-full min-h-14 px-gutter-md border-2 rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs active:border-4 focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
+        <button type="button" id="voice-toggle" aria-pressed="false" class="w-full min-h-12 px-gutter-sm border-2 rounded-md font-label text-label-sm inline-flex items-center justify-center gap-gutter-xs focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary">
           <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
           <span data-i18n="autoVoice">Read screens aloud</span>
         </button>
-      </div>
-
-      <button type="button" data-go="privacy" class="w-full min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
-        <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-lock"></use></svg>
-        <span data-i18n="privacyTitle">Your privacy</span>
-      </button>
-
-      <button type="button" data-go="impact" class="w-full min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
-        <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-bar_chart"></use></svg>
-        <span data-i18n="impactOpen">See Lekhak's impact</span>
-      </button>
+        <button type="button" id="try-demo" class="w-full min-h-12 px-gutter-sm bg-surface text-primary border-2 border-outline rounded-md font-label text-label-sm inline-flex items-center justify-center gap-gutter-xs active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-play_circle"></use></svg>
+          <span data-i18n="tryDemo">Try demo</span>
+        </button>
+        <button type="button" data-go="privacy" class="w-full min-h-12 px-gutter-sm bg-surface text-primary border-2 border-outline rounded-md font-label text-label-sm inline-flex items-center justify-center gap-gutter-xs active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-lock"></use></svg>
+          <span data-i18n="privacyTitle">Your privacy</span>
+        </button>
+        <button type="button" data-go="impact" class="col-span-2 w-full min-h-12 px-gutter-sm bg-surface text-primary border-2 border-outline rounded-md font-label text-label-sm inline-flex items-center justify-center gap-gutter-xs active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-bar_chart"></use></svg>
+          <span data-i18n="impactOpen">See Lekhak's impact</span>
+        </button>
+      </nav>
 
       <footer class="pt-gutter-md border-t-2 border-outline text-center">
         <p id="llm-status" class="font-label text-label-sm text-on-background opacity-75"></p>

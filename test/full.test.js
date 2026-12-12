@@ -24,7 +24,7 @@ for (const form of FORMS) {
       assert.deepEqual(issues, [], 'nothing blanked');
       assert.deepEqual(letter.missing, [], 'no blanks');
       assert.doesNotMatch(text, /\{|\}|undefined|null/);
-      assert.doesNotMatch(text, /(\S+) \1(?=[ ।.,]|$)/u, 'no doubled word');
+      assert.doesNotMatch(text, /(?<![\p{L}\p{M}])(\S+) \1(?=[ ।.,]|$)/u, 'no doubled word');
       assert.doesNotMatch(text, /[.।,]{2,}|\s[.,।]/u, 'no doubled or loose punctuation');
       for (const f of form.fields) assert.ok(text.includes(SAMPLE[f.key]), `${f.key} appears`);
       assert.ok(letter.lines.some((l) => l.kind === 'subject' && l.text.length > 10), 'has a subject');

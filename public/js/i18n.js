@@ -1,6 +1,14 @@
 const s = (en, te, hi) => ({ en, te, hi });
 
 export const STRINGS = {
+  homeMicTitle: s('Tell us your problem', 'మీ సమస్య చెప్పండి', 'अपनी समस्या बताइए'),
+  homeMicHint: s(
+    'Tap the big button and speak. Lekhak finds the right letter.',
+    'పెద్ద బటన్ నొక్కి మాట్లాడండి. లేఖక్ సరైన లేఖను ఎంచుకుంటుంది.',
+    'बड़ा बटन दबाकर बोलिए। लेखक सही पत्र चुन लेगा।',
+  ),
+  orChoose: s('Or choose your letter', 'లేదా మీ లేఖను ఎంచుకోండి', 'या अपना पत्र चुनें'),
+  pickLetter: s('Which letter is this? Tap one below.', 'ఇది ఏ లేఖ? కింద ఒకటి నొక్కండి.', 'यह कौन सा पत्र है? नीचे एक चुनें।'),
   tagline: s('Speak. We write your letter.', 'మీరు మాట్లాడండి. మేము మీ లేఖ రాస్తాము.', 'आप बोलिए। हम आपका पत्र लिखेंगे।'),
   listen: s('Listen', 'వినండి', 'सुनें'),
   chooseLanguage: s('Choose your language', 'మీ భాష ఎంచుకోండి', 'अपनी भाषा चुनें'),
@@ -379,6 +387,10 @@ export const STRINGS = {
 };
 
 const KN = {
+  homeMicTitle: 'ನಿಮ್ಮ ಸಮಸ್ಯೆ ಹೇಳಿ',
+  homeMicHint: 'ದೊಡ್ಡ ಬಟನ್ ಒತ್ತಿ ಮಾತನಾಡಿ. ಲೇಖಕ್ ಸರಿಯಾದ ಪತ್ರವನ್ನು ಆರಿಸುತ್ತದೆ.',
+  orChoose: 'ಅಥವಾ ನಿಮ್ಮ ಪತ್ರವನ್ನು ಆರಿಸಿ',
+  pickLetter: 'ಇದು ಯಾವ ಪತ್ರ? ಕೆಳಗೆ ಒಂದನ್ನು ಒತ್ತಿ.',
   tagline: 'ನೀವು ಮಾತನಾಡಿ. ನಾವು ನಿಮ್ಮ ಪತ್ರ ಬರೆಯುತ್ತೇವೆ.',
   listen: 'ಕೇಳಿ',
   chooseLanguage: 'ನಿಮ್ಮ ಭಾಷೆ ಆರಿಸಿ',

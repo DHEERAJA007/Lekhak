@@ -2,7 +2,7 @@ import { LETTER_TYPES, TYPE_KEYS, fieldsFor, missingRequired, progress, CHECKLIS
 import { buildLetter, rebuildForFact } from '/shared/filler.js';
 import { validateLetter, groundFacts } from '/shared/validator.js';
 import { letterDateFact, hasValue, BLANK } from '/shared/facts.js';
-import { extractFacts, looksUnclear, suggestForm } from '/shared/extract.js';
+import { extractFacts, looksUnclear, suggestForm, guessForm } from '/shared/extract.js';
 import { parseFix, valueFromAnswer, isDontKnow } from '/shared/commands.js';
 import { DEMO_STORIES } from '/shared/demo.js';
 import { valueForLetter, scriptOf, tidyForLetter, knownWords } from '/shared/translit.js';
@@ -210,7 +210,7 @@ function speakAll(items) {
   const missingLangs = [...new Set(items.filter((i) => !hasVoiceFor(i.lang) && !warnedVoice.has(i.lang)).map((i) => i.lang))];
   missingLangs.forEach((l) => warnedVoice.add(l));
   const missing = missingLangs.map((l) => LANG_NAMES[l]);
-  if (missing.length) {
+  if (missing.length && state.langChosen) {
     const langs = state.langChosen ? [state.lang] : ['te', 'hi', 'kn', 'en'];
     notice(langs.map((l) => translate(l, 'noVoice', { lang: missing.join(', '), text: '' }).replace(/[:：]\s*$/u, '.')).join(' '));
   }
@@ -226,7 +226,7 @@ function askLanguage() {
   speakAll(['te', 'hi', 'kn', 'en'].map((lang) => ({ lang, text: translate(lang, 'langQuestion') })));
 }
 
-const howToText = () => `${t('howTo')}. ${[t('how1'), t('how2'), t('how3'), t('how4')].join(' ')}`;
+const howToText = () => `${t('homeMicTitle')}. ${t('homeMicHint')}`;
 
 const AUTO_READ = {
   language: askLanguage,
@@ -396,7 +396,7 @@ function paintTypeCards() {
     ...TYPE_KEYS.map((type) =>
       button(
         'w-full min-h-14 bg-surface text-on-surface border-2 border-outline rounded-md p-gutter-md flex items-center gap-gutter-md text-left active:border-4 active:border-primary active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary',
-        () => startLetter(type),
+        () => startLetter(type, homeSpeech),
         icon(LETTER_TYPES[type].icon, 'text-headline-md text-primary'),
         el('span', 'font-title text-title-lg text-on-surface', LETTER_TYPES[type].title[state.lang]),
       ),
@@ -413,13 +413,61 @@ function resumeScreen() {
   return Object.entries(state.facts || {}).some(([k, f]) => k !== 'letter_date' && hasValue(f)) ? 'review' : 'speak';
 }
 
-function startLetter(type) {
-  if (letterInProgress() && !state.counted && !window.confirm(t('confirmNew'))) return;
-  state = { ...freshState(), ...prefs(), type, facts: { letter_date: letterDateFact() } };
+function startLetter(type, speech = '') {
+  if (letterInProgress() && !state.counted && !window.confirm(t('confirmNew'))) return false;
+  state = { ...freshState(), ...prefs(), type, speech, facts: { letter_date: letterDateFact() } };
   updatedLines = new Set();
+  homeSpeech = '';
   save();
   go('speak');
+  if (speech) runFindDetails({ spoken: speech });
+  return true;
 }
+
+let homeSpeech = '';
+let homeRec = null;
+function paintHomeMic(listening) {
+  $('home-ring').hidden = !listening;
+  $('home-mic').setAttribute('aria-pressed', String(listening));
+  $('home-mic-icon').setAttribute('href', listening ? '#i-graphic_eq' : '#i-mic');
+  $('home-mic-label').textContent = t(listening ? 'tapToStop' : 'tapAndSpeak');
+}
+$('home-mic').addEventListener('click', () => {
+  if (homeRec) {
+    homeRec.stop();
+    return;
+  }
+  $('home-pick').hidden = true;
+  homeRec = listen({
+    continuous: true,
+    onText: (text) => {
+      $('home-heard').hidden = false;
+      $('home-heard').textContent = `“${text}”`;
+    },
+    onEnd: (text) => {
+      homeRec = null;
+      paintHomeMic(false);
+      if (!text.trim()) return;
+      homeSpeech = text.trim();
+      const type = guessForm(homeSpeech);
+      if (type) {
+        startLetter(type, homeSpeech);
+        return;
+      }
+      $('home-pick').textContent = t('pickLetter');
+      $('home-pick').hidden = false;
+      say(t('pickLetter'));
+      $('type-cards').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    onError: (code) => {
+      homeRec = null;
+      paintHomeMic(false);
+      $('home-pick').textContent = voiceError(code);
+      $('home-pick').hidden = false;
+    },
+  });
+  if (homeRec) paintHomeMic(true);
+});
 for (const pill of document.querySelectorAll('.lang-pill')) {
   pill.addEventListener('click', () => {
     state.lang = pill.dataset.lang;
@@ -429,7 +477,9 @@ for (const pill of document.querySelectorAll('.lang-pill')) {
     paintLangPills();
     paintTypeCards();
     paintLogo(state.lang);
-    say(LANG_NAMES[state.lang]);
+    state.started = true;
+    save();
+    go('home');
   });
 }
 $('try-demo').addEventListener('click', () => {
@@ -446,6 +496,12 @@ function paintStatus() {
       : t('simpleMode');
 }
 ENTER.home = () => {
+  if (homeRec) homeRec.abort();
+  homeRec = null;
+  paintHomeMic(false);
+  $('home-heard').hidden = !homeSpeech;
+  $('home-heard').textContent = homeSpeech ? `“${homeSpeech}”` : '';
+  $('home-pick').hidden = true;
   paintTypeCards();
   paintVoiceToggle();
   paintStatus();
@@ -919,13 +975,9 @@ function wordsCard({ ids, lines, body, readText, view }) {
       el('span', '', t('updated')),
     );
   }
-  const hint = !listening && !fixKey && keys.length > 1
-    ? el('p', 'font-label text-label-sm text-on-background opacity-75', t('fixHint'))
-    : null;
-
   const fixBtn = listening
-    ? button(BTN_LISTENING, () => activeRec && activeRec.stop(), icon('stop_circle'), el('span', '', t('listening')))
-    : button(BTN_FIX, () => fixDetail(fixKey, ids), icon('mic'), el('span', '', t('fixByVoice')));
+    ? button(`${BTN_LISTENING} flex-1`, () => activeRec && activeRec.stop(), icon('stop_circle'), el('span', '', t('listening')))
+    : button(`${BTN_FIX} flex-1`, () => fixDetail(fixKey, ids), icon('mic'), el('span', '', t('fixByVoice')));
   if (listening) fixBtn.setAttribute('aria-pressed', 'true');
 
   return el(
@@ -935,24 +987,19 @@ function wordsCard({ ids, lines, body, readText, view }) {
     body,
     quoteBox(sources, listening),
     (listening || typing) && typeFixRow(view.key),
-    hint,
-    el(
-      'footer',
-      'grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm',
-      button(BTN_READ, () => say(readText), icon('volume_up'), el('span', '', t('readAloud'))),
-      fixBtn,
-    ),
+    el('footer', 'flex items-stretch gap-gutter-sm', readIconButton(readText), fixBtn),
   );
 }
 
+function readIconButton(text) {
+  const b = button(`${BTN_READ} shrink-0 w-14 justify-center`, () => say(text), icon('volume_up'));
+  b.setAttribute('aria-label', t('readAloud'));
+  b.title = t('readAloud');
+  return b;
+}
+
 function standardCard(line) {
-  return el(
-    'article',
-    'w-full bg-surface text-on-surface border-2 border-outline rounded-md p-gutter-md flex flex-col gap-gutter-md',
-    el('p', 'font-body text-body-lg text-on-surface', line.text),
-    el('p', 'font-label text-label-sm text-on-background opacity-75', t('standardWording')),
-    el('footer', '', button(`w-full ${BTN_READ}`, () => say(line.text), icon('volume_up'), el('span', '', t('readAloud')))),
-  );
+  return el('p', 'w-full px-gutter-md font-body text-body-lg text-on-surface leading-relaxed', line.text);
 }
 
 function paintReview(view = {}) {
@@ -1136,6 +1183,7 @@ function letterPage(lang, heading) {
         el('span', 'font-label text-label-sm text-on-surface text-center', translate(lang, 'signature')),
       ),
     ),
+    byId.enclosures && el('div', 'pt-gutter-sm', p(byId.enclosures, 'font-body text-body-md text-on-surface text-pretty')),
   ];
 }
 

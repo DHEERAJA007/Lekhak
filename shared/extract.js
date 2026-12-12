@@ -423,6 +423,17 @@ export function looksUnclear(text) {
   return normalize(text).split(' ').filter(Boolean).length < 3;
 }
 
+export function guessForm(text) {
+  const said = String(text || '').normalize('NFC');
+  if (!said.trim()) return null;
+  const scored = Object.values(LETTER_TYPES)
+    .map((form) => ({ id: form.id, n: form.hints && form.hints.topic ? (said.match(new RegExp(form.hints.topic.source, 'giu')) || []).length : 0 }))
+    .filter((f) => f.n > 0)
+    .sort((a, b) => b.n - a.n);
+  if (!scored.length || (scored[1] && scored[1].n === scored[0].n)) return null;
+  return scored[0].id;
+}
+
 export function suggestForm(text, current) {
   const said = String(text || '').normalize('NFC');
   const hits = (form) => (form && form.hints && form.hints.topic ? (said.match(new RegExp(form.hints.topic.source, 'giu')) || []).length : 0);
