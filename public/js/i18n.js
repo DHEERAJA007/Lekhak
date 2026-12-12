@@ -26,6 +26,8 @@ export const STRINGS = {
   proofNoAI: s('No AI was used for this letter. Fixed rules only.', 'ఈ లేఖకు AI వాడలేదు. నియమాలు మాత్రమే.', 'इस पत्र में AI का इस्तेमाल नहीं हुआ। केवल तय नियम।'),
   proofFixed: s('The rest of the letter is fixed, proofread wording.', 'మిగిలిన లేఖ ముందే సరిచూసిన స్థిరమైన పదాలు.', 'पत्र का बाकी हिस्सा पहले से जाँचे गए तय शब्द हैं।'),
   moreOptions: s('More options', 'మరిన్ని ఎంపికలు', 'और विकल्प'),
+  sayPrintShare: s('Say print to print it, or say share to send it.', 'ప్రింట్ చేయాలంటే "ప్రింట్" అనండి, పంపాలంటే "షేర్" అనండి.', 'प्रिंट करने के लिए "प्रिंट" बोलिए, भेजने के लिए "शेयर" बोलिए।'),
+  tapShare: s('Tap the green Share button to send it.', 'పంపడానికి ఆకుపచ్చ షేర్ బటన్ నొక్కండి.', 'भेजने के लिए हरा शेयर बटन दबाइए।'),
   tagline: s('Speak. We write your letter.', 'మీరు మాట్లాడండి. మేము మీ లేఖ రాస్తాము.', 'आप बोलिए। हम आपका पत्र लिखेंगे।'),
   listen: s('Listen', 'వినండి', 'सुनें'),
   chooseLanguage: s('Choose your language', 'మీ భాష ఎంచుకోండి', 'अपनी भाषा चुनें'),
@@ -404,6 +406,8 @@ export const STRINGS = {
 };
 
 const KN = {
+  sayPrintShare: 'ಪ್ರಿಂಟ್ ಮಾಡಲು "ಪ್ರಿಂಟ್" ಎನ್ನಿ, ಕಳುಹಿಸಲು "ಶೇರ್" ಎನ್ನಿ.',
+  tapShare: 'ಕಳುಹಿಸಲು ಹಸಿರು ಶೇರ್ ಬಟನ್ ಒತ್ತಿ.',
   moreOptions: 'ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು',
   proofOpen: 'ಲೇಖಕ್ ಹೇಗೆ ನಿರ್ಧರಿಸಿತು',
   proofTitle: 'ಪ್ರತಿ ವಿವರವನ್ನು ನಿಮ್ಮ ಮಾತುಗಳೊಂದಿಗೆ ಹೋಲಿಸಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ.',

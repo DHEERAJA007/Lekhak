@@ -1435,7 +1435,34 @@ $('approve-yes').addEventListener('click', () => {
   save();
   paintApproval();
   say(t('approvedSay'));
+  askPrintOrShare();
 });
+
+const SAY_PRINT = /print|prints|ప్రింట్|ప్రింటు|प्रिंट|छाप|ಪ್ರಿಂಟ್|ಮುದ್ರಿಸ/iu;
+const SAY_SHARE = /share|whatsapp|send|షేర్|వాట్సాప్|పంపు|शेयर|व्हाट्सऐप|भेज|ಶೇರ್|ವಾಟ್ಸಾಪ್|ಕಳುಹಿಸ/iu;
+function askPrintOrShare() {
+  if (!handsFree()) return;
+  afterSpeech('print', () => {
+    say(t('sayPrintShare'));
+    afterSpeech('print', () => {
+      listen({
+        continuous: false,
+        onText: () => {},
+        onEnd: (text) => {
+          if (location.hash !== '#print') return;
+          if (SAY_PRINT.test(text)) $('print-btn').click();
+          else if (SAY_SHARE.test(text)) {
+            const b = $('share-btn');
+            b.classList.add('ring-4', 'ring-accent');
+            b.focus();
+            say(t('tapShare'));
+          }
+        },
+        onError: () => {},
+      });
+    });
+  });
+}
 $('approve-no').addEventListener('click', () => go('review'));
 function missingText() {
   const missing = currentLetter().missing.filter(Boolean);
