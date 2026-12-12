@@ -1,7 +1,7 @@
 import { extractWithLLM } from './llm.js';
-import { extractFacts, stripFillers } from '../shared/extract.js';
+import { extractFacts, stripFillers, tidyDetails } from '../shared/extract.js';
 import { groundFacts } from '../shared/validator.js';
-import { toAsciiDigits, spokenDigits, spokenNumbers, normalize } from '../shared/text.js';
+import { toAsciiDigits, spokenDigits, spokenNumbers, normalize, DURATION_WORDS, MONTH_WORDS } from '../shared/text.js';
 import { fieldsFor } from '../shared/letters.js';
 import { tidyForLetter } from '../shared/translit.js';
 
@@ -23,6 +23,16 @@ function tidyNumbers(facts, type) {
     }
   }
   return facts;
+}
+
+function keepDateUnit(f) {
+  const value = String(f.value).trim();
+  if (!/^\d{1,2}$/.test(toAsciiDigits(value))) return f;
+  const words = spokenNumbers(f.quote).split(/\s+/u);
+  const at = words.findIndex((w) => toAsciiDigits(w) === toAsciiDigits(value));
+  const next = at >= 0 && words[at + 1] ? words[at + 1].normalize('NFC').replace(/[.,!?।]+$/u, '') : '';
+  const known = DURATION_WORDS.has(next) || DURATION_WORDS.has(next.toLowerCase()) || MONTH_WORDS.has(next.toLowerCase());
+  return known ? { ...f, value: `${value} ${next}` } : f;
 }
 
 export async function findFacts(llm, text, type) {
@@ -50,7 +60,8 @@ export async function findFacts(llm, text, type) {
     }
   }
 
-  if (facts.date) facts.date = { ...facts.date, value: spokenNumbers(facts.date.value) };
+  if (facts.date) facts.date = keepDateUnit({ ...facts.date, value: spokenNumbers(facts.date.value) });
+  facts = tidyDetails(type, facts);
   for (const key of ['office', 'date']) {
     if (facts[key]) facts[key] = { ...facts[key], value: tidyForLetter(key, facts[key].value) };
   }

@@ -58,7 +58,7 @@ const VALUE_OF = new Map([
 ]);
 const SCALE_OF = new Map(SCALE_WORDS.flatMap(([n, ...words]) => words.map((w) => [w.normalize('NFC'), n])));
 const TRAIL = /[.,!?।]+$/u;
-const DURATION_WORDS = new Set(
+export const DURATION_WORDS = new Set(
   [
     'day', 'days', 'week', 'weeks', 'month', 'months', 'year', 'years',
     'rojula', 'rojuluga', 'rojulu', 'varaluga', 'nelaluga', 'nelala', 'samvatsaraluga', 'din', 'hafte', 'mahine', 'saal',
@@ -67,7 +67,7 @@ const DURATION_WORDS = new Set(
     'ದಿನ', 'ದಿನಗಳು', 'ದಿನಗಳಿಂದ', 'ದಿನದಿಂದ', 'ವಾರ', 'ವಾರಗಳು', 'ವಾರಗಳಿಂದ', 'ವಾರದಿಂದ', 'ತಿಂಗಳು', 'ತಿಂಗಳಿಂದ', 'ತಿಂಗಳುಗಳಿಂದ', 'ತಿಂಗಳ', 'ವರ್ಷ', 'ವರ್ಷಗಳು', 'ವರ್ಷಗಳಿಂದ', 'ವರ್ಷದಿಂದ',
   ].map((w) => w.normalize('NFC')),
 );
-const MONTH_WORDS = new Set(
+export const MONTH_WORDS = new Set(
   [
     'january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
     'జనవరి', 'ఫిబ్రవరి', 'మార్చి', 'ఏప్రిల్', 'మే', 'జూన్', 'జూలై', 'జులై', 'ఆగస్టు', 'ఆగస్ట్', 'సెప్టెంబర్', 'సెప్టెంబరు', 'అక్టోబర్', 'అక్టోబరు', 'నవంబర్', 'నవంబరు', 'డిసెంబర్', 'డిసెంబరు',

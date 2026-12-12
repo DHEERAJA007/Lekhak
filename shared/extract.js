@@ -158,25 +158,30 @@ function takeWords(rest, max = 3) {
   return out.join(' ');
 }
 
+const NOT_A_NAME = /^(?:wrong|incorrect|misspelt|misspelled|spelt|spelled|written|printed|missing|not|same|different|galat|tappu|tappuga|తప్పు|తప్పుగా|సరిగ్గా|గలత్|गलत|ग़लत|सही|ತಪ್ಪು|ತಪ್ಪಾಗಿ|ತಪ್ಪಾಗಿದೆ|ಸರಿಯಾಗಿ)$/iu;
+
 function afterTrigger(text, triggers, fillers) {
   const lower = text.toLowerCase();
-  let best = null;
+  const hits = [];
   for (const t of triggers) {
     const trigger = t.normalize('NFC');
-    const i = lower.indexOf(trigger);
-    if (i < 0 || (best && best.i <= i)) continue;
-    if (i > 0 && /[\p{L}\p{M}]/u.test(lower[i - 1])) continue;
-    best = { i, end: i + trigger.length };
+    for (let i = lower.indexOf(trigger); i >= 0; i = lower.indexOf(trigger, i + 1)) {
+      if (i > 0 && /[\p{L}\p{M}]/u.test(lower[i - 1])) continue;
+      hits.push({ i, end: i + trigger.length });
+    }
   }
-  if (!best) return null;
-  let rest = text.slice(best.end);
-  if (fillers) rest = rest.replace(fillers, '');
-  const value = takeWords(rest);
-  if (!value) return null;
-  let end = text.length - rest.length;
-  const from = text.indexOf(value.split(' ')[0], end);
-  for (const word of value.split(' ')) end = text.indexOf(word, end) + word.length;
-  return { value, quote: text.slice(best.i, end).trim(), from, to: end };
+  hits.sort((a, b) => a.i - b.i);
+  for (const hit of hits) {
+    let rest = text.slice(hit.end);
+    if (fillers) rest = rest.replace(fillers, '');
+    const value = takeWords(rest);
+    if (!value || NOT_A_NAME.test(value.split(' ')[0])) continue;
+    let end = text.length - rest.length;
+    const from = text.indexOf(value.split(' ')[0], end);
+    for (const word of value.split(' ')) end = text.indexOf(word, end) + word.length;
+    return { value, quote: text.slice(hit.i, end).trim(), from, to: end };
+  }
+  return null;
 }
 
 const overlaps = (h, used) => used.some(([a, b]) => h.from < b && a < h.to);
@@ -399,16 +404,25 @@ const AGE_BEFORE = /(?:age|aged|umar|umr|vayasu|उम्र|आयु|వయస
 const AGE_AFTER = /^\s*(?:old|का|की|के|ವಯಸ್ಸು|ವಯಸ್ಸಿನ)(?![\p{L}\p{M}])/iu;
 
 const MAX_DETAIL_WORDS = 25;
+const LEAD_PARTICLES = /^(?:(?:se|ka|ki|ke|hai|hoon|and|from|nundi|ni|నుండి|నుంచి|ని|से|का|की|के|है|हूँ|हूं|ಇಂದ|ನಿಂದ|ಆಗಿದೆ)(?:[\s,.;:।-]+))+/iu;
+
+export function tidyDetails(type, facts) {
+  if (!isForm(type) || !facts.details || !facts.details.value) return facts;
+  const hints = LETTER_TYPES[type].hints || {};
+  if (!hints.details) return facts;
+  return { ...facts, details: trimDetails(facts, hints) };
+}
 
 function trimDetails(out, hints) {
   let value = out.details.value;
   let cut = 0;
-  for (const key of ['name', 'student_name', 'village', 'mandal', 'district', 'office']) {
+  const problemAt = value.search(hints.details);
+  for (const key of ['name', 'student_name', 'age', 'village', 'mandal', 'district', 'office']) {
     const quote = out[key] && out[key].quote;
     const at = quote ? value.indexOf(quote) : -1;
-    if (at >= 0) cut = Math.max(cut, at + quote.length);
+    if (at >= 0 && (problemAt < 0 || at + quote.length <= problemAt)) cut = Math.max(cut, at + quote.length);
   }
-  const rest = value.slice(cut).replace(/^[\s,.;:।-]+/u, '');
+  const rest = value.slice(cut).replace(/^[\s,.;:।-]+/u, '').replace(LEAD_PARTICLES, '');
   if (cut && rest && hints.details.test(rest)) value = rest;
   const words = value.split(/\s+/u);
   if (words.length > MAX_DETAIL_WORDS) {
