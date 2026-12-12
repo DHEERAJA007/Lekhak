@@ -46,3 +46,14 @@
 [data-logo-glyph] {
   font-family: "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Kannada", "Nirmala UI", "Noto Sans", sans-serif;
 }
+
+.action-bar {
+  @apply sticky bottom-0 z-20 bg-background border-t-2 border-outline -mx-gutter-md px-gutter-md py-gutter-sm;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .action-bar { @apply -mx-gutter-lg px-gutter-lg; }
+}
+@media print {
+  .action-bar { position: static; }
+}

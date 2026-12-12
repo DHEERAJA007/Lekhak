@@ -332,6 +332,7 @@ function render() {
   clearInterval(thanksTimer);
   paintPrivacy();
   paintLetterTitle(name);
+  paintStepper(name);
   ENTER[name]();
   if (state.voice && AUTO_READ[name]) AUTO_READ[name]();
 }
@@ -415,6 +416,49 @@ function paintLangPills() {
   $('lang-continue').classList.toggle('opacity-50', !chosen);
   $('lang-continue').setAttribute('aria-disabled', String(!chosen));
 }
+const STEPS = [
+  { screen: 'speak', icon: 'mic', label: 'step1' },
+  { screen: 'questions', icon: 'help', label: 'step2' },
+  { screen: 'review', icon: 'check_circle', label: 'step3' },
+  { screen: 'print', icon: 'print', label: 'step4' },
+];
+function paintStepper(name) {
+  const at = STEPS.findIndex((st) => st.screen === name);
+  if (at < 0) return;
+  const header = document.querySelector(`[data-screen="${name}"] header`);
+  const label = header && header.querySelector('[data-i18n^="step"]');
+  if (!label) return;
+  const pill = label.parentElement;
+  if (!pill.dataset.stepper) {
+    pill.dataset.stepper = '';
+    pill.className = 'flex items-center gap-gutter-xs';
+    label.className = 'sr-only';
+    if (name !== 'speak') {
+      const home = button('w-12 min-h-12 bg-surface text-primary border-2 border-primary rounded-md inline-flex items-center justify-center active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent', () => go('home'), icon('home'));
+      home.dataset.home = '';
+      header.querySelector('[data-go]').after(home);
+    }
+    const back = header.querySelector('[data-go] span');
+    if (back) back.classList.add('max-[400px]:sr-only');
+  }
+  const home = header.querySelector('[data-home]');
+  if (home) home.setAttribute('aria-label', t('goHome'));
+  const dots = STEPS.map((st, i) => {
+    const done = i < at;
+    const now = i === at;
+    const cls = now
+      ? 'bg-primary text-on-primary border-primary'
+      : done
+        ? 'bg-success text-on-success border-success'
+        : 'bg-surface text-outline-strong border-outline';
+    const dot = el('span', `w-9 h-9 rounded-full border-2 ${cls} inline-flex items-center justify-center`, icon(done ? 'check_circle' : st.icon, 'text-label-lg'));
+    dot.title = t(st.label);
+    if (now) dot.setAttribute('aria-current', 'step');
+    return i ? [el('span', `w-2 h-1 ${done || now ? 'bg-success' : 'bg-outline'}`), dot] : [dot];
+  }).flat();
+  pill.replaceChildren(label, ...dots);
+}
+
 function paintLetterTitle(name) {
   const scr = document.querySelector(`[data-screen="${name}"] main`);
   if (!scr) return;
@@ -808,6 +852,7 @@ function setAnswerMic(listening) {
 function nextQuestion(answer) {
   stopListening();
   const f = currentField();
+  if (!f || location.hash !== '#questions') return;
   if (isDontKnow(answer)) answer = '';
   const found = answer ? valueFromAnswer(f.key, answer, state.type) : null;
   if (answer && !found) {
@@ -840,7 +885,7 @@ function listenForAnswer(auto = false) {
     },
     onEnd: (text) => {
       setAnswerMic(false);
-      if (auto && text.trim()) nextQuestion(text.trim());
+      if (auto && text.trim() && location.hash === '#questions') nextQuestion(text.trim());
     },
     onError: (code) => {
       setAnswerMic(false);

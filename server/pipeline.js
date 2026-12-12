@@ -44,7 +44,8 @@ export async function findFacts(llm, text, type) {
   let notice = null;
   let blocked = [];
 
-  if (llm.enabled) {
+  const rulesFoundAll = fieldsFor(type).every((f) => rules[f.key] && rules[f.key].value);
+  if (llm.enabled && !rulesFoundAll) {
     try {
       const checked = groundFacts(await extractWithLLM(llm, text, type), text);
       blocked = checked.rejected;
