@@ -300,7 +300,22 @@ function askLanguage() {
 const howToText = () => `${t('homeMicTitle')}. ${t('homeMicHint')}`;
 
 const AUTO_READ = {
-  language: askLanguage,
+  language: () => {
+    askLanguage();
+    if (!handsFree()) return;
+    afterSpeech('language', () =>
+      listen({
+        continuous: false,
+        onText: () => {},
+        onEnd: (text) => {
+          const said = String(text || '').toLowerCase();
+          const lang = /telugu|తెలుగు/u.test(said) ? 'te' : /hindi|हिंदी|हिन्दी/u.test(said) ? 'hi' : /kannada|ಕನ್ನಡ/u.test(said) ? 'kn' : /english|इंग्लिश/u.test(said) ? 'en' : null;
+          if (lang && location.hash === '#language') document.querySelector(`[data-lang="${lang}"]`).click();
+        },
+        onError: () => {},
+      }),
+    );
+  },
   home: () => {
     say(howToText());
     if (!homeAutoTried && !letterInProgress()) {
