@@ -1474,6 +1474,7 @@ function letterPage(lang, heading) {
       ),
     ),
     byId.enclosures && el('div', 'pt-gutter-sm', p(byId.enclosures, 'font-body text-body-md text-on-surface text-pretty')),
+    centreName() && el('p', 'pt-gutter-sm font-label text-label-sm text-on-surface opacity-75', translate(lang, 'preparedAt', { centre: centreName() })),
   ];
 }
 
@@ -1655,7 +1656,7 @@ function countLetter() {
   fetch('/api/impact/letter', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ type: state.type, lang: state.lang, facts }),
+    body: JSON.stringify({ type: state.type, lang: state.lang, facts, centre: centreName() }),
   }).catch(() => {});
 }
 
@@ -1684,6 +1685,46 @@ $('share-btn').addEventListener('click', async () => {
     notice(t('shareFailed'));
   }
 });
+const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+
+function emailUrl(to, me, lang) {
+  const letter = currentLetter(lang);
+  const subjectLine = letter.lines.find((l) => l.id === 'subject');
+  const subject = subjectLine ? paperText(subjectLine, lang).replace(/^[^:：]{1,20}[:：]\s*/u, '') : '';
+  const body = letterAsText(lang).replace(/\r?\n/g, '\r\n');
+  const params = [me && to ? `cc=${encodeURIComponent(me)}` : '', `subject=${encodeURIComponent(subject)}`, `body=${encodeURIComponent(body)}`];
+  return `mailto:${encodeURIComponent(to || me)}?${params.filter(Boolean).join('&')}`;
+}
+$('email-toggle').addEventListener('click', () => {
+  const box = $('email-box');
+  box.hidden = !box.hidden;
+  $('email-toggle').setAttribute('aria-expanded', String(!box.hidden));
+  if (box.hidden) return;
+  $('email-to').value = state.officeEmail || '';
+  $('email-me').value = state.myEmail || '';
+  $('email-error').hidden = true;
+  $('email-to').focus();
+});
+$('email-send').addEventListener('click', () => {
+  const to = $('email-to').value.trim();
+  const me = $('email-me').value.trim();
+  const bad = (to && !EMAIL.test(to)) || (me && !EMAIL.test(me)) || (!to && !me);
+  $('email-error').hidden = !bad;
+  if (bad) {
+    $('email-error').textContent = t('emailBad');
+    (to && EMAIL.test(to) ? $('email-me') : $('email-to')).focus();
+    return;
+  }
+  state.officeEmail = to;
+  state.myEmail = me;
+  save();
+  const link = document.createElement('a');
+  link.href = emailUrl(to, me, officeLang());
+  link.click();
+  countLetter();
+  notice(t('emailOpened'));
+});
+
 $('new-letter').addEventListener('click', () => {
   if (!state.counted && Object.values(state.facts).some(hasValue) && !window.confirm(t('confirmNew'))) return;
   state = { ...freshState(), ...prefs() };
@@ -1746,7 +1787,22 @@ $('missing-add').addEventListener('click', () => {
   echo = '';
   go('questions');
 });
+function centreName() {
+  try {
+    return (localStorage.getItem('lekhak-centre') || '').trim();
+  } catch {
+    return '';
+  }
+}
+$('centre-name').addEventListener('change', () => {
+  try {
+    localStorage.setItem('lekhak-centre', $('centre-name').value.trim().slice(0, 60));
+  } catch {}
+  paintPaper();
+});
+
 ENTER.print = () => {
+  $('centre-name').value = centreName();
   $('print-notice').hidden = true;
   if (!navigator.share) $('share-btn').querySelector('span').textContent = t('copyLetter');
   paintOfficeLang();
@@ -1944,6 +2000,28 @@ function impactBars(box, bag, names) {
 
 const fmt = (n) => new Intl.NumberFormat('en-IN').format(n);
 
+function impactCsv(counts) {
+  const rows = [['section', 'item', 'letters']];
+  for (const [k, n] of Object.entries(counts.byForm || {})) rows.push(['letter type', LETTER_TYPES[k] ? LETTER_TYPES[k].title.en : k, n]);
+  for (const [k, n] of Object.entries(counts.byLang || {})) rows.push(['language', k, n]);
+  for (const [k, n] of Object.entries(counts.byDay || {}).sort()) rows.push(['date', k, n]);
+  for (const [k, n] of Object.entries(counts.byCentre || {})) rows.push(['centre', k, n]);
+  rows.push(['total', 'letters', counts.letters], ['total', 'papers read', counts.papersRead], ['total', 'AI guesses blocked', counts.aiBlocked]);
+  return rows.map((r) => r.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(',')).join('\n');
+}
+$('impact-download').addEventListener('click', async () => {
+  const counts = await fetch('/api/impact').then((r) => r.json()).catch(() => null);
+  if (!counts) {
+    notice(t('serverDown'));
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([impactCsv(counts)], { type: 'text/csv' }));
+  a.download = `lekhak-impact-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
 ENTER.impact = async () => {
   const [counts, test] = await Promise.all([
     fetch('/api/impact').then((r) => r.json()).catch(() => null),
@@ -1956,6 +2034,7 @@ ENTER.impact = async () => {
       impactTile(fmt(counts.factsFromSpeech), t('impactFacts')),
       impactTile(fmt(counts.aiBlocked), t('impactBlocked')),
       impactTile(`₹${fmt(counts.rupeesSaved)}`, t('impactRupees'), t('impactRupeesNote', { n: counts.rupeesPerLetter })),
+      ...(centreName() ? [impactTile(fmt((counts.byCentre || {})[centreName()] || 0), t('centreLetters', { centre: centreName() }))] : []),
     );
     impactBars($('impact-langs'), counts.byLang, (k) => LANG_LABEL[k] || k);
     impactBars($('impact-forms'), counts.byForm, (k) => (LETTER_TYPES[k] ? LETTER_TYPES[k].title[state.lang] : k));

@@ -8,7 +8,7 @@ const UI_ICONS = [
   'check_circle', 'description', 'error', 'folder_open', 'graphic_eq', 'help', 'home',
   'hourglass_top', 'keyboard', 'language', 'lock', 'mic', 'photo_camera', 'play_circle', 'print', 'progress_activity', 'refresh',
   'share', 'speed', 'stop_circle', 'subtitles', 'touch_app', 'translate', 'volume_up',
-  'delete', 'history', 'notifications',
+  'delete', 'history', 'mail', 'notifications',
 ];
 const ICONS = [...new Set([...UI_ICONS, ...FORMS.map((f) => f.icon)])].sort();
 

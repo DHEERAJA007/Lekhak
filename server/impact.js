@@ -6,7 +6,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = process.env.IMPACT_FILE || path.join(root, 'data', 'impact.json');
 export const RUPEES_PER_LETTER = 100;
 
-const blank = () => ({ letters: 0, papersRead: 0, factsFromSpeech: 0, aiBlocked: 0, byLang: {}, byForm: {}, since: new Date().toISOString() });
+const blank = () => ({ letters: 0, papersRead: 0, factsFromSpeech: 0, aiBlocked: 0, byLang: {}, byForm: {}, byDay: {}, byCentre: {}, since: new Date().toISOString() });
 
 function load() {
   try {
@@ -34,11 +34,13 @@ function persist() {
 const bump = (bag, key, by = 1) => (bag[key] = (bag[key] || 0) + by);
 
 export const impact = {
-  letter(form, lang, facts) {
+  letter(form, lang, facts, centre = '') {
     counts.letters++;
     counts.factsFromSpeech += facts;
     bump(counts.byLang, lang);
     bump(counts.byForm, form);
+    bump(counts.byDay, new Date().toISOString().slice(0, 10));
+    if (centre && !['__proto__', 'constructor', 'prototype'].includes(centre)) bump(counts.byCentre, centre);
     persist();
   },
   read(lang) {

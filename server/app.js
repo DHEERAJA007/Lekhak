@@ -157,11 +157,11 @@ export function createApp(config) {
   app.get('/api/impact', (req, res) => res.json(impact.summary()));
 
   app.post('/api/impact/letter', (req, res) => {
-    const { type, lang, facts } = req.body || {};
+    const { type, lang, facts, centre } = req.body || {};
     if (!isForm(type) || !LANGS.includes(lang) || !Number.isInteger(facts) || facts < 0 || facts > 30) {
       return res.status(400).json({ error: 'Send a letter type, a language and a fact count.' });
     }
-    if (limits.letters(req.ip)) impact.letter(type, lang, facts);
+    if (limits.letters(req.ip)) impact.letter(type, lang, facts, typeof centre === "string" ? centre.trim().slice(0, 60) : "");
     res.json({ ok: true });
   });
 
