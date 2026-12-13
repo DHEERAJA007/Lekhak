@@ -222,6 +222,11 @@ export const STRINGS = {
     '({lang} నుండి అనువాదం; అసలు మాటలు: “{original}”)',
     '({lang} से अनुवाद; मूल शब्द: “{original}”)',
   ),
+  exactNote: s(
+    'Your problem is written in your own words. AI can write it more formally; you can check it first.',
+    'మీ సమస్య మీ మాటల్లోనే రాశాం. AI దీన్ని అధికారిక మాటల్లో రాయగలదు; ముందు మీరు సరిచూసుకోవచ్చు.',
+    'आपकी समस्या आपके अपने शब्दों में लिखी है। AI इसे औपचारिक शब्दों में लिख सकता है; पहले आप जाँच सकते हैं।',
+  ),
   formalNote: s(
     'We wrote your problem in formal words for the office. You said: “{original}”',
     'కార్యాలయం కోసం మీ సమస్యను అధికారిక మాటల్లో రాశాం. మీరు చెప్పింది: “{original}”',
@@ -544,6 +549,7 @@ const KN = {
   goingHome: '{n} ರಲ್ಲಿ ಮುಖಪುಟಕ್ಕೆ ಹೋಗುತ್ತಿದ್ದೇವೆ…',
   translatedNote: '(ಅನುವಾದ, ಮೂಲ ಭಾಷೆ: {lang}; ಮೂಲ ಪದಗಳು: “{original}”)',
   formalNote: 'ಕಚೇರಿಗಾಗಿ ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಔಪಚಾರಿಕ ಪದಗಳಲ್ಲಿ ಬರೆದಿದ್ದೇವೆ. ನೀವು ಹೇಳಿದ್ದು: “{original}”',
+  exactNote: 'ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ನಿಮ್ಮದೇ ಮಾತುಗಳಲ್ಲಿ ಬರೆದಿದ್ದೇವೆ. AI ಇದನ್ನು ಔಪಚಾರಿಕ ಪದಗಳಲ್ಲಿ ಬರೆಯಬಹುದು; ಮೊದಲು ನೀವು ಪರಿಶೀಲಿಸಬಹುದು.',
   useExactWords: 'ನನ್ನ ಮಾತುಗಳನ್ನೇ ಬಳಸಿ',
   myLetters: 'ನನ್ನ ಪತ್ರಗಳು',
   openLetter: 'ತೆರೆಯಿರಿ',

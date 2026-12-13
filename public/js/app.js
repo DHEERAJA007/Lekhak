@@ -15,7 +15,7 @@ const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const $ = (id) => document.getElementById(id);
 
-const freshState = () => ({ blocked: [], aiUsed: false, lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false, approved: false, counted: false, formChecked: false, langChosen: false, exactWords: false });
+const freshState = () => ({ blocked: [], aiUsed: false, lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false, approved: false, counted: false, formChecked: false, langChosen: false, exactWords: true });
 let state = load();
 let updatedLines = new Set();
 let activeRec = null;
@@ -1375,7 +1375,7 @@ function paintFormalNote(lang) {
   const available = Boolean(source && formals[`${lang}|${source}`]);
   $('formal-note').hidden = !available;
   if (!available) return;
-  $('formal-note-text').textContent = t('formalNote', { original: state.facts.details.value });
+  $('formal-note-text').textContent = state.exactWords ? t('exactNote') : t('formalNote', { original: state.facts.details.value });
   $('formal-toggle').querySelector('span').textContent = t(state.exactWords ? 'useFormalWords' : 'useExactWords');
 }
 $('formal-toggle').addEventListener('click', () => {
