@@ -27,6 +27,14 @@ test('a translation must keep every number exactly', () => {
   assert.ok(!checkTranslation('పదవ తరగతి సర్టిఫికేట్', 'certificate for 2016 rupees'));
 });
 
+test('formal wording must keep every number and not grow much', async () => {
+  const { checkFormal } = await import('../server/llm.js');
+  const said = 'The problem in my own words: "bro pension not coming since 3 months, pls do something"';
+  assert.ok(checkFormal(said, 'My pension has not been credited for the last 3 months. Kindly take action.'));
+  assert.ok(!checkFormal(said, 'My pension has not been credited for the last 4 months.'));
+  assert.ok(!checkFormal(said, 'My pension has not been credited for the last three months.'));
+  assert.ok(!checkFormal(said, `My pension of Rs. 2016 has not been credited for 3 months. ${'x'.repeat(200)}`));
+});
 test('AI spellings pass only if they sound the same and keep numbers', () => {
   assert.ok(acceptSpelling('నెల్లూరు', 'Nellore', 'en'));
   assert.ok(acceptSpelling('ఎంపీడీవో ఆఫీసు', 'MPDO office', 'en'));

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import compression from 'compression';
 import { publicStatus } from './config.js';
-import { translateWithLLM, spellWithLLM, readNoticeWithLLM, readIdWithLLM } from './llm.js';
+import { translateWithLLM, formalWithLLM, spellWithLLM, readNoticeWithLLM, readIdWithLLM } from './llm.js';
 import { findFacts } from './pipeline.js';
 import { impact } from './impact.js';
 import { limits } from './limits.js';
@@ -90,6 +90,21 @@ export function createApp(config) {
     }
   }));
 
+  app.post('/api/formal', safe(async (req, res) => {
+    const { text, lang } = req.body || {};
+    if (typeof text !== 'string' || !text.trim() || !LANGS.includes(lang)) {
+      return res.status(400).json({ error: 'Send the text and a language: en, te, hi or kn.' });
+    }
+    if (text.length > 1000) return res.status(413).json({ error: 'That is too long. Please keep it shorter.' });
+    if (!config.llm.enabled) return res.status(503).json({ error: 'API key not set.' });
+    if (!limits.text(req.ip)) return res.status(429).json(BUSY);
+    try {
+      res.json({ formal: await formalWithLLM(config.llm, text, lang) });
+    } catch (err) {
+      console.error(`AI formal wording failed: ${err.message}`);
+      res.status(502).json({ error: 'Formal wording is not available right now.' });
+    }
+  }));
   app.post('/api/spell', safe(async (req, res) => {
     const { values, to } = req.body || {};
     const ok =

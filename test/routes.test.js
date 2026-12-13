@@ -59,6 +59,8 @@ test('bad input gets clear errors', async () => {
 test('AI routes say clearly when no key is set', async () => {
   assert.equal((await post('/api/translate', { text: 'hello', to: 'te' })).status, 503);
   assert.equal((await post('/api/spell', { values: { name: 'Ravi' }, to: 'te' })).status, 503);
+  assert.equal((await post('/api/formal', { text: 'hello', lang: 'en' })).status, 503);
+  assert.equal((await post('/api/formal', { text: 'hello', lang: 'fr' })).status, 400);
   assert.equal((await post('/api/read', { image: 'data:image/png;base64,AAAA', lang: 'te' })).status, 503);
 });
 

@@ -466,6 +466,13 @@
       </section>
       <article id="paper" aria-label="Page 1: Formal letter print preview" class="bg-surface text-on-surface border-2 border-on-surface p-gutter-lg flex flex-col gap-gutter-md print:border-0 print:p-0"></article>
 
+      <div id="formal-note" class="bg-info-banner border-2 border-blank-border rounded-md p-gutter-md flex flex-col gap-gutter-sm print:hidden" hidden>
+        <p id="formal-note-text" class="font-body text-body-md text-on-info-banner"></p>
+        <button type="button" id="formal-toggle" class="w-full min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
+          <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-edit_document"></use></svg>
+          <span>Use my exact words</span>
+        </button>
+      </div>
       <article id="paper-copy" aria-label="Your copy" class="bg-surface text-on-surface border-2 border-dashed border-on-surface p-gutter-lg flex flex-col gap-gutter-md print:break-before-page print:border-0 print:p-0" hidden></article>
       <div class="action-bar grid grid-cols-2 gap-gutter-sm print:hidden">
         <button type="button" id="print-btn" class="w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">

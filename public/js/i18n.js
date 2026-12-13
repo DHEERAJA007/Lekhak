@@ -222,6 +222,13 @@ export const STRINGS = {
     '({lang} నుండి అనువాదం; అసలు మాటలు: “{original}”)',
     '({lang} से अनुवाद; मूल शब्द: “{original}”)',
   ),
+  formalNote: s(
+    'We wrote your problem in formal words for the office. You said: “{original}”',
+    'కార్యాలయం కోసం మీ సమస్యను అధికారిక మాటల్లో రాశాం. మీరు చెప్పింది: “{original}”',
+    'हमने कार्यालय के लिए आपकी समस्या औपचारिक शब्दों में लिखी है। आपने कहा: “{original}”',
+  ),
+  useExactWords: s('Use my exact words', 'నా మాటలనే వాడండి', 'मेरे ही शब्द रखें'),
+  useFormalWords: s('Use formal words', 'అధికారిక మాటలు వాడండి', 'औपचारिक शब्द रखें'),
   approveQuestion: s('Is this letter correct?', 'ఈ లేఖ సరిగ్గా ఉందా?', 'क्या यह पत्र सही है?'),
   approveAsk: s(
     'Is this letter correct? If yes, tap "It is correct". To change anything, tap "Change something".',
@@ -515,6 +522,9 @@ const KN = {
   readUnclear: 'ಈ ಫೋಟೋ ಓದಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಕಾಗದದ ಸ್ಪಷ್ಟವಾದ ಫೋಟೋ ತೆಗೆಯಿರಿ.',
   goingHome: '{n} ರಲ್ಲಿ ಮುಖಪುಟಕ್ಕೆ ಹೋಗುತ್ತಿದ್ದೇವೆ…',
   translatedNote: '(ಅನುವಾದ, ಮೂಲ ಭಾಷೆ: {lang}; ಮೂಲ ಪದಗಳು: “{original}”)',
+  formalNote: 'ಕಚೇರಿಗಾಗಿ ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಔಪಚಾರಿಕ ಪದಗಳಲ್ಲಿ ಬರೆದಿದ್ದೇವೆ. ನೀವು ಹೇಳಿದ್ದು: “{original}”',
+  useExactWords: 'ನನ್ನ ಮಾತುಗಳನ್ನೇ ಬಳಸಿ',
+  useFormalWords: 'ಔಪಚಾರಿಕ ಪದಗಳನ್ನು ಬಳಸಿ',
   approveQuestion: 'ಈ ಪತ್ರ ಸರಿಯಾಗಿದೆಯೇ?',
   approveAsk: 'ಈ ಪತ್ರ ಸರಿಯಾಗಿದೆಯೇ? ಹೌದಾದರೆ, "ಸರಿಯಾಗಿದೆ" ಒತ್ತಿ. ಏನಾದರೂ ಬದಲಿಸಲು, "ಏನಾದರೂ ಬದಲಿಸಿ" ಒತ್ತಿ.',
   approveYes: 'ಸರಿಯಾಗಿದೆ',

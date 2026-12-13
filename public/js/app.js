@@ -15,7 +15,7 @@ const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const $ = (id) => document.getElementById(id);
 
-const freshState = () => ({ blocked: [], aiUsed: false, lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false, approved: false, counted: false, formChecked: false, langChosen: false });
+const freshState = () => ({ blocked: [], aiUsed: false, lang: 'en', type: null, speech: '', typed: '', answers: [], facts: {}, queue: [], qi: 0, slow: false, officeLang: null, started: false, voice: false, approved: false, counted: false, formChecked: false, langChosen: false, exactWords: false });
 let state = load();
 let updatedLines = new Set();
 let activeRec = null;
@@ -1300,12 +1300,66 @@ function factForLetter(key, value, lang) {
   return done ? `${done} ${translate(lang, 'translatedNote', { lang: LANG_IN[lang][from], original: value })}` : value;
 }
 
-function paperText(line, lang = state.lang) {
+function rawPaperText(line, lang) {
   return line.segments
     .map((s) => (s.type === 'blank' ? PAPER_BLANK : s.type === 'fact' ? factForLetter(s.key, s.value, lang) : s.text))
     .join('')
     .replace(/\s(\([^()]*\))(["”])/u, '$2 $1');
 }
+
+const formals = {};
+let formalizing = false;
+
+function formalSource(line, lang) {
+  const details = line.segments.find((s) => s.type === 'fact' && s.key === 'details');
+  if (!details) return null;
+  const from = scriptOf(details.value);
+  return from === lang || (from === 'en' && lang === 'en') ? rawPaperText(line, lang) : null;
+}
+
+function paperText(line, lang = state.lang) {
+  const source = formalSource(line, lang);
+  const formal = source && formals[`${lang}|${source}`];
+  return formal && !state.exactWords ? formal : rawPaperText(line, lang);
+}
+
+async function requestFormal(lang) {
+  if (formalizing || !llmStatus || !llmStatus.enabled) return;
+  const line = currentLetter(lang).lines.find((l) => formalSource(l, lang));
+  const source = line && formalSource(line, lang);
+  if (!source || `${lang}|${source}` in formals) return;
+  formalizing = true;
+  try {
+    const res = await fetch('/api/formal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: source, lang }),
+    });
+    formals[`${lang}|${source}`] = res.ok ? (await res.json()).formal : null;
+    if (location.hash === '#print') paintPaper();
+  } catch {
+    return;
+  } finally {
+    formalizing = false;
+  }
+}
+
+function paintFormalNote(lang) {
+  const line = currentLetter(lang).lines.find((l) => formalSource(l, lang));
+  const source = line && formalSource(line, lang);
+  const available = Boolean(source && formals[`${lang}|${source}`]);
+  $('formal-note').hidden = !available;
+  if (!available) return;
+  $('formal-note-text').textContent = t('formalNote', { original: state.facts.details.value });
+  $('formal-toggle').querySelector('span').textContent = t(state.exactWords ? 'useFormalWords' : 'useExactWords');
+}
+$('formal-toggle').addEventListener('click', () => {
+  state.exactWords = !state.exactWords;
+  state.approved = false;
+  save();
+  paintPaper();
+  paintApproval();
+});
 
 async function translateDetails(lang) {
   const details = state.facts.details;
@@ -1402,6 +1456,8 @@ function paintPaper() {
   const office = officeLang();
   translateDetails(office);
   requestSpellings(office).then(() => office !== state.lang && requestSpellings(state.lang));
+  requestFormal(office).then(() => office !== state.lang && requestFormal(state.lang));
+  paintFormalNote(office);
   $('paper').lang = office;
   $('paper').replaceChildren(...letterPage(office).filter(Boolean));
   const copy = $('paper-copy');
@@ -1565,6 +1621,7 @@ ENTER.thanks = () => {
   paintStatus();
   paintPrivacy();
   if (location.hash === '#questions') resetPhotoAnswer();
+  if (location.hash === '#print') paintPaper();
 })();
 
 const READ_PRIMARY =

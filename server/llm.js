@@ -147,6 +147,7 @@ const TRANSLATE_SYSTEM = `You translate a short sentence a person said, for a fo
 Reply with JSON only: {"translation": "..."}
 Rules:
 - Translate the meaning faithfully. Do not add, explain, soften or complete anything.
+- Use formal, polite wording for an official letter. Leave out slang and filler words.
 - Keep every name, place, number, date and amount exactly as said.
 - If a part cannot be translated, keep it as it is.
 - Write every word, including names, in the target language's script.`;
@@ -183,6 +184,28 @@ export async function translateWithLLM(llm, text, to) {
   return translation;
 }
 
+const FORMAL_SYSTEM = `You rewrite one sentence from a letter to a government office in India so it reads formal and polite.
+Reply with JSON only: {"formal": "..."}
+Rules:
+- Write in LANGUAGE, in the first person, as the person who wrote the letter.
+- Keep the meaning exactly. Never add a fact, reason, request, date, amount, name or place that is not in the sentence.
+- Keep every name, place, number and date as written. Write numbers as digits.
+- Remove slang, filler words, quotation marks and phrases like "in my own words".
+- At most two short sentences.`;
+export function checkFormal(source, formal) {
+  return checkTranslation(source, formal) && formal.length <= source.length * 2 + 80;
+}
+export async function formalWithLLM(llm, text, lang) {
+  const call = PROVIDERS[llm.provider];
+  if (!call) throw new Error(`Unknown provider ${llm.provider}`);
+  const raw = await call(llm, `"""\n${text}\n"""`, FORMAL_SYSTEM.replace('LANGUAGE', LANGUAGE_NAMES[lang]));
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end < start) throw new Error('AI reply was not JSON');
+  const formal = String(JSON.parse(raw.slice(start, end + 1)).formal || '').trim();
+  if (!checkFormal(text, formal)) throw new Error('Formal wording changed the numbers or added too much');
+  return formal;
+}
 const SPELL_SYSTEM = `You write names of people, villages, mandals, districts, offices, schools and short dates or class names (like ఇంటర్ → Inter, మార్చి 2025 → March 2025) from India in another script, for a formal letter.
 Reply with JSON only: {"values": {"<key>": "..."}}
 Rules:
