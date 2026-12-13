@@ -64,7 +64,7 @@ export function buildLetter(type, lang, facts) {
   const unit = unitFor(facts);
   const forDuration = lang === 'en' && hasValue(facts.date) && DURATION.test(String(facts.date.value).trim());
   const sinceSaid = SINCE_WORD[lang] && hasValue(facts.date) && SINCE_WORD[lang][0].test(String(facts.date.value).trim());
-  const lines = templateLines(type, lang)
+  const lines = templateLines(type, lang, { reminder: hasValue(facts.first_letter_date) })
     .filter((tl) => !tl.optional || placeholders(tl.text).every((k) => hasValue(facts[k])))
     .map((tl) => (unit ? { ...tl, text: tl.text.replace(MANDAL_WORD[lang], unit[lang]) } : tl))
     .map((tl) => (forDuration ? { ...tl, text: tl.text.replace('since {date}', 'for the last {date}') } : tl))

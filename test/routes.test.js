@@ -72,6 +72,9 @@ test('impact counts a valid letter and the app page loads', async () => {
   const page = await fetch(`${base}/`);
   assert.equal(page.status, 200);
   assert.match(await page.text(), /Lekhak/);
+  const sw = await fetch(`${base}/sw.js`);
+  assert.equal(sw.status, 200);
+  assert.match(sw.headers.get('content-type'), /javascript/);
 });
 
 test('security headers and gzip are on', async () => {

@@ -123,3 +123,18 @@ test('the letter uses block, tehsil or taluk when the person said it', async () 
   facts.mandal = fact('Medak', 'Medak mandal');
   assert.match(letterText(buildLetter('pension', 'en', facts)), /Medak mandal/);
 });
+
+test('a reminder letter cites the first letter date only when the person gave it', async () => {
+  const { validateLetter } = await import('../shared/validator.js');
+  const said = 'first letter on 13/11/2026';
+  for (const lang of LANGUAGES) {
+    const plain = buildLetter('pension', lang, pensionFacts());
+    assert.ok(!plain.lines.some((l) => l.id === 'reminder'), lang);
+    const facts = { ...pensionFacts(), first_letter_date: fact('13/11/2026', said, 'answer') };
+    const letter = buildLetter('pension', lang, facts);
+    const line = letter.lines.find((l) => l.id === 'reminder');
+    assert.ok(line && line.text.includes('13/11/2026'), lang);
+    const checked = validateLetter(letter, facts, said).letter.lines.find((l) => l.id === 'reminder');
+    assert.ok(checked.text.includes('13/11/2026'), lang);
+  }
+});

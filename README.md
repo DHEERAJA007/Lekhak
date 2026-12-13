@@ -45,11 +45,19 @@ node --env-file=.env server/index.js    # with the AI settings from .env
    a copy in your own language is added to keep.
 6. **Lekhak reads too** – photo of a notice → who sent it, what it says, what to do, read aloud.
    Every number in the explanation is checked against the text on the paper.
-7. **Impact** – counts only: letters written, papers read, AI guesses blocked, money saved (estimate).
+7. **My letters and reminders** – only if you choose "Keep a copy on this phone", the letter is saved
+   on the phone (never on the server). From Home you can open it again, delete it, or make a
+   reminder letter that cites the date of the first letter.
+8. **Works offline** – after one visit the app opens without internet. The mic and the AI need
+   internet, so the app switches to typing and the built-in rules.
+9. **Impact** – counts only: letters written, papers read, AI guesses blocked, money saved (estimate).
 
 ## Nothing is invented
 
-* The AI (or the built-in rules) only **extracts** facts. It never writes sentences.
+* The AI (or the built-in rules) only **extracts** facts. It never writes sentences, with one
+  exception: with an AI key, the problem sentence is reworded formally on the Print screen. The
+  rewording is rejected if any number changes, the original words are shown next to it, and one tap
+  ("Use my exact words") puts them back.
 * Fixed templates write every sentence of the letter.
 * A validator checks every fact against the person's own words: numbers must be whole numbers
   that were said, in the same order; ID numbers must be the whole ID; words must be whole words.

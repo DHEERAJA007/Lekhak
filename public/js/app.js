@@ -1,7 +1,7 @@
 import { LETTER_TYPES, TYPE_KEYS, fieldsFor, missingRequired, progress, CHECKLIST_NOTE } from '/shared/letters.js';
 import { buildLetter, rebuildForFact } from '/shared/filler.js';
 import { validateLetter, groundFacts } from '/shared/validator.js';
-import { letterDateFact, hasValue, BLANK } from '/shared/facts.js';
+import { fact, letterDateFact, hasValue, BLANK } from '/shared/facts.js';
 import { extractFacts, looksUnclear, suggestForm, pickForm } from '/shared/extract.js';
 import { parseFix, valueFromAnswer, isDontKnow } from '/shared/commands.js';
 import { DEMO_STORIES } from '/shared/demo.js';
@@ -641,6 +641,7 @@ ENTER.home = () => {
   paintTypeCards();
   paintVoiceToggle();
   paintStatus();
+  paintMyLetters();
 };
 
 const MIC = {
@@ -672,6 +673,7 @@ function paintChips() {
   $('details-bar').setAttribute('aria-valuenow', String(found));
   $('details-bar').setAttribute('aria-valuemax', String(total));
   $('details-bar-fill').style.width = `${pct}%`;
+  const heard = Boolean(heardText().trim()) || found > 0;
   $('detail-chips').replaceChildren(
     ...fieldsFor(state.type).map((f) => {
       const label = f.label[state.lang];
@@ -683,10 +685,18 @@ function paintChips() {
           el('span', '', label),
         );
       }
+      const optional = f.required ? '' : ` ${t('optional')}`;
+      if (!heard) {
+        return el(
+          'span',
+          'min-h-10 px-gutter-md py-gutter-xs bg-surface-muted text-on-surface border-2 border-outline rounded-full font-label text-label-sm inline-flex items-center gap-gutter-xs',
+          el('span', '', `${label}${optional}`),
+        );
+      }
       return el(
         'span',
         'min-h-10 px-gutter-md py-gutter-xs bg-blank-fill text-on-blank-fill border-2 border-dashed border-blank-border rounded-sm font-label text-label-sm inline-flex items-center gap-gutter-xs',
-        el('span', '', `${t('blankWord')}: ${label}${f.required ? '' : ` ${t('optional')}`}`),
+        el('span', '', `${t('blankWord')}: ${label}${optional}`),
       );
     }),
   );
@@ -878,6 +888,7 @@ ENTER.speak = () => {
   $('type-box').hidden = !state.typed;
   showTranscript(state.speech);
   paintChips();
+  if (!navigator.onLine) showSpeakError('network');
 };
 
 function currentField() {
@@ -992,6 +1003,7 @@ function currentLetter(lang = state.lang) {
 }
 function labelFor(key) {
   const f = fieldsFor(state.type).find((x) => x.key === key);
+  if (!f && key === 'first_letter_date') return t('firstLetterDate');
   return f ? f.label[state.lang] : key;
 }
 
@@ -1090,21 +1102,23 @@ function lineContent(line, cardIds) {
   });
 }
 
-function quoteBox(sources, listening) {
+let shownQuotes = new Set();
+
+function quoteBox(sources, listening, lineText = '') {
   const all = [...new Set(sources.map((s) => s.quote.trim()))];
-  const quotes = all.filter((q) => !all.some((o) => o !== q && o.includes(q)));
+  const quotes = all
+    .filter((q) => !all.some((o) => o !== q && o.includes(q)))
+    .filter((q) => listening || (!shownQuotes.has(q) && !lineText.includes(q)));
+  quotes.forEach((q) => shownQuotes.add(q));
   if (!quotes.length && !listening) return null;
   return el(
     'div',
-    `${listening ? 'bg-surface' : 'bg-surface-muted'} border-2 border-outline rounded-sm p-gutter-sm flex flex-col gap-gutter-xs`,
+    listening ? 'bg-surface border-2 border-outline rounded-sm p-gutter-sm flex flex-col gap-gutter-xs' : 'flex flex-col gap-gutter-xs',
     quotes.map((q) => {
       const photo = q.startsWith('📷');
-      return el(
-        'div',
-        'flex items-start gap-gutter-xs',
-        icon(photo ? 'photo_camera' : 'mic', 'text-title-lg text-primary'),
-        el('p', 'font-body text-label-md text-on-surface', photo ? t('fromPhoto', { q: q.replace('📷', '').trim() }) : t('youSaid', { q })),
-      );
+      const text = el('p', 'font-body text-label-md text-on-surface opacity-80 line-clamp-2', photo ? t('fromPhoto', { q: q.replace('📷', '').trim() }) : t('youSaid', { q }));
+      text.addEventListener('click', () => text.classList.toggle('line-clamp-2'));
+      return el('div', 'flex items-start gap-gutter-xs', icon(photo ? 'photo_camera' : 'mic', 'text-title-lg text-primary'), text);
     }),
     listening && el('p', 'font-label text-label-sm text-outline-strong', t('sayCorrect')),
   );
@@ -1143,10 +1157,10 @@ function wordsCard({ ids, lines, body, readText, view }) {
 
   return el(
     'article',
-    `w-full ${cardClass} text-on-surface rounded-md p-gutter-md flex flex-col gap-gutter-md`,
+    `w-full ${cardClass} text-on-surface rounded-md p-gutter-md flex flex-col gap-gutter-sm`,
     top && el('div', 'flex items-center justify-between gap-gutter-sm', top),
     body,
-    quoteBox(sources, listening),
+    quoteBox(sources, listening, lines.map((l) => l.text).join(' ')),
     (listening || typing) && typeFixRow(view.key),
     el('footer', 'flex items-stretch gap-gutter-sm', readIconButton(readText), fixBtn),
   );
@@ -1160,10 +1174,19 @@ function readIconButton(text) {
 }
 
 function standardCard(line) {
-  return el('p', 'w-full px-gutter-md font-body text-body-lg text-on-surface leading-relaxed', line.text);
+  return el('p', 'w-full px-gutter-md font-body text-body-md text-on-background opacity-70', line.text);
+}
+
+function withoutPrefix(line) {
+  const [first, ...rest] = line.segments;
+  const prefix = /^[^:：]{1,20}[:：]\s*/u;
+  if (!first || first.type !== 'text' || !prefix.test(first.text)) return line;
+  const text = first.text.replace(prefix, '');
+  return { ...line, segments: text ? [{ ...first, text }, ...rest] : rest };
 }
 
 function paintReview(view = {}) {
+  shownQuotes = new Set();
   const letter = currentLetter();
   const byId = Object.fromEntries(letter.lines.map((l) => [l.id, l]));
   const headIds = ['from', 'address', 'to'].filter((id) => byId[id]);
@@ -1181,13 +1204,13 @@ function paintReview(view = {}) {
         'div',
         'flex flex-col gap-gutter-xs',
         el('p', 'font-label text-label-sm text-primary', t('fromAddress')),
-        ['from', 'address'].filter((id) => byId[id]).map((id) => el('p', 'font-body text-body-md text-on-surface leading-relaxed', lineContent(byId[id], headIds))),
+        ['from', 'address'].filter((id) => byId[id]).map((id) => el('p', 'font-body text-body-md text-on-surface leading-relaxed', lineContent(withoutPrefix(byId[id]), headIds))),
       ),
       byId.to && el(
         'div',
         'flex flex-col gap-gutter-xs',
         el('p', 'font-label text-label-sm text-primary', t('to')),
-        el('p', 'font-body text-body-md text-on-surface leading-relaxed', lineContent(byId.to, headIds)),
+        el('p', 'font-body text-body-md text-on-surface leading-relaxed', lineContent(withoutPrefix(byId.to), headIds)),
       ),
     ),
   );
@@ -1247,6 +1270,7 @@ ENTER.review = () => {
   $('proof-toggle').setAttribute('aria-expanded', 'false');
   updatedLines = new Set();
   paintReview();
+  paintOfficeLang();
 };
 
 const LANG_IN = {
@@ -1256,6 +1280,7 @@ const LANG_IN = {
   kn: { te: 'ತೆಲುಗು', hi: 'ಹಿಂದಿ', kn: 'ಕನ್ನಡ', en: 'ಇಂಗ್ಲಿಷ್' },
 };
 const translations = {};
+const translateFailed = new Set();
 let translating = false;
 
 const SPELL_KEYS = ['name', 'student_name', 'village', 'mandal', 'district', 'office', 'date'];
@@ -1365,7 +1390,8 @@ async function translateDetails(lang) {
   const details = state.facts.details;
   if (!hasValue(details) || translating || !llmStatus || !llmStatus.enabled) return;
   const from = scriptOf(details.value);
-  if (from === lang || from === 'en' || translations[`${lang}|${details.value}`]) return;
+  const key = `${lang}|${details.value}`;
+  if (from === lang || from === 'en' || translations[key] || translateFailed.has(key)) return;
   translating = true;
   try {
     const res = await fetch('/api/translate', {
@@ -1373,20 +1399,31 @@ async function translateDetails(lang) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: details.value, to: lang }),
     });
-    if (res.ok) {
-      translations[`${lang}|${details.value}`] = (await res.json()).translation;
-      if (location.hash === '#print') paintPaper();
-    }
+    if (res.ok) translations[`${lang}|${details.value}`] = (await res.json()).translation;
+    else translateFailed.add(`${lang}|${details.value}`);
   } catch {
-    return;
+    translateFailed.add(`${lang}|${details.value}`);
   } finally {
     translating = false;
+    if (location.hash === '#print') paintPaper();
   }
 }
 const officeLang = () => state.officeLang || state.lang;
 
+function paintAiNote(lang) {
+  const details = state.facts.details;
+  const from = hasValue(details) ? scriptOf(details.value) : lang;
+  const key = hasValue(details) ? `${lang}|${details.value}` : '';
+  const needs = from !== lang && from !== 'en' && !translations[key];
+  $('ai-note').hidden = !(needs && (!aiOn() || translateFailed.has(key)));
+}
+
 function paintOfficeLang() {
-  $('office-lang').replaceChildren(
+  for (const id of ['office-lang', 'review-office-lang']) paintLangChoice($(id));
+}
+
+function paintLangChoice(box) {
+  box.replaceChildren(
     ...Object.entries(LANG_NAMES).map(([code, name]) => {
       const on = code === officeLang();
       const b = button(
@@ -1455,6 +1492,7 @@ function letterAsText(lang) {
 function paintPaper() {
   const office = officeLang();
   translateDetails(office);
+  paintAiNote(office);
   requestSpellings(office).then(() => office !== state.lang && requestSpellings(state.lang));
   requestFormal(office).then(() => office !== state.lang && requestFormal(state.lang));
   paintFormalNote(office);
@@ -1479,7 +1517,137 @@ function paintPaper() {
   );
   $('checklist-note').textContent = CHECKLIST_NOTE[state.lang];
 }
+const LETTERS = 'lekhak-letters';
+const KEEP = 'lekhak-keep';
+
+function keepOn() {
+  try {
+    return localStorage.getItem(KEEP) === '1';
+  } catch {
+    return false;
+  }
+}
+function savedLetters() {
+  try {
+    return JSON.parse(localStorage.getItem(LETTERS)) || [];
+  } catch {
+    return [];
+  }
+}
+function storeLetters(list) {
+  try {
+    localStorage.setItem(LETTERS, JSON.stringify(list));
+  } catch {
+    return;
+  }
+}
+function keepLetter() {
+  if (!keepOn() || !state.type) return;
+  if (!state.savedId) {
+    state.savedId = String(Date.now());
+    save();
+  }
+  const { type, lang, officeLang, facts, speech, typed, answers, blocked, aiUsed } = state;
+  const entry = { id: state.savedId, savedAt: Date.now(), type, lang, officeLang, facts, speech, typed, answers, blocked, aiUsed };
+  storeLetters([entry, ...savedLetters().filter((l) => l.id !== entry.id)].slice(0, 20));
+}
+function paintKeep() {
+  const on = keepOn();
+  const b = $('keep-toggle');
+  b.setAttribute('aria-pressed', String(on));
+  b.classList.toggle('bg-primary', on);
+  b.classList.toggle('text-on-primary', on);
+  b.classList.toggle('bg-surface', !on);
+  b.classList.toggle('text-primary', !on);
+  $('keep-icon').setAttribute('href', on ? '#i-check_circle' : '#i-folder_open');
+}
+$('keep-toggle').addEventListener('click', () => {
+  try {
+    if (keepOn()) localStorage.removeItem(KEEP);
+    else localStorage.setItem(KEEP, '1');
+  } catch {
+    return;
+  }
+  keepLetter();
+  paintKeep();
+});
+
+function letterState(entry, extra = {}) {
+  const { type, lang, officeLang, facts, speech = '', typed = '', answers = [], blocked = [], aiUsed = false } = entry;
+  return { ...freshState(), ...prefs(), type, lang, officeLang, facts: { ...facts }, speech, typed, answers: [...answers], blocked, aiUsed, formChecked: true, ...extra };
+}
+function startReminder(entry, dateText) {
+  const text = dateText.trim();
+  if (!text) return;
+  state = letterState(entry, { answers: [...(entry.answers || []), text] });
+  state.facts.letter_date = letterDateFact();
+  state.facts.first_letter_date = fact(text, text, 'answer');
+  updatedLines = new Set();
+  save();
+  go('review');
+}
+function reminderPanel(entry) {
+  const date = entry.facts.letter_date && entry.facts.letter_date.value;
+  const input = el('input', 'w-full min-h-14 bg-surface text-on-surface border-2 border-outline rounded-md px-gutter-md font-body text-body-md focus:border-primary focus:ring-0');
+  input.type = 'text';
+  input.setAttribute('aria-label', t('reminderOther'));
+  input.placeholder = t('reminderOther');
+  return el(
+    'div',
+    'bg-info-banner border-2 border-blank-border rounded-md p-gutter-sm flex flex-col gap-gutter-sm',
+    el('p', 'font-label text-label-md text-on-info-banner', t('reminderAsk')),
+    date && button(`${BTN_READ} w-full`, () => startReminder(entry, date), icon('check_circle'), el('span', '', t('reminderUseDate', { date }))),
+    input,
+    button(`${BTN_FIX} w-full`, () => startReminder(entry, input.value), icon('notifications'), el('span', '', t('reminderGo'))),
+  );
+}
+function paintMyLetters() {
+  const list = savedLetters().filter((l) => LETTER_TYPES[l.type]);
+  $('my-letters').hidden = !list.length;
+  $('my-letters-list').replaceChildren(
+    ...list.map((entry) => {
+      const date = entry.facts.letter_date ? entry.facts.letter_date.value : new Date(entry.savedAt).toLocaleDateString('en-IN');
+      const item = el('li', 'bg-surface border-2 border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm');
+      const panelSlot = el('div', '');
+      const reminderBtn = button(`${BTN_FIX} w-full`, () => {
+        const open = panelSlot.firstChild;
+        panelSlot.replaceChildren(...(open ? [] : [reminderPanel(entry)]));
+        reminderBtn.setAttribute('aria-expanded', String(!open));
+        if (!open) say(t('reminderAsk'));
+      }, icon('notifications'), el('span', '', t('reminderBtn')));
+      reminderBtn.setAttribute('aria-expanded', 'false');
+      const del = button(`${BTN_FIX} w-14 justify-center shrink-0`, () => {
+        if (!window.confirm(t('confirmDelete'))) return;
+        storeLetters(savedLetters().filter((l) => l.id !== entry.id));
+        if (state.savedId === entry.id) state.savedId = null;
+        save();
+        paintMyLetters();
+      }, icon('delete'));
+      del.setAttribute('aria-label', t('deleteLetter'));
+      del.title = t('deleteLetter');
+      item.append(
+        el('p', 'font-title text-title-lg text-on-surface', LETTER_TYPES[entry.type].title[state.lang]),
+        el('p', 'font-label text-label-sm text-on-surface tabular-nums', date),
+        el(
+          'div',
+          'flex items-stretch gap-gutter-sm',
+          button(`${BTN_READ} flex-1`, () => {
+            state = letterState(entry, { savedId: entry.id, approved: true, counted: true });
+            save();
+            go('print');
+          }, icon('description'), el('span', '', t('openLetter'))),
+          del,
+        ),
+        reminderBtn,
+        panelSlot,
+      );
+      return item;
+    }),
+  );
+}
+
 function countLetter() {
+  keepLetter();
   if (state.counted || !state.type) return;
   state.counted = true;
   save();
@@ -1585,6 +1753,7 @@ ENTER.print = () => {
   paintPaper();
   paintApproval();
   paintMissing();
+  paintKeep();
   if (autoApprove) {
     autoApprove = false;
     if (!state.approved) $('approve-yes').click();
@@ -1623,6 +1792,25 @@ ENTER.thanks = () => {
   if (location.hash === '#questions') resetPhotoAnswer();
   if (location.hash === '#print') paintPaper();
 })();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      await navigator.serviceWorker.register('/sw.js');
+      const ready = await navigator.serviceWorker.ready;
+      const loaded = performance.getEntriesByType('resource').map((r) => r.name);
+      const fonts = ['NotoSans', 'NotoSansTelugu', 'NotoSansDevanagari'].map((f) => `/fonts/${f}.woff2`);
+      const urls = ['/', ...loaded.filter((u) => u.startsWith(location.origin) && !u.includes('/api/')), ...fonts];
+      ready.active.postMessage({ cache: [...new Set(urls)] });
+    } catch {
+      return;
+    }
+  });
+}
+window.addEventListener('offline', () => {
+  notice(t('err-network'));
+  if (location.hash === '#speak') openTypeBox();
+});
 
 const READ_PRIMARY =
   'w-full min-h-14 px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:opacity-90 focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent';

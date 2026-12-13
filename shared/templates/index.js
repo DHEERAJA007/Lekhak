@@ -17,7 +17,13 @@ function enclosuresLine(form, lang) {
   return [{ id: 'enclosures', kind: 'enclosures', text: `${ENCLOSURES[lang]}: ${items.join('; ')}.` }];
 }
 
-export function templateLines(type, lang) {
+const REMINDER = {
+  en: 'This is a reminder. I wrote to you about this on {first_letter_date}, but I have not received a reply.',
+  te: 'ఇది గుర్తు చేయడానికి రాస్తున్న లేఖ. ఈ విషయం గురించి నేను {first_letter_date} న మీకు లేఖ ఇచ్చాను, కానీ ఇంకా సమాధానం రాలేదు.',
+  hi: 'यह एक स्मरण पत्र है। मैंने इस विषय में {first_letter_date} को आपको पत्र दिया था, लेकिन अभी तक कोई उत्तर नहीं मिला है।',
+  kn: 'ಇದು ನೆನಪಿನ ಪತ್ರ. ಈ ವಿಷಯದ ಬಗ್ಗೆ ನಾನು {first_letter_date} ರಂದು ನಿಮಗೆ ಪತ್ರ ನೀಡಿದ್ದೆ, ಆದರೆ ಇನ್ನೂ ಉತ್ತರ ಬಂದಿಲ್ಲ.',
+};
+export function templateLines(type, lang, { reminder = false } = {}) {
   const c = LETTER_PARTS[lang];
   if (!c) throw new Error(`Unknown language: ${lang}`);
   const form = BY_ID[type];
@@ -31,6 +37,7 @@ export function templateLines(type, lang) {
     { id: 'date', kind: 'date', text: c.date },
     { id: 'subject', kind: 'subject', text: letter.subject },
     { id: 'salutation', kind: 'salutation', text: c.salutation },
+    ...(reminder ? [{ id: 'reminder', kind: 'body', text: REMINDER[lang] }] : []),
     ...letter.body.map((entry, i) => ({ id: `body${i + 1}`, kind: 'body', ...asLine(entry) })),
     { id: 'closing', kind: 'closing', text: c.closing },
     { id: 'signoff', kind: 'closing', text: c.signoff },
