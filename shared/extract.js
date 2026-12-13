@@ -437,15 +437,81 @@ export function looksUnclear(text) {
   return normalize(text).split(' ').filter(Boolean).length < 3;
 }
 
+const TOPIC_ALIASES = {
+  pension: /pension|pinchan|old age|widow|ಪಿಂಚಣಿ|పింఛన్|पेंशन/,
+  ration: /ration|rice card|food card|రేషన్|राशन|ಪಡಿತರ|ರೇಷನ್/,
+  electricity: /electric|power\s*bill|light\s*bill|current|karent|కరెంటు|కరెంట్|బిల్లు|बिजली|ಕರೆಂಟ್|ವಿದ್ಯುತ್/,
+  school: /\btc\b|transfer certificate|bonafide|study certificate|school|ಶಾಲೆ|పాఠశాల|स्कूल/,
+  hospital: /doctor|clinic|medicine|treatment|sick|fever|pain|దవాఖాన|डॉक्टर|ಆಸ್ಪತ್ರೆ|ವೈದ್ಯ/,
+  rti: /\brti\b|right to information|information act|suchna|soochna|samachara|ఆర్టిఐ|ఆర్\s*టి\s*ఐ|ఆర్\s*టీ\s*ఐ|आर\s*टी\s*आई|ಆರ್\s*ಟಿ\s*ಐ|ಆರ್ಟಿಐ|ಮಾಹಿತಿ\s*ಹಕ್ಕು/,
+  mgnrega: /nrega|job\s*card|upadhi|wages|kooli|मजदूरी|ಕೂಲಿ|ನರೇಗಾ/,
+  bank: /bank|account|\batm\b|\bkyc\b|passbook|ಬ್ಯಾಂಕ್|ಖಾತೆ/,
+};
+
+function topicText(text) {
+  return String(text || '')
+    .normalize('NFC')
+    .replace(/[‌‍]/gu, '')
+    .replace(/(?<=\p{L})\.(?=\p{L})/gu, '')
+    .replace(/\./gu, ' ')
+    .replace(/\b([a-z])\s+(?=[a-z]\b)/giu, '$1');
+}
+
+function topicHits(form, said) {
+  const count = (source) => (source ? (said.match(new RegExp(source, 'giu')) || []).length : 0);
+  return count(form.hints && form.hints.topic && form.hints.topic.source) + count(TOPIC_ALIASES[form.id] && TOPIC_ALIASES[form.id].source);
+}
+
 export function guessForm(text) {
-  const said = String(text || '').normalize('NFC');
+  const said = topicText(text);
   if (!said.trim()) return null;
   const scored = Object.values(LETTER_TYPES)
-    .map((form) => ({ id: form.id, n: form.hints && form.hints.topic ? (said.match(new RegExp(form.hints.topic.source, 'giu')) || []).length : 0 }))
+    .map((form) => ({ id: form.id, n: topicHits(form, said) }))
     .filter((f) => f.n > 0)
     .sort((a, b) => b.n - a.n);
   if (!scored.length || (scored[1] && scored[1].n === scored[0].n)) return null;
   return scored[0].id;
+}
+
+const stem = (w) => w.toLowerCase().normalize('NFC').slice(0, 4);
+
+const COMMON_WORDS = new Set(['problem', 'request', 'complaint', 'correction', 'received', 'letter', 'about', 'please', 'from', 'with', 'have', 'this', 'that', 'want', 'need', 'the', 'for', 'and', 'not', 'our', 'you', 'your', 'office', 'name'].map(stem));
+
+function formKeys(form) {
+  const sources = [form.hints && form.hints.topic && form.hints.topic.source, TOPIC_ALIASES[form.id] && TOPIC_ALIASES[form.id].source].filter(Boolean);
+  return [
+    ...Object.values(form.title).flatMap((title) => title.split(/[\s:,.()]+/u)),
+    ...sources.flatMap((source) => source.split('|')),
+  ]
+    .map((k) => k.replace(/\\[sb]\*?/gu, ' ').trim())
+    .flatMap((k) => k.split(/\s+/u))
+    .filter((k) => k.length >= 3 && !COMMON_WORDS.has(stem(k)));
+}
+
+function scoreForms(text) {
+  const said = topicText(text);
+  const words = said.split(/[\s,!?।]+/u).filter((w) => w.length >= 3 && !COMMON_WORDS.has(stem(w)));
+  return Object.values(LETTER_TYPES)
+    .map((form) => {
+      const keys = formKeys(form);
+      const prefixOk = (w) => w.length >= 4 || (w.length >= 3 && /[^\x00-\x7F]/u.test(w));
+      const near = words.filter((w) => keys.some((k) => stem(k) === stem(w) || (prefixOk(w) && k.toLowerCase().startsWith(w.toLowerCase())))).length;
+      return { id: form.id, n: topicHits(form, said) * 3 + near };
+    })
+    .filter((f) => f.n > 0)
+    .sort((a, b) => b.n - a.n);
+}
+
+export function likelyForms(text, max = 3) {
+  return scoreForms(text).slice(0, max).map((f) => f.id);
+}
+
+export function pickForm(text) {
+  const exact = guessForm(text);
+  if (exact) return { id: exact, choices: [] };
+  const scored = scoreForms(text);
+  if (scored.length && (!scored[1] || scored[0].n > scored[1].n)) return { id: scored[0].id, choices: [] };
+  return { id: null, choices: scored.slice(0, 3).map((f) => f.id) };
 }
 
 export function suggestForm(text, current) {

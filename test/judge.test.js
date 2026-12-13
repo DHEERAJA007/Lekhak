@@ -16,3 +16,17 @@ test('the problem in my own words drops the introduction and leftover particles'
   const f = { name: { value: 'गीता', quote: 'मेरा नाम गीता', source: 'speech' }, details: { value: 'मेरा नाम गीता है, मेरा खाता दो हफ्ते से बंद है', quote: 'x', source: 'speech' } };
   assert.equal(tidyDetails('bank', f).details.value, 'मेरा खाता दो हफ्ते से बंद है');
 });
+
+test('partial words open the right letter, in every language', async () => {
+  const { pickForm } = await import('../shared/extract.js');
+  const cases = {
+    'R.T.I. application': 'rti', 'r t i': 'rti', 'ಆರ್ಟಿಐ ಅರ್ಜಿ': 'rti', 'I want information from the office': 'rti',
+    pens: 'pension', 'పింఛ': 'pension', 'पेंश': 'pension', 'ratio card': 'ration', 'రేష': 'ration',
+    electri: 'electricity', 'power bill problem': 'electricity', 'बिजली बिल': 'electricity', 'ವಿದ್ಯು': 'electricity',
+    certific: 'school', 'schoo certificate': 'school', hospit: 'hospital', 'अस्पता': 'hospital',
+    'bank acc': 'bank', 'job car wages': 'mgnrega',
+  };
+  for (const [said, id] of Object.entries(cases)) assert.equal(pickForm(said).id, id, said);
+  assert.equal(pickForm('hello my name is ravi').id, null);
+  assert.ok(pickForm('my name is wrong on the card').choices.length >= 2);
+});

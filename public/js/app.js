@@ -2,7 +2,7 @@ import { LETTER_TYPES, TYPE_KEYS, fieldsFor, missingRequired, progress, CHECKLIS
 import { buildLetter, rebuildForFact } from '/shared/filler.js';
 import { validateLetter, groundFacts } from '/shared/validator.js';
 import { letterDateFact, hasValue, BLANK } from '/shared/facts.js';
-import { extractFacts, looksUnclear, suggestForm, guessForm } from '/shared/extract.js';
+import { extractFacts, looksUnclear, suggestForm, pickForm } from '/shared/extract.js';
 import { parseFix, valueFromAnswer, isDontKnow } from '/shared/commands.js';
 import { DEMO_STORIES } from '/shared/demo.js';
 import { valueForLetter, scriptOf, tidyForLetter, knownWords } from '/shared/translit.js';
@@ -134,7 +134,16 @@ if ('speechSynthesis' in window) speechSynthesis.getVoices();
 const voiceError = (code) => t(STRINGS[`err-${code}`] ? `err-${code}` : 'err-generic');
 
 let micBlocked = false;
+const SILENCE_MS = 2500;
+const FIRST_WORD_MS = 9000;
 const handsFree = () => Boolean(state.voice && Recognition && !micBlocked);
+let homeAutoTried = false;
+function autoStartMic(screen, buttonId) {
+  if (!handsFree()) return;
+  afterSpeech(screen, () => {
+    if (handsFree()) $(buttonId).click();
+  });
+}
 let afterTimer = null;
 function afterSpeech(screen, then) {
   clearInterval(afterTimer);
@@ -203,16 +212,28 @@ function listen({ continuous, onText, onEnd, onError }) {
     }
     latest = `${finalText}${interim}`.trim();
     onText(latest);
+    armSilence();
+  };
+  let silenceTimer = null;
+  const armSilence = () => {
+    clearTimeout(silenceTimer);
+    silenceTimer = setTimeout(() => {
+      try {
+        rec.stop();
+      } catch {}
+    }, latest ? SILENCE_MS : FIRST_WORD_MS);
   };
   rec.onerror = (e) => {
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') micBlocked = true;
     if (e.error !== 'aborted') onError(e.error);
   };
   rec.onend = () => {
+    clearTimeout(silenceTimer);
     activeRec = null;
     onEnd(latest);
   };
   rec.start();
+  armSilence();
   activeRec = rec;
   return rec;
 }
@@ -280,8 +301,17 @@ const howToText = () => `${t('homeMicTitle')}. ${t('homeMicHint')}`;
 
 const AUTO_READ = {
   language: askLanguage,
-  home: () => say(howToText()),
-  speak: () => say(`${t('speakTitle')}. ${t('speakHint')}`),
+  home: () => {
+    say(howToText());
+    if (!homeAutoTried && !letterInProgress()) {
+      homeAutoTried = true;
+      autoStartMic('home', 'home-mic');
+    }
+  },
+  speak: () => {
+    say(`${t('speakTitle')}. ${t('speakHint')}`);
+    if (!state.speech && !state.typed) autoStartMic('speak', 'speak-mic');
+  },
   review: () => {
     sayLines([t('summaryIntro'), detailsSaid().join('. '), t('checkTitle')]);
     pending = [];
@@ -544,15 +574,26 @@ $('home-mic').addEventListener('click', () => {
       paintHomeMic(false);
       if (!text.trim()) return;
       homeSpeech = text.trim();
-      const type = guessForm(homeSpeech);
-      if (type) {
-        startLetter(type, homeSpeech);
+      const { id, choices } = pickForm(homeSpeech);
+      if (id) {
+        startLetter(id, homeSpeech);
         return;
       }
-      $('home-pick').textContent = t('pickLetter');
+      const title = (type) => LETTER_TYPES[type].title[state.lang];
+      $('home-pick').replaceChildren(
+        el('p', '', t('pickLetter')),
+        ...choices.map((type) =>
+          button(
+            'w-full min-h-14 bg-surface text-on-surface border-2 border-primary rounded-md p-gutter-sm flex items-center gap-gutter-md text-left active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-primary',
+            () => startLetter(type, homeSpeech),
+            icon(LETTER_TYPES[type].icon, 'text-headline-md text-primary'),
+            el('span', 'font-title text-title-lg text-on-surface', title(type)),
+          ),
+        ),
+      );
       $('home-pick').hidden = false;
-      say(t('pickLetter'));
-      $('type-cards').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      sayLines([t('pickLetter'), ...choices.map(title)]);
+      if (!choices.length) $('type-cards').scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
     onError: (code) => {
       homeRec = null;
