@@ -79,16 +79,18 @@ const PROVIDERS = {
     );
     return data.choices[0].message.content;
   },
-  async gemini({ apiKey, model }, user, system = SYSTEM, timeout) {
+  async gemini({ apiKey, backupKey, model }, user, system = SYSTEM, timeout) {
     const parts = typeof user === 'string'
       ? [{ text: user }]
       : [{ inline_data: { mime_type: user.image.mime, data: user.image.data } }, { text: user.text }];
     const models = [model, ...GEMINI_BACKUPS.filter((m) => m !== model)];
-    for (const m of models) {
+    const keys = [apiKey, backupKey].filter(Boolean);
+    const tries = models.flatMap((m) => keys.map((key) => ({ key, m })));
+    for (const [i, { key, m }] of tries.entries()) {
       try {
         const data = await post(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
-          { 'x-goog-api-key': apiKey },
+          { 'x-goog-api-key': key },
           {
             systemInstruction: { parts: [{ text: system }] },
             contents: [{ role: 'user', parts }],
@@ -98,7 +100,7 @@ const PROVIDERS = {
         );
         return data.candidates[0].content.parts.map((p) => p.text).join('');
       } catch (err) {
-        if (!BUSY.has(err.status) || m === models[models.length - 1]) throw err;
+        if (!BUSY.has(err.status) || i === tries.length - 1) throw err;
       }
     }
     throw new Error('AI provider is busy');

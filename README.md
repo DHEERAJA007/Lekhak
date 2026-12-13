@@ -79,6 +79,7 @@ All settings are optional. Copy `.env.example` to `.env`.
 | `LLM_PROVIDER` | `none` | `gemini`, `claude`, `openai` or `none` |
 | `LLM_MODEL` | per provider | Override the model (`gemini-3.5-flash-lite`, `claude-haiku-5-5`, `gpt-4o-mini`) |
 | `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | – | Key for the chosen provider |
+| `GEMINI_API_KEY_BACKUP` | – | Optional second Gemini key, used when the first one is out of quota or busy |
 | `LLM_PAID` | – | Set to `1` if the key is on a paid plan. The privacy screen then drops the free-plan warning |
 | `TRUST_PROXY` | – | Set to `1` only behind a hosting proxy, so per-device limits see the real address |
 | `PORT` | `3000` | Port inside the container |

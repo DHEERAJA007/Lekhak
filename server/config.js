@@ -21,6 +21,8 @@ function loadConfig(env = process.env) {
     keyVar: info ? info.keyVar : null,
     model: info ? clean(env.LLM_MODEL) || info.defaultModel : null,
   };
+  llm.backupKey = provider === 'gemini' ? clean(env.GEMINI_API_KEY_BACKUP) : '';
+  if (!llm.apiKey && llm.backupKey) [llm.apiKey, llm.backupKey] = [llm.backupKey, ''];
   llm.enabled = Boolean(llm.apiKey);
   llm.paid = ['1', 'true', 'yes'].includes(clean(env.LLM_PAID).toLowerCase());
 

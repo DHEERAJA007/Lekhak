@@ -80,6 +80,26 @@ test('limits: a device is stopped after the limit and allowed again later', asyn
   assert.equal(allowed('test-device', now + 61 * 60 * 1000), true);
 });
 
+test('gemini switches to the backup key when the first key is out of quota', async () => {
+  const { translateWithLLM } = await import('../server/llm.js');
+  const llm = loadConfig({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'main', GEMINI_API_KEY_BACKUP: 'spare' }).llm;
+  const used = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const key = init.headers['x-goog-api-key'];
+    used.push(key);
+    if (key === 'main') return new Response('{}', { status: 429 });
+    const text = JSON.stringify({ translation: 'My pension has not come' });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }), { status: 200 });
+  };
+  try {
+    assert.equal(await translateWithLLM(llm, 'naa pension raaledu', 'en'), 'My pension has not come');
+    assert.deepEqual([...new Set(used)], ['main', 'spare']);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.equal(loadConfig({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY_BACKUP: 'spare' }).llm.enabled, true);
+});
 test('status says whether the AI key is on a paid plan', () => {
   assert.equal(publicStatus(loadConfig({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'k' })).llm.paid, false);
   assert.equal(publicStatus(loadConfig({ LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'k', LLM_PAID: '1' })).llm.paid, true);

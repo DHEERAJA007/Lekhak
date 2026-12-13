@@ -456,6 +456,14 @@
       </p>
 
 
+      <section aria-labelledby="office-lang-heading" class="flex flex-col gap-gutter-sm print:hidden">
+        <h2 id="office-lang-heading" class="font-title text-title-lg text-on-surface flex items-center gap-gutter-xs">
+          <svg class="icon text-title-lg text-primary" aria-hidden="true"><use href="#i-translate"></use></svg>
+          <span data-i18n="officeLang">Letter language for the office</span>
+        </h2>
+        <div id="office-lang" class="grid grid-cols-3 gap-gutter-sm" role="group"></div>
+        <p class="font-body text-label-md text-on-surface" data-i18n="officeLangHint">If it is different from yours, a copy in your language is added on the next page.</p>
+      </section>
       <article id="paper" aria-label="Page 1: Formal letter print preview" class="bg-surface text-on-surface border-2 border-on-surface p-gutter-lg flex flex-col gap-gutter-md print:border-0 print:p-0"></article>
 
       <article id="paper-copy" aria-label="Your copy" class="bg-surface text-on-surface border-2 border-dashed border-on-surface p-gutter-lg flex flex-col gap-gutter-md print:break-before-page print:border-0 print:p-0" hidden></article>
@@ -472,14 +480,6 @@
       <details class="bg-surface border-2 border-outline rounded-md print:hidden">
         <summary class="min-h-14 px-gutter-md font-label text-label-lg text-primary flex items-center gap-gutter-xs cursor-pointer"><svg class="icon text-title-lg" aria-hidden="true"><use href="#i-add_circle"></use></svg><span data-i18n="moreOptions">More options</span></summary>
         <div class="p-gutter-md pt-0 flex flex-col gap-gutter-md">
-      <section aria-labelledby="office-lang-heading" class="flex flex-col gap-gutter-sm">
-        <h2 id="office-lang-heading" class="font-title text-title-lg text-on-surface flex items-center gap-gutter-xs">
-          <svg class="icon text-title-lg text-primary" aria-hidden="true"><use href="#i-translate"></use></svg>
-          <span data-i18n="officeLang">Letter language for the office</span>
-        </h2>
-        <div id="office-lang" class="grid grid-cols-3 gap-gutter-sm" role="group"></div>
-        <p class="font-body text-label-md text-on-surface" data-i18n="officeLangHint">If it is different from yours, a copy in your language is added on the next page.</p>
-      </section>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
           <button type="button" id="read-full" class="w-full min-h-14 px-gutter-md bg-surface text-primary border-2 border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm active:border-4 active:bg-surface-muted focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent">
             <svg class="icon text-title-lg" aria-hidden="true"><use href="#i-volume_up"></use></svg>
